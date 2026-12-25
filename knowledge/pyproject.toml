@@ -11,9 +11,11 @@ dependencies = ["numpy>=2.0", "scipy>=1.14", "scikit-learn>=1.10"]
 
 [project.optional-dependencies]
 claude = ["anthropic>=2.0"]
-test = ["pytest>=8"]
+mcp = ["mcp>=2.4,<3"]
+test = ["pytest>=8", "mcp>=2.4,<3"]
 
 [project.scripts]
+mlgraph = "mlgraph.cli:main"
 mlgraph-knowledge = "mlgraph_knowledge.cli:main"
 
 [tool.setuptools]

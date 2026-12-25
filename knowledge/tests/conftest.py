@@ -16,7 +16,11 @@ def shared_home(tmp_path_factory, monkeypatch):
     """테스트가 사용자의 실제 지식 저장소를 건드리지 않게 한다."""
     home = tmp_path_factory.mktemp("home")
     monkeypatch.setenv("MLGRAPH_HOME", str(home))
-    monkeypatch.delenv("MLGRAPH_PROJECT", raising=False)
+    for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "APPDATA", "LOCALAPPDATA"):  # AI 앱의 실제 설정도
+        monkeypatch.setenv(name, str(home / name))
+    monkeypatch.setattr("mlgraph.connect.desktop_config", lambda: home / "desktop.json")
+    for name in ("CLAUDE_PROJECT_DIR", "MLGRAPH_PROJECT"):
+        monkeypatch.delenv(name, raising=False)
     return home
 
 

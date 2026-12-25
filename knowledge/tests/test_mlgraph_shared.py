@@ -1,14 +1,15 @@
+import json
+
 import pytest
 
 from mlgraph import shared
+from mlgraph.cli import main
+from mlgraph.connect import ConnectError, inspect, probe
 from mlgraph.project import open_store
 from mlgraph.record import record_experiment
 from mlgraph_knowledge.store import OntologyError
 
-BASE = dict(dataset="churn", metric="auc", config={"model": "rf", "depth": 3}, scores=[0.80, 0.81, 0.79, 0.80], seeds=[0, 1, 2, 3],
-            n_train=80, n_test=20, margin=0.01)
-NEXT = dict(dataset="churn", config={"model": "rf", "depth": 9}, scores=[0.90, 0.91, 0.895, 0.90], seeds=[0, 1, 2, 3], parent="exp-001",
-            structure=[{"type": "RandomForest", "detail": "depth 9"}])
+from test_mlgraph_server import BASE, NEXT, talk
 
 
 def make(folder, *runs):
@@ -62,11 +63,43 @@ def test_replacing_and_user_knowledge(two):
         shared.save(a, **{**SCALE, "title": "다른 제목"}, evidence=["exp-001"], replaces=mine)
 
 
-def test_private_project_keeps_its_knowledge(two):
+def test_private_project_keeps_its_knowledge(two, capsys):
     a, b = two
-    shared.set_sharing(a, False)
+    assert main(["share", "off", "--project", str(a)]) == 0
     key = shared.save(b, **SCALE, evidence=["exp-001"])
     for call in (lambda: shared.save(a, **{**SCALE, "title": "다른 것"}, evidence=["exp-001"]), lambda: shared.check(a, key, True, ["exp-001"])):
         with pytest.raises(OntologyError, match="나누지 않도록"):
             call()
     assert [k["key"] for k in shared.find(outside=a)] == [key]
+
+
+def test_projects_and_connection_check(tmp_path, capsys):
+    folder = tmp_path / "새 프로젝트"
+    folder.mkdir()
+    at = ["--project", str(folder)]
+    assert main(["init", "--name", "이탈", *at]) == 0 and main(["connect", "claude-code"]) == 0
+    assert inspect("claude-code", folder)["state"] == "ready" and inspect("codex", folder)["state"] == "none"
+    capsys.readouterr()
+    assert main(["check", *at]) == 0 and main(["projects"]) == 0
+    text = capsys.readouterr().out
+    assert "Claude Code: 정상, 도구 17개" in text and "이탈 |" in text and "마지막 사용(UTC): 없음" in text  # 확인하려고 켠 것은 세지 않는다
+
+
+def test_broken_connections_are_named(tmp_path):
+    path = tmp_path / ".mcp.json"
+    entry = {"command": "없는-python", "args": ["-m", "mlgraph", "serve", "--project", str(tmp_path)]}
+    path.write_text(json.dumps({"mcpServers": {"mlgraph": entry}}), encoding="utf-8")
+    assert "Python이 없음" in inspect("claude-code", tmp_path)["why"]
+    entry["args"][4] = str(tmp_path / "other")
+    path.write_text(json.dumps({"mcpServers": {"mlgraph": entry}}), encoding="utf-8")
+    assert inspect("claude-code", tmp_path)["state"] == "none"
+    path.write_text("{oops", encoding="utf-8")
+    assert inspect("claude-code", tmp_path)["state"] == "broken"
+    with pytest.raises(ConnectError, match="답하지 않음"):
+        probe({"command": __import__("sys").executable, "args": ["-c", "pass"]}, timeout=15)
+
+
+def test_overview_survives_a_broken_library(two, shared_home):
+    (shared_home / "shared.db").write_text("깨진 파일" * 50, encoding="utf-8")
+    out, *_ = talk(two[0], ("overview", {}), ("search_wiki", {}))
+    assert not out[0][0] and "실험 2개" in out[0][1] and out[1][0] and "열지 못했습니다" in out[1][1]
