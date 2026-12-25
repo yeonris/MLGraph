@@ -1,5 +1,7 @@
 # MLGraph 실험 지식 계층 (시험 구현)
 
+> 실제로 기록하고 AI 앱에 연결하는 방법은 [mlgraph/README.md](mlgraph/README.md)에 있다. 이 문서는 어떤 기록 방식을 쓸지 정하려고 한 비교 시험을 다룬다.
+
 같은 실험 기록에 온톨로지, LLM Wiki, GraphRAG를 각각 적용하고 어떤 질문에 무엇이 강한지 비교한다. 세 방식은 따로 켜고 끌 수 있고 결과도 따로 기록한다.
 
 ## 결론
@@ -51,21 +53,22 @@
 
 Python 3.11 이상이 필요하다. `knowledge/` 폴더에서 실행한다.
 
-```powershell
+```bash
 python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[test]"
-.venv\Scripts\python -m mlgraph_knowledge all
-.venv\Scripts\python -m pytest
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
+python -m pip install -e ".[test]"
+python -m mlgraph_knowledge all
+python -m pytest
 ```
 
-macOS와 Linux에서는 `.venv\Scripts\python` 대신 `.venv/bin/python`을 쓴다. `all`은 실험 실행, 온톨로지 저장, 위키와 색인 생성, 비교까지 한 번에 한다. 12코어 PC에서 약 15초 걸렸다.
+`all`은 실험 실행, 온톨로지 저장, 위키와 색인 생성, 비교까지 한 번에 한다. 12코어 PC에서 약 15초 걸렸다.
 
-```powershell
-.venv\Scripts\python -m mlgraph_knowledge ask "잠재 차원을 늘려 효과가 있었나?" --layers ontology,graphrag
-.venv\Scripts\python -m mlgraph_knowledge note "표준화는 기본으로 켜 두자" --evidence bc-02 db-02 --about h-scale-linear
-.venv\Scripts\python -m mlgraph_knowledge refresh
-.venv\Scripts\python -m mlgraph_knowledge lint
-.venv\Scripts\python -m mlgraph_knowledge history --layer wiki
+```bash
+python -m mlgraph_knowledge ask "잠재 차원을 늘려 효과가 있었나?" --layers ontology,graphrag
+python -m mlgraph_knowledge note "표준화는 기본으로 켜 두자" --evidence bc-02 db-02 --about h-scale-linear
+python -m mlgraph_knowledge refresh
+python -m mlgraph_knowledge lint
+python -m mlgraph_knowledge history --layer wiki
 ```
 
 사람이 남긴 의견이나 손으로 고친 위키 페이지가 있으면 `all`은 멈춘다. 지우고 새로 만들려면 `all --force`를 쓴다.
