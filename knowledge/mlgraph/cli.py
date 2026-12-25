@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 import mcp  # noqa: F401
             except ImportError:
-                raise ConnectError('MCP 패키지가 없습니다. pip install "mlgraph-knowledge[mcp]"로 설치하세요') from None
+                raise ConnectError('MCP 패키지가 없습니다. python -m pip install "mcp>=2.4,<3"로 설치하세요') from None
             clients = [args.client] if args.client else installed()
             if not clients:
                 raise ConnectError(f"써 본 AI 앱을 찾지 못했습니다. 앱을 정해 주세요: {', '.join(CLIENTS)}")
