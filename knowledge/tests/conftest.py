@@ -11,6 +11,15 @@ from mlgraph_knowledge.llm import RuleProvider
 from mlgraph_knowledge.store import OntologyStore
 
 
+@pytest.fixture(autouse=True)
+def shared_home(tmp_path_factory, monkeypatch):
+    """테스트가 사용자의 실제 지식 저장소를 건드리지 않게 한다."""
+    home = tmp_path_factory.mktemp("home")
+    monkeypatch.setenv("MLGRAPH_HOME", str(home))
+    monkeypatch.delenv("MLGRAPH_PROJECT", raising=False)
+    return home
+
+
 @pytest.fixture(scope="session")
 def fake_records():
     """bc-02, bc-03, db-02, db-03만 있는 기록. bc-09는 실행 실패."""

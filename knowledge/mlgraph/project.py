@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 from pathlib import Path
 
 from mlgraph_knowledge.store import OntologyError, OntologyStore
@@ -48,7 +49,16 @@ def app_project() -> Path | None:
 
 def open_store(project: Path, create: bool = False) -> OntologyStore:
     path = project / FOLDER / "ontology.db"
-    if not path.exists() and not create:
+    new = not path.exists()
+    if new and not create:
         raise OntologyError(f"아직 기록이 없습니다: {project}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    return OntologyStore(path)
+    store = OntologyStore(path)
+    if new:
+        from . import shared
+
+        try:
+            shared.register(project)
+        except (OSError, sqlite3.Error):
+            pass  # 목록에 못 넣어도 기록은 남아야 한다
+    return store
