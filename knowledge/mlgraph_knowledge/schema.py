@@ -1,0 +1,89 @@
+"""온톨로지 스키마. 노드 7종, 관계 12종으로 고정한다.
+
+여기에 없는 종류나 관계는 SQLite가 저장을 거부한다(store.py의 트리거).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+SCHEMA_VERSION = 1
+
+NODE_KINDS = {
+    "hypothesis": "가설",
+    "assumption": "가정",
+    "experiment": "실험",
+    "change": "설정 변경",
+    "result": "결과",
+    "lesson": "교훈",
+    "proposal": "다음 제안",
+}
+
+# 기록된 사실. provenance는 반드시 measured이고, 저장 뒤에는 고칠 수 없다.
+FACT_KINDS = ("experiment", "change", "result")
+# 근거 실험이 없으면 저장할 수 없는 주장.
+CLAIM_KINDS = ("lesson", "proposal")
+# 검증 전의 진술. 근거 없이 둘 수 있지만 사실로 취급하지 않는다.
+STATEMENT_KINDS = ("hypothesis", "assumption")
+
+PROVENANCE = {
+    "measured": "측정된 사실",
+    "rule": "규칙 기반 해석",
+    "llm": "LLM의 해석",
+    "human": "사람의 의견",
+}
+
+VERDICTS = {
+    "supports": "지지함",
+    "refutes": "반박함",
+    "inconclusive": "판단 불가",
+}
+
+# 관계 이름 -> (한국어 이름, 허용되는 (출발 종류, 도착 종류))
+RELATIONS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
+    "tests": ("검증함", (("experiment", "hypothesis"),)),
+    "assumes": ("전제함", (("hypothesis", "assumption"),)),
+    "applies": ("적용함", (("experiment", "change"),)),
+    "compared_to": ("비교 대상", (("experiment", "experiment"),)),
+    "produced": ("결과를 냄", (("experiment", "result"),)),
+    "supports": ("지지함", (("result", "hypothesis"),)),
+    "refutes": ("반박함", (("result", "hypothesis"),)),
+    "inconclusive": ("판단 불가", (("result", "hypothesis"),)),
+    "evidence": ("근거", (("lesson", "experiment"), ("proposal", "experiment"))),
+    "about": ("대상", (("lesson", "hypothesis"),)),
+    "leads_to": ("다음으로 이어짐", (("lesson", "proposal"), ("proposal", "experiment"))),
+    "supersedes": ("대체함", (("lesson", "lesson"),)),
+}
+
+OUTCOMES = {
+    "baseline": "기준 실험",
+    "improved": "개선",
+    "worsened": "악화",
+    "equivalent": "차이 없음",
+    "unclear": "차이 불분명",
+    "failed": "실행 실패",
+}
+
+
+@dataclass(frozen=True)
+class Node:
+    id: str
+    kind: str
+    title: str
+    body: str = ""
+    provenance: str = "measured"
+    generator: str = ""
+    data: dict[str, Any] = field(default_factory=dict)
+    batch: str = ""
+    created_at: str = ""
+
+
+@dataclass(frozen=True)
+class Edge:
+    src: str
+    rel: str
+    dst: str
+    provenance: str = "measured"
+    generator: str = ""
+    data: dict[str, Any] = field(default_factory=dict)

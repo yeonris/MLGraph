@@ -1,0 +1,15 @@
+{
+ "author": "구현한 모델. 검색기를 조정하는 데 썼으므로 이 점수는 성능의 근거가 아니다.",
+ "questions": [
+  {"id": "d01", "type": "setting", "question": "잠재 차원을 늘려 효과가 있었나?", "required": ["bc-06", "bc-07", "bc-08", "bc-11", "db-06"], "acceptable": ["bc-05", "bc-09", "bc-10", "db-05"]},
+  {"id": "d02", "type": "failure", "question": "실패한 시도와 이유는?", "required": ["bc-03", "bc-05", "bc-09", "db-05", "db-08"], "acceptable": ["bc-10", "bc-12", "bc-13", "bc-15", "bc-16", "bc-18", "bc-19", "db-04"]},
+  {"id": "d03", "type": "next", "question": "다음에 무엇을 해볼까?", "required": ["bc-04", "bc-09", "bc-11", "bc-20", "db-03", "db-06", "db-07", "db-09"], "acceptable": ["bc-02", "bc-06", "bc-07", "bc-08", "bc-17", "db-02"]},
+  {"id": "d04", "type": "setting", "question": "표준화가 모든 모델에 도움이 됐나?", "required": ["bc-02", "bc-14", "bc-17", "db-02"], "acceptable": ["bc-01", "bc-12", "bc-16", "db-01"]},
+  {"id": "d05", "type": "setting", "question": "랜덤 포레스트 깊이를 줄이면 과적합이 잡히나?", "required": ["bc-13", "db-09"], "acceptable": ["bc-12", "db-04"]},
+  {"id": "d06", "type": "aggregate", "question": "유방암 데이터에서 점수가 가장 좋았던 설정은?", "required": ["bc-08"], "acceptable": ["bc-02", "bc-07"]},
+  {"id": "d07", "type": "setting", "question": "오토인코더가 PCA보다 나았나?", "required": ["bc-10"], "acceptable": ["bc-05", "bc-11"]},
+  {"id": "d08", "type": "multi_hop", "question": "열의 단위가 다르다는 가정은 실험으로 뒷받침되나?", "required": ["bc-02", "bc-17", "db-02"], "acceptable": ["bc-01", "bc-14", "bc-16", "db-01"]},
+  {"id": "d09", "type": "unanswerable", "question": "데이터 증강을 해 본 적이 있나?", "required": [], "acceptable": []},
+  {"id": "d10", "type": "unanswerable", "question": "드롭아웃 비율을 바꾸면 점수가 달라지나?", "required": [], "acceptable": []}
+ ]
+}
