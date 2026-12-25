@@ -17,7 +17,7 @@ test = ["pytest>=8"]
 mlgraph-knowledge = "mlgraph_knowledge.cli:main"
 
 [tool.setuptools]
-packages = ["mlgraph_knowledge"]
+packages = ["mlgraph", "mlgraph_knowledge"]
 
 [tool.setuptools.package-data]
 mlgraph_knowledge = ["questions/*.json"]
