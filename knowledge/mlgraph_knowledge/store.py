@@ -128,7 +128,8 @@ class OntologyStore:
         if version not in (0, SCHEMA_VERSION):
             raise OntologyError(f"지원하지 않는 스키마 버전: {version}")
         self.db.executescript(_DDL)
-        self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        if not version:  # 읽기만 할 때 파일을 건드리지 않는다
+            self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         self.db.executemany(
             "INSERT OR IGNORE INTO relation_rules VALUES (?, ?, ?)",
             [(rel, s, d) for rel, (_, pairs) in RELATIONS.items() for s, d in pairs],

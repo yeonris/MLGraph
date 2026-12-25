@@ -1,0 +1,103 @@
+"""학습 코드에서 부르는 함수."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+import warnings
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from . import record
+from .layers import describe_model
+from .project import FOLDER, find_project, open_store
+
+
+def _code_info(project: Path) -> dict[str, Any]:
+    """어떤 코드로 돌렸는지. git이 없으면 있는 것만 적는다."""
+    info: dict[str, Any] = {"python": sys.version.split()[0]}
+    script = getattr(sys.modules.get("__main__"), "__file__", None)
+    if script:
+        path = Path(script).resolve()  # 프로젝트 밖의 경로는 이름만 남긴다
+        info["script"] = path.relative_to(project).as_posix() if path.is_relative_to(project) else path.name
+    try:
+        def git(*args: str) -> str:
+            return subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True, timeout=5, check=True).stdout.strip()
+
+        info |= {"commit": git("rev-parse", "HEAD"), "uncommitted": bool(git("status", "--porcelain", "--untracked-files=no"))}
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return info
+
+
+def log(*, model: Any = None, sample: Any = None, project: str | Path | None = None, quiet: bool = False, **fields: Any) -> str:
+    """실험 하나를 남기고 id를 돌려준다. 받는 값은 record_experiment와 같다.
+
+    model을 주면 층 구조를 읽는다. 구조를 읽지 못해도 점수는 저장한다.
+    저장이 거부되면 점수를 잃지 않도록 .mlgraph/unsaved에 남기고 오류를 낸다.
+    """
+    root = find_project(project)
+    if model is not None and fields.get("structure") is None:
+        try:
+            fields["structure"] = describe_model(model, sample)
+        except Exception as exc:  # 구조를 못 읽었다고 몇 시간 돌린 점수를 버리지 않는다
+            warnings.warn(f"MLGraph: 모델 구조를 읽지 못해 점수만 저장합니다. {type(exc).__name__}: {exc}", stacklevel=2)
+    try:
+        with open_store(root, create=True) as store:
+            done = record.record_experiment(store, code=_code_info(root), source="code", recorder="mlgraph.log", **fields)
+    except Exception as exc:
+        folder = root / FOLDER / "unsaved"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / f"{time.time_ns()}.json"
+        path.write_text(json.dumps(fields, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        exc.add_note(f"MLGraph에 저장하지 못한 내용은 여기 남겼습니다: {path}")
+        raise
+    if not quiet:
+        print(f"MLGraph {done['id']}: {done['text']}")
+        for w in done["warnings"]:
+            print(f"  참고: {w}")
+    return done["id"]
+
+
+class run:
+    """실험 하나를 감싼다. 안에서 오류가 나면 실패한 실험으로 남기고 오류는 그대로 올린다."""
+
+    def __init__(self, *, dataset: str, config: Mapping[str, Any], **fields: Any) -> None:
+        self.id: str | None = None
+        self._fields = {"dataset": dataset, "config": config, **fields}
+        self._scores: dict[int, tuple[float, float | None]] = {}
+
+    def score(self, seed: int, test: float, train: float | None = None) -> None:
+        if seed in self._scores:
+            raise ValueError(f"시드 {seed}의 점수를 이미 넣었습니다")
+        self._scores[int(seed)] = (float(test), None if train is None else float(train))
+
+    def model(self, model: Any, sample: Any = None) -> None:
+        self._fields |= {"model": model, "sample": sample}
+
+    def __enter__(self) -> "run":
+        return self
+
+    def __exit__(self, kind: Any, exc: BaseException | None, tb: Any) -> None:
+        if exc is not None:
+            if isinstance(exc, Exception):  # Ctrl+C로 멈춘 것은 실험의 실패가 아니다
+                why = f"{type(exc).__name__}: {(str(exc).splitlines() or [''])[0]}"
+                if self._scores:
+                    why += f" (점수 {len(self._scores)}개를 얻은 뒤 멈춤)"
+                try:
+                    self.id = log(error=why, **self._fields)
+                except Exception as failed:
+                    exc.add_note(f"MLGraph: 실패 기록도 저장하지 못했습니다. {failed}")
+            return
+        if not self._scores:
+            raise ValueError("run.score로 넣은 점수가 없어 저장하지 않았습니다")
+        train = [t for _, t in self._scores.values() if t is not None]
+        self.id = log(scores=[s for s, _ in self._scores.values()], seeds=list(self._scores), train_scores=train or None, **self._fields)
+
+
+def hypothesis(title: str, expect: str, why: str = "", assumptions: Sequence[str] = (), project: str | Path | None = None) -> str:
+    """확인할 가설을 남기고 id를 돌려준다. expect는 improve(좋아진다), hurt(나빠진다), same(그대로다)."""
+    with open_store(find_project(project), create=True) as store:
+        return record.add_hypothesis(store, title, expect, why, assumptions)[0]
