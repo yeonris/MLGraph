@@ -13,7 +13,7 @@ from .experiments import run_all
 from .ingest import ingest
 from .interpret import interpret
 from .layer import LAYERS, KnowledgeLayer
-from .llm import Provider
+from .llm import Provider, ReplayProvider
 from .store import OntologyStore
 
 PAIRS = (("ontology", "graphrag"), ("ontology", "wiki"), ("wiki", "graphrag"), ("graphrag", "text"), ("combined", "ontology"))
@@ -81,18 +81,26 @@ def run_pipeline(root: Path, provider: Provider, reuse: bool = False, force: boo
         "lint_after": Counter(f["level"] for f in lint_after) | Counter(error=0),
         "lint_after_findings": lint_after,
     }
-    for name in ("heldout", "dev"):
+    for name in ("dev", "round1", "round2"):
         qs = compare.load_questions(name)
         results = compare.evaluate(layer, qs["questions"])
         data[name] = {"author": qs["author"], "questions": qs["questions"], "results": results,
                       "summary": compare.summarize(results)}
-        if name == "heldout":
-            data["gold_is_stale"] = qs["facts_fingerprint"] != fingerprint
+    questions = qs["questions"]
+    data["round2"]["paired"] = [compare.paired(results, a, b) for a, b in PAIRS]
+    data["gold_is_stale"] = qs["facts_fingerprint"] != fingerprint
+
+    if choices := compare.load_choices("round2_llm"):
+        assisted = KnowledgeLayer(layer.root, LAYERS, ReplayProvider(choices))
+        results = compare.evaluate(assisted, questions)
+        results = {n: results[n] for n in (*LAYERS, "combined")}  # 나머지는 LLM의 선택과 무관하다
+        data["round2_llm"] = {"generator": choices["generator"], "results": results, "summary": compare.summarize(results),
+                              "paired": [compare.paired(results, a, b) for a, b in PAIRS if "text" not in (a, b)]}
+
     old = KnowledgeLayer(before, ("wiki", "graphrag"), provider)
-    stale = {name: [compare.score(old.retrieve(name, q["question"]).evidence, q["required"], q["acceptable"])
-                    for q in data["heldout"]["questions"]] for name in old.layers}
-    data["stale"] = {name: {"recall": compare._mean([r["recall"] for r in rows])} for name, rows in stale.items()}
-    data["paired"] = [compare.paired(data["heldout"]["results"], a, b) for a, b in PAIRS]
+    data["stale"] = {name: {"recall": compare._mean([
+        compare.score(old.retrieve(name, q["question"]).evidence, q["required"], q["acceptable"])["recall"] for q in questions])}
+        for name in old.layers}
     say("5/5 결과를 저장합니다")
     compare.write_report(data, layer.root)
     return data

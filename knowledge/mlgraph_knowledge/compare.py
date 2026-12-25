@@ -12,13 +12,17 @@ import numpy as np
 
 from .bundle import Bundle, Item
 from .layer import LAYERS, KnowledgeLayer
-from .ontology_query import row_text
+from .ontology_query import row_text, rows_with_titles
 from .store import OntologyStore
 from .textindex import TextIndex
 
 NAMES = {
     "ontology": "온톨로지 질의", "wiki": "LLM Wiki", "graphrag": "GraphRAG",
     "combined": "조합: 온톨로지, 못 알아들으면 GraphRAG", "text": "참고: 텍스트 검색만", "all": "참고: 전체 기록을 그대로",
+}
+TYPES = {
+    "setting": "설정 하나의 효과", "failure": "실패와 이유", "next": "다음에 할 일", "cross_dataset": "두 데이터 비교",
+    "multi_hop": "가정이나 단계를 따라가기", "aggregate": "순위", "why": "결과 해석",
 }
 BUDGETS = (1000, 2000, 4000, 8000)
 
@@ -34,10 +38,13 @@ def facts_fingerprint(store: OntologyStore) -> str:
 
 
 def _cards(store: OntologyStore) -> list[Item]:
-    rows = store.experiment_rows()
-    for r in rows:
-        r["hypothesis_title"] = store.get(r["hypothesis"]).title if r["hypothesis"] else ""
-    return [Item(row_text(r), (r["id"],), r["id"]) for r in rows]
+    return [Item(row_text(r), (r["id"],), r["id"]) for r in rows_with_titles(store)]
+
+
+def load_choices(name: str) -> dict[str, Any] | None:
+    """LLM이 미리 고른 페이지, 조건, 검색어. 없으면 그 비교는 건너뛴다."""
+    path = files("mlgraph_knowledge") / "questions" / f"{name}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def methods(layer: KnowledgeLayer) -> dict[str, Callable[[str], Bundle]]:
@@ -124,46 +131,63 @@ def table(summary: dict[str, dict[str, Any]]) -> list[str]:
     return out
 
 
+def _budget_table(summary: dict[str, dict[str, Any]]) -> list[str]:
+    out = ["| 방식 | " + " | ".join(f"{b:,}자" for b in BUDGETS) + " |", "|---" * (len(BUDGETS) + 1) + "|"]
+    return out + [f"| {NAMES[n]} | " + " | ".join(f"{s['recall_at'][b]:.2f}" for b in BUDGETS) + " |" for n, s in summary.items()]
+
+
+def _type_table(questions: list[dict[str, Any]], results: dict[str, list[dict[str, Any]]], names: list[str]) -> list[str]:
+    out = ["| 유형 (질문 수) | " + " | ".join(NAMES[n] for n in names) + " |", "|---" * (len(names) + 1) + "|"]
+    for t in dict.fromkeys(q["type"] for q in questions if q["required"]):
+        cells = (f"{_mean([r['recall'] for r in results[n] if r['type'] == t]):.2f}" for n in names)
+        out.append(f"| {TYPES[t]} ({sum(q['type'] == t for q in questions)}) | " + " | ".join(cells) + " |")
+    return out
+
+
+def _pair_table(pairs: list[dict[str, Any]]) -> list[str]:
+    out = ["| 비교 | 재현율 차이 (95% 구간) | 나음 / 같음 / 못함 |", "|---|---|---|"]
+    return out + [f"| {NAMES[p['a']]} - {NAMES[p['b']]} | {p['diff']:+.2f} ({p['ci'][0]:+.2f} ~ {p['ci'][1]:+.2f}) |"
+                  f" {p['better']} / {p['same']} / {p['worse']} |" for p in pairs]
+
+
 def report(data: dict[str, Any]) -> str:
-    held = data["heldout"]
-    names = list(held["summary"])
+    main, llm = data["round2"], data.get("round2_llm")
+    qs, results = main["questions"], main["results"]
     out = ["# 지식 계층 비교 결과", "",
-           f"실험 기록 {data['experiments']}개, 평가 질문 {len(held['questions'])}개. "
-           f"위키 글과 교훈을 쓴 주체: {data['generator']}. LLM 호출 {data['llm_calls']}회.", "",
+           f"실험 기록 {data['experiments']}개, 평가 질문 {len(qs)}개. 위키 글과 교훈을 쓴 주체: {data['generator']}. "
+           f"유료 API 호출 {data['llm_calls']}회.", "",
            "정답 근거는 실험 id로 정했다. 재현율은 꼭 필요한 실험을 얼마나 찾았는지, 정밀도는 찾은 것 중 필요한 것의 비율이다. "
            "있어도 되는 실험(비교 기준 등)은 정밀도 계산에서 뺐다. 문맥 크기는 LLM이 읽게 될 글자 수이며 위키는 색인을 포함한다.", ""]
     if data["gold_is_stale"]:
         out += ["> 주의: 실험 판정이 정답을 정할 때와 달라졌다. 아래 점수를 믿기 전에 정답 근거를 다시 확인해야 한다.", ""]
-    out += ["## 평가 질문 (검색 코드를 보지 않고 만든 질문)", "", *table(held["summary"]), "",
-            "## 같은 문맥 크기로 잘랐을 때의 재현율", "",
-            "| 방식 | " + " | ".join(f"{b:,}자" for b in BUDGETS) + " |", "|---" * (len(BUDGETS) + 1) + "|"]
-    out += [f"| {NAMES[n]} | " + " | ".join(f"{held['summary'][n]['recall_at'][b]:.2f}" for b in BUDGETS) + " |" for n in names]
-    out += ["", "## 질문 유형별 재현율", "", "| 유형 (질문 수) | " + " | ".join(NAMES[n].split(":")[0] if n == "combined" else NAMES[n] for n in names) + " |",
-            "|---" * (len(names) + 1) + "|"]
-    for t in dict.fromkeys(q["type"] for q in held["questions"] if q["required"]):
-        n_q = sum(q["type"] == t for q in held["questions"])
-        out.append(f"| {t} ({n_q}) | " + " | ".join(
-            f"{_mean([r['recall'] for r in held['results'][n] if r['type'] == t]):.2f}" for n in names) + " |")
-    out += ["", "## 짝지은 비교", "", "| 비교 | 재현율 차이 (95% 구간) | 나음 / 같음 / 못함 |", "|---|---|---|"]
-    out += [f"| {NAMES[p['a']]} - {NAMES[p['b']]} | {p['diff']:+.2f} ({p['ci'][0]:+.2f}~{p['ci'][1]:+.2f}) |"
-            f" {p['better']} / {p['same']} / {p['worse']} |" for p in data["paired"]]
-    out += ["", "## 새 실험이 들어온 뒤 갱신하지 않았을 때", "",
+    out += ["## 규칙 기반으로 찾았을 때", "", *table(main["summary"]), ""]
+    if llm:
+        out += ["## LLM이 페이지, 조건, 검색어를 골랐을 때", "",
+                f"고른 주체: {llm['generator']}. 정답과 실험 기록을 보지 않고 질문, 위키 색인, 온톨로지의 말 목록만 읽었다. "
+                "문맥 크기에는 고르는 데 쓴 목록을 읽는 비용이 위키에만 들어 있다.", "", *table(llm["summary"]), "",
+                "### 짝지은 비교 (LLM 선택)", "", *_pair_table(llm["paired"]), "",
+                "### 질문 유형별 재현율 (LLM 선택)", "", *_type_table(qs, llm["results"], list(llm["summary"])), ""]
+    out += ["## 짝지은 비교 (규칙 기반)", "", *_pair_table(main["paired"]), "",
+            "## 질문 유형별 재현율 (규칙 기반)", "", *_type_table(qs, results, [n for n in results if n != "all"]), "",
+            "## 같은 문맥 크기로 잘랐을 때의 재현율 (규칙 기반)", "", *_budget_table(main["summary"]), "",
+            "## 새 실험이 들어온 뒤 갱신하지 않았을 때 (규칙 기반)", "",
             "Breast Cancer 실험만 있던 시점의 위키와 GraphRAG 색인에, Diabetes 실험이 추가된 뒤의 질문을 했다.", "",
             "| 방식 | 갱신한 뒤 재현율 | 갱신하지 않은 재현율 |", "|---|---|---|"]
-    out += [f"| {NAMES[n]} | {held['summary'][n]['recall']:.2f} | {s['recall']:.2f} |" for n, s in data["stale"].items()]
+    out += [f"| {NAMES[n]} | {main['summary'][n]['recall']:.2f} | {s['recall']:.2f} |" for n, s in data["stale"].items()]
     out += ["", f"이때 위키 점검은 문제 {data['lint_before']['error']}건을 찾았고, 갱신한 뒤에는 {data['lint_after']['error']}건이었다.", "",
-            "## 질문별 결과", "", "| 질문 | 방식 | 재현율 | 정밀도 | 글자 | 빠뜨린 실험 | 필요 없는 실험 |", "|---|---|---|---|---|---|---|"]
-    for i, q in enumerate(held["questions"]):
-        for n in names:
-            if n == "all":
-                continue
-            r = held["results"][n][i]
-            miss = ", ".join(sorted(set(q["required"]) - set(r["evidence"]))) or "없음"
-            extra = sorted(set(r["evidence"]) - set(q["required"]) - set(q["acceptable"]))
-            nums = (f"{r['recall']:.2f} | {r['precision']:.2f}" if q["required"] else
-                    f"{'답하지 않음' if r['abstained'] else '잘못 답함'} | -")
-            out.append(f"| {q['id']} {q['question'] if n == names[0] else ''} | {n} | {nums} | {r['chars']:,} | {miss} | {len(extra)}개 |")
-    out += ["", "## 개발용 질문 (검색기를 조정할 때 썼으므로 성능의 근거가 아님)", "", *table(data["dev"]["summary"]), ""]
+            "## 질문별 결과", "", "칸마다 규칙 기반 / LLM 선택의 재현율이다. 답이 없는 질문은 아무것도 내놓지 않으면 O, 내놓으면 X다.", "",
+            "| 질문 | " + " | ".join(NAMES[n] for n in LAYERS) + " |", "|---" * (len(LAYERS) + 1) + "|"]
+    for i, q in enumerate(qs):
+        def cell(res: dict[str, list[dict[str, Any]]] | None, n: str) -> str:
+            if res is None:
+                return "-"
+            r = res[n][i]
+            return f"{r['recall']:.2f}" if q["required"] else "O" if r["abstained"] else "X"
+        out.append(f"| {q['id']} {q['question']} | " + " | ".join(
+            f"{cell(results, n)} / {cell(llm and llm['results'], n)}" for n in LAYERS) + " |")
+    out += ["", "## 검색기를 고칠 때 본 질문 (성능의 근거가 아님)", ""]
+    for name, label in (("dev", "개발용 질문"), ("round1", "1차 평가 질문")):
+        out += [f"### {label} {len(data[name]['questions'])}개", "", *table(data[name]["summary"]), ""]
     return "\n".join(out)
 
 

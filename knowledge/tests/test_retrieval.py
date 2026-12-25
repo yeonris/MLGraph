@@ -2,6 +2,7 @@ import pytest
 
 from mlgraph_knowledge import cli, compare
 from mlgraph_knowledge.bundle import Bundle, Item
+from mlgraph_knowledge.llm import ReplayProvider
 from mlgraph_knowledge.layer import LAYERS, KnowledgeLayer
 from mlgraph_knowledge.ontology_query import parse
 from mlgraph_knowledge.textindex import TextIndex, tokens
@@ -18,7 +19,10 @@ def test_korean_particles_do_not_block_matching():
 def test_question_words_become_filters():
     f = parse("당뇨 데이터에서 트리 모델 깊이를 줄이면 나아졌나?")
     assert (f.datasets, f.params) == (["diabetes"], ["max_depth"])
-    assert parse("다음에 무엇을 해볼까?").intents == ["next"]
+    assert parse("다음에 무엇을 해볼까?").proposals
+    assert parse("점수 상위 3개는?").top == 3
+    # 설정을 물을 때 '나아졌나'는 조건이 아니지만, 설정이 없으면 조건이다
+    assert f.outcomes == [] and parse("나빠진 실험만 모아줘").outcomes == ["worsened"]
     assert parse("bc-05 결과가 궁금해").ids == ["bc-05"]
     assert not parse("이 프로젝트의 라이선스는?") and not parse("유방암 데이터는 어때?")
 
@@ -62,6 +66,25 @@ def test_graph_reaches_experiments_that_text_alone_misses(layer):
     assert not {"bc-02", "db-02"} & set(found["text"](q).evidence)
 
 
+def test_long_questions_are_not_filtered_out():
+    """1차 평가에서 드러난 결함. 질문이 길어져도 낱말이 맞으면 찾아야 한다."""
+    index = TextIndex()
+    index.add_all([("a", "최대 깊이: 제한 없음 → 3"), ("b", "표준화 켬")])
+    q = "예전에 팀에서 숲 모델 돌릴 때 최대 깊이 줄여서 외우는 문제 잡아 보려던 기록 어디쯤 남아 있는지 궁금한데"
+    assert [i for i, _ in index.search(q, 5)] == ["a"]
+
+
+def test_llm_choices_drive_each_layer(layer):
+    q = "숲 모델 말고 정규화 쪽 얘기"
+    filters = {**{k: [] for k in ("ids", "models", "datasets", "outcomes", "verdicts", "assumptions")}, "params": ["scale"],
+               "failures": False, "proposals": False, "sort": "", "top": 0}
+    saved = {"generator": "저장된 LLM", "choices": [
+        {"question": q, "paths": ["settings/scale.md", "없는/페이지.md"], "filters": filters, "keywords": "표준화"}]}
+    k = KnowledgeLayer(layer.root, provider=ReplayProvider(saved))
+    for name in LAYERS:
+        assert {"bc-02", "db-02"} <= set(k.retrieve(name, q).evidence), name
+
+
 def test_scoring():
     assert compare.score(["a", "b", "x"], ["a", "c"], ["b"]) == {"recall": 0.5, "precision": 0.5, "abstained": None}
     assert compare.score([], [], [])["abstained"] == 1.0
@@ -74,7 +97,7 @@ def test_scoring():
 def test_question_files_are_well_formed():
     from mlgraph_knowledge.experiments import SPECS
     ids = {s.id for s in SPECS}
-    for name, count in (("dev", 10), ("heldout", 16)):
+    for name, count in (("dev", 10), ("round1", 16), ("round2", 20)):
         qs = compare.load_questions(name)["questions"]
         assert len(qs) == count == len({q["id"] for q in qs})
         for q in qs:

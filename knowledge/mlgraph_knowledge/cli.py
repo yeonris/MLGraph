@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         provider = make_provider(args.llm, args.allow_paid)
         if args.command == "all":
             data = run_pipeline(args.root, provider, args.reuse_records, args.force, args.workers)
-            print("\n".join(compare.table(data["heldout"]["summary"])))
+            print("\n".join(compare.table(data["round2"]["summary"])))
             print(f"\n자세한 결과: {args.root / 'comparison.md'}")
             return 0
         layer = KnowledgeLayer(args.root, getattr(args, "layers", LAYERS), provider)

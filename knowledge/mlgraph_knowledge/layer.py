@@ -28,6 +28,7 @@ class KnowledgeLayer:
 
     def __post_init__(self) -> None:
         self.root = Path(self.root)
+        self._plans: dict[str, dict[str, Any]] = {}
         self.provider = self.provider or RuleProvider()
         if unknown := set(self.layers) - set(LAYERS):
             raise ValueError(f"모르는 방식: {', '.join(sorted(unknown))}")
@@ -72,12 +73,22 @@ class KnowledgeLayer:
     def retrieve(self, layer: str, question: str) -> Bundle:
         if layer not in self.layers:
             raise ValueError(f"{layer}은(는) 꺼져 있습니다")
-        if layer == "ontology":
-            with OntologyStore(self.ontology_path) as store:
-                return ontology_query.query(store, question)
         if layer == "wiki":
             return wiki.query(self.wiki_path, question, self.provider)
-        return graphrag.query(self.graph_path, question)
+        # LLM 제공자는 질문을 질의 조건과 검색어로 바꿔 준다. 규칙 기반에서는 각 방식의 해석기가 직접 읽는다.
+        plan = self.plan(question) if self.provider.provenance == "llm" else None
+        if layer == "ontology":
+            with OntologyStore(self.ontology_path) as store:
+                return ontology_query.query(store, question, ontology_query.Filters(**plan["filters"]) if plan else None)
+        return graphrag.query(self.graph_path, question, plan["keywords"] if plan else None)
+
+    def plan(self, question: str) -> dict[str, Any]:
+        if question not in self._plans:
+            with OntologyStore(self.ontology_path) as store:
+                assumptions = {a.id: a.title for a in store.nodes("assumption")}
+            self._plans[question] = self.provider.run(
+                "plan_query", {"question": question, "vocabulary": ontology_query.vocabulary(assumptions)})
+        return self._plans[question]
 
     def ask(self, question: str, write_answer: bool = False) -> dict[str, dict[str, Any]]:
         """켜 둔 방식마다 따로 근거를 찾고, 결과도 따로 돌려주고 따로 기록한다."""
@@ -93,6 +104,6 @@ class KnowledgeLayer:
                 entry["answer"] = sentences
                 entry["answer_generator"] = self.provider.generator
             self.track(layer, "ask", question=question, evidence=b.evidence, context_chars=b.size,
-                       generator=self.provider.generator if write_answer or layer == "wiki" else "none")
+                       generator=self.provider.generator)
             out[layer] = entry
         return out

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .bundle import Bundle, Item
-from .experiments import DATASETS
+from .experiments import DATASETS, MODELS, PARAMS
 from .schema import OUTCOMES, VERDICTS
 from .store import OntologyStore
 
@@ -21,7 +21,7 @@ PARAM_WORDS = {
     "encoder": r"인코더|autoencoder|비선형 ?압축",
     "model": r"모델 ?종류|모델을? ?(바꾸|바꿔|바꾼|변경)|어떤 ?모델|모델 ?비교",
     "max_depth": r"깊이|depth",
-    "class_weight": r"클래스 ?가중치|불균형|class.?weight",
+    "class_weight": r"클래스 ?(가중치|비중)|불균형|class.?weight",
     "square": r"제곱|square|다항",
 }
 MODEL_WORDS = {
@@ -39,37 +39,46 @@ OUTCOME_WORDS = {
 }
 VERDICT_WORDS = {
     "supports": r"지지|확인된|맞았던|맞은",
-    "refutes": r"반박|틀린|틀렸",
-    "inconclusive": r"판단 ?불가|판단하지|불분명|애매|확실하지|모호|결론이? ?(안|나지|없)",
+    "refutes": r"반박|틀린(?!지)|틀렸",
+    "inconclusive": r"판단 ?불가|판단하지|불분명|애매|확실하지|모호|결론[이을]? ?(안|못|나지|내지|없)",
 }
 FAILURE = r"실패|안 ?통한|안 ?먹힌|효과가? ?없었던"
 NEXT = r"다음|제안|추천|해볼|해보면|이어서|시도해"
 ASSUMPTION = r"가정|전제"
-BEST = r"(가장|제일) ?(좋|높|잘)|최고"
-WORST = r"(가장|제일) ?(나쁜|나빴|낮|못)|최저"
-OVERFIT = r"과적합|학습 ?점수|외운|외웠"
+SORTS = {
+    "best": r"(가장|제일) ?(좋|높|잘)|최고|상위",
+    "worst": r"(가장|제일) ?(나쁜|나빴|낮|못)|최저|하위",
+    "overfit": r"과적합|학습 ?점수|외운|외웠",
+}
+_TOP = re.compile(r"(?:상위|하위|top) ?(\d+)|(\d+) ?(?:개|등|위)")
 
 
 @dataclass
 class Filters:
+    """질의 조건. 종류가 다른 조건은 모두 만족해야 하고, 같은 종류 안에서는 하나만 맞으면 된다."""
+
     ids: list[str] = field(default_factory=list)
-    params: list[str] = field(default_factory=list)
-    models: list[str] = field(default_factory=list)
+    params: list[str] = field(default_factory=list)       # 부모 실험에서 바꾼 설정
+    models: list[str] = field(default_factory=list)       # 그 실험이 쓴 모델
     datasets: list[str] = field(default_factory=list)
     outcomes: list[str] = field(default_factory=list)
     verdicts: list[str] = field(default_factory=list)
-    intents: list[str] = field(default_factory=list)
+    assumptions: list[str] = field(default_factory=list)  # 이 가정을 전제한 가설의 실험
+    failures: bool = False    # 악화, 실행 실패, 반박 중 하나라도
+    proposals: bool = False   # 다음 제안
+    sort: str = ""            # best, worst, overfit
+    top: int = 0
 
     def __bool__(self) -> bool:
         # 데이터셋 이름만으로는 무엇을 묻는지 알 수 없다.
-        return any((self.ids, self.params, [m for m in self.models if m != "linear"], self.outcomes, self.verdicts,
-                    self.intents))
+        return any(bool(v) for k, v in vars(self).items() if k not in ("datasets", "top"))
 
     def describe(self) -> str:
-        return ", ".join(f"{k}={'|'.join(v)}" for k, v in vars(self).items() if v) or "알아들은 조건 없음"
+        return ", ".join(f"{k}={'|'.join(v) if isinstance(v, list) else v}" for k, v in vars(self).items() if v) \
+            or "알아들은 조건 없음"
 
 
-def parse(question: str) -> Filters:
+def parse(question: str, assumptions: dict[str, str] | None = None) -> Filters:
     q = question.lower()
 
     def hit(words: dict[str, str]) -> list[str]:
@@ -77,11 +86,33 @@ def parse(question: str) -> Filters:
 
     f = Filters([f"{a}-{b}" for a, b in re.findall(r"\b(bc|db)-?(\d{2})", q)], hit(PARAM_WORDS), hit(MODEL_WORDS),
                 hit(DATASET_WORDS), hit(OUTCOME_WORDS), hit(VERDICT_WORDS))
-    f.intents = [n for n, p in (("failure", FAILURE), ("next", NEXT), ("assumption", ASSUMPTION), ("best", BEST),
-                                ("worst", WORST), ("overfit", OVERFIT)) if re.search(p, q)]
-    if "failed" in f.outcomes and "failure" in f.intents:
-        f.intents.remove("failure")
+    f.proposals = bool(re.search(NEXT, q))
+    f.failures = "failed" not in f.outcomes and bool(re.search(FAILURE, q))
+    f.sort = next(iter(hit(SORTS)), "")
+    if f.sort and (m := _TOP.search(q)):
+        f.top = int(m[1] or m[2])
+    if others := [m for m in f.models if m != "linear"]:
+        if f.params in ([], ["model"]):  # 선형 모델은 견주는 상대로 함께 불리는 일이 많다
+            f.models, f.params = others, ["model"]
+    elif not f.params:
+        f.models = []
+    if re.search(ASSUMPTION, q) and not f.params:
+        words = {w[:2] for w in re.findall(r"[가-힣]{2,}", question)} - {"가정", "전제", "실험", "어떤", "무엇"}
+        overlap = {i: sum(w in title for w in words) for i, title in (assumptions or {}).items()}
+        f.assumptions = [i for i, n in overlap.items() if n and n == max(overlap.values())]
+    if f.params or f.ids or f.assumptions:
+        # "표준화하면 점수가 올랐나?"의 '올랐나'는 묻는 말이지 조건이 아니다.
+        f.outcomes, f.verdicts, f.failures, f.sort = [], [], False, ""
+    elif f.outcomes:  # 점수 변화를 콕 집어 물으면 가설 판정까지 함께 걸지 않는다
+        f.verdicts, f.failures = [], False
     return f
+
+
+def vocabulary(assumptions: dict[str, str]) -> dict[str, dict[str, str]]:
+    """LLM이 조건을 고를 때 쓸 수 있는 말의 전부."""
+    return {"params": PARAMS, "models": MODELS, "datasets": {k: v["label"] for k, v in DATASETS.items()},
+            "outcomes": OUTCOMES, "verdicts": VERDICTS, "assumptions": assumptions,
+            "sort": {"": "정렬하지 않음", "best": "점수가 높은 순", "worst": "점수가 낮은 순", "overfit": "학습 점수와 시험 점수의 차이가 큰 순"}}
 
 
 def row_text(r: dict[str, Any]) -> str:
@@ -91,59 +122,60 @@ def row_text(r: dict[str, Any]) -> str:
     return " | ".join(parts)
 
 
-def query(store: OntologyStore, question: str) -> Bundle:
-    f = parse(question)
-    bundle = Bundle("ontology", question, note=f.describe())
-    if not f:
-        return bundle
+def rows_with_titles(store: OntologyStore) -> list[dict[str, Any]]:
     rows = store.experiment_rows()
     for r in rows:
         r["hypothesis_title"] = store.get(r["hypothesis"]).title if r["hypothesis"] else ""
-    if f.datasets:
-        rows = [r for r in rows if r["dataset"] in f.datasets]
-    in_scope = {r["id"] for r in rows}
+    return rows
 
-    def narrow(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        """설정과 모델 조건. 결과 표현(좋아졌나 등)은 설정이 있으면 묻는 말이지 조건이 아니다."""
-        params, others = f.params, [m for m in f.models if m != "linear"]
-        if params and params != ["model"]:
-            rows = [r for r in rows if r["change"] and r["change"].data["param"] in params]
-            wanted = others or f.models
-            return [r for r in rows if r["config"]["model"] in wanted] or rows if wanted else rows
-        if params or others:
-            rows = [r for r in rows if r["change"] and r["change"].data["param"] == "model"
-                    and (not others or r["change"].data["after"] in others)]
-        return rows
 
-    if f.ids:
-        picked = [r for r in rows if r["id"] in f.ids]
-    elif "next" in f.intents:
-        chosen = {r["id"] for r in narrow(rows)}
-        for n in sorted(store.nodes("proposal"), key=lambda n: (n.data.get("priority", 9), n.id)):
-            cites = [e for e in store.out(n.id, "evidence") if e in in_scope]
-            if cites and chosen & set(cites):
-                bundle.items.append(Item(f"제안 {n.id} | {n.title} | {n.body} | 근거 {', '.join(cites)}", tuple(cites), n.id))
+def _select(store: OntologyStore, rows: list[dict[str, Any]], f: Filters) -> list[dict[str, Any]]:
+    def keep(values: list[str], get) -> None:
+        nonlocal rows
+        if values:
+            rows = [r for r in rows if get(r) in values]
+
+    keep(f.ids, lambda r: r["id"])
+    keep(f.datasets, lambda r: r["dataset"])
+    keep(f.params, lambda r: r["change"] and r["change"].data["param"])
+    keep(f.outcomes, lambda r: r["result"]["outcome"])
+    keep(f.verdicts, lambda r: r["verdict"])
+    if f.assumptions:
+        hyps = [h for a in f.assumptions for h in store.into(a, "assumes")]
+        keep(hyps or ["-"], lambda r: r["hypothesis"])
+    if f.failures:
+        rows = [r for r in rows if r["result"]["outcome"] in ("worsened", "failed") or r["verdict"] == "refutes"]
+    if f.models:  # 모델 조건까지 맞는 실험이 없으면 설정 조건만으로 보여준다
+        rows = [r for r in rows if r["config"]["model"] in f.models] or (rows if f.params else [])
+    if f.sort:
+        done = [r for r in rows if "mean" in r["result"]]
+        if f.sort == "overfit":
+            return sorted(done, key=lambda r: r["result"]["mean"] - r["result"]["train_mean"])[:f.top or 3]
+        sign, rows = (-1 if f.sort == "best" else 1), []
+        for ds in DATASETS:  # 지표가 다른 데이터셋끼리는 줄 세우지 않는다
+            rows += sorted((r for r in done if r["dataset"] == ds), key=lambda r: sign * r["result"]["mean"])[:f.top or 1]
+    return rows
+
+
+def query(store: OntologyStore, question: str, filters: Filters | None = None) -> Bundle:
+    f = filters or parse(question, {a.id: a.title for a in store.nodes("assumption")})
+    bundle = Bundle("ontology", question, note=f.describe())
+    if not f:
         return bundle
-    else:
-        picked = narrow(rows)
-        scoped = bool(f.params or [m for m in f.models if m != "linear"])
-        if "assumption" in f.intents and not scoped:
-            # 질문과 낱말이 겹치는 가정을 찾고, 그것을 전제한 가설의 실험을 모은다.
-            words = {w[:2] for w in re.findall(r"[가-힣]{2,}", question)} - {"가정", "전제", "실험", "어떤", "무엇"}
-            hyps = {h for a in store.nodes("assumption") if any(w in a.title for w in words) for h in store.into(a.id, "assumes")}
-            picked = [r for r in picked if r["hypothesis"] in hyps]
-        elif not scoped:
-            if "failure" in f.intents:
-                picked = [r for r in picked if r["result"]["outcome"] in ("worsened", "failed") or r["verdict"] == "refutes"]
-            elif f.outcomes or f.verdicts:
-                picked = [r for r in picked if r["result"]["outcome"] in f.outcomes or r["verdict"] in f.verdicts]
-        done = [r for r in picked if "mean" in r["result"]]
-        if "overfit" in f.intents and not scoped:
-            picked = sorted(done, key=lambda r: r["result"]["mean"] - r["result"]["train_mean"])[:3]
-        elif {"best", "worst"} & set(f.intents):
-            sign = -1 if "best" in f.intents else 1
-            picked = []
-            for ds in DATASETS:  # 지표가 다른 데이터셋끼리는 줄 세우지 않는다
-                picked += sorted((r for r in done if r["dataset"] == ds), key=lambda r: sign * r["result"]["mean"])[:1]
+    rows = rows_with_titles(store)
+    picked = _select(store, rows, f)
+    if f.proposals:
+        ids, scope = {r["id"] for r in picked}, {r["id"] for r in rows if r["dataset"] in (f.datasets or DATASETS)}
+        for n in sorted(store.nodes("proposal"), key=lambda n: (n.data.get("priority", 9), n.id)):
+            cites = [e for e in store.out(n.id, "evidence") if e in scope]
+            if ids & set(cites):
+                bundle.items.append(Item(f"제안 {n.id} | {n.title} | {n.body} | 근거 {', '.join(cites)}", tuple(cites), n.id))
+        if bundle.items:
+            return bundle
+        # 맞는 제안이 없으면 제안을 생각할 근거라도 보여준다.
     bundle.items = [Item(row_text(r), (r["id"],), r["id"], OUTCOMES[r["result"]["outcome"]]) for r in picked]
+    if f.params or f.ids:  # 바꾼 효과를 읽으려면 바로 앞의 비교 대상도 필요하다
+        ids = {r["id"] for r in picked}
+        parents = {r["parent"] for r in picked} - ids
+        bundle.items += [Item(row_text(r), (r["id"],), r["id"], "비교 대상") for r in rows if r["id"] in parents]
     return bundle

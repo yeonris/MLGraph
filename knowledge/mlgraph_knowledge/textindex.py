@@ -64,7 +64,8 @@ class TextIndex:
         for doc, body, score in rows:
             has = set(body.split())
             covered = sum(2 * sum(t in has for t in w) >= len(w) for w in content)
-            if covered >= coverage * len(content):
+            # 질문이 길수록 낱말이 늘 뿐이므로, 비율이 아니라 두 낱말이면 충분하다고 본다.
+            if covered >= min(2, coverage * len(content)):
                 kept.append((doc, score))
         if not kept:
             return []

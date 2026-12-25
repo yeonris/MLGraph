@@ -57,16 +57,17 @@ def revision(path: str | Path) -> str:
         db.close()
 
 
-def query(path: str | Path, question: str) -> Bundle:
+def query(path: str | Path, question: str, keywords: str | None = None) -> Bundle:
+    """keywords를 주면 질문 대신 그 낱말로 출발점을 찾는다(LLM이 검색어를 고른 경우)."""
     db = sqlite3.connect(path)
     try:
-        return _query(db, question)
+        return _query(db, question, keywords)
     finally:
         db.close()
 
 
-def _query(db: sqlite3.Connection, question: str) -> Bundle:
-    seeds = TextIndex(db).search(question, SEEDS)
+def _query(db: sqlite3.Connection, question: str, keywords: str | None) -> Bundle:
+    seeds = [] if keywords == "" else TextIndex(db).search(keywords or question, SEEDS)
     bundle = Bundle("graphrag", question, note="출발점: " + (", ".join(i for i, _ in seeds) or "없음"))
     if not seeds:
         return bundle
