@@ -15,6 +15,7 @@ import json
 import os
 from typing import Any, Iterable, Protocol
 
+from .ontology_query import vocabulary
 from .schema import VERDICTS
 from .textindex import TextIndex
 
@@ -186,6 +187,11 @@ class ClaudeProvider:
             raise RuntimeError(f"{task}: 쓸 수 있는 출력이 없습니다 ({response.stop_reason})")
         self.generator = response.model  # 대체 모델이 답했으면 그 이름을 남긴다
         return json.loads(next(b.text for b in reversed(response.content) if b.type == "text"))
+
+
+def query_prompt(assumptions: dict[str, str]) -> str:
+    """plan_query에서 질문과 무관하게 매번 읽는 글. 문맥 비용을 셀 때 쓴다."""
+    return _TASKS["plan_query"][0] + json.dumps(vocabulary(assumptions), ensure_ascii=False)
 
 
 class ReplayProvider:

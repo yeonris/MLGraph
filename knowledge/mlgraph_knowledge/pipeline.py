@@ -13,7 +13,7 @@ from .experiments import run_all
 from .ingest import ingest
 from .interpret import interpret
 from .layer import LAYERS, KnowledgeLayer
-from .llm import Provider, ReplayProvider
+from .llm import Provider, ReplayProvider, query_prompt
 from .store import OntologyStore
 
 PAIRS = (("ontology", "graphrag"), ("ontology", "wiki"), ("wiki", "graphrag"), ("graphrag", "text"), ("combined", "ontology"))
@@ -94,7 +94,9 @@ def run_pipeline(root: Path, provider: Provider, reuse: bool = False, force: boo
         assisted = KnowledgeLayer(layer.root, LAYERS, ReplayProvider(choices))
         results = compare.evaluate(assisted, questions)
         results = {n: results[n] for n in (*LAYERS, "combined")}  # 나머지는 LLM의 선택과 무관하다
-        data["round2_llm"] = {"generator": choices["generator"], "results": results, "summary": compare.summarize(results),
+        with OntologyStore(layer.ontology_path) as store:
+            prompt = query_prompt({a.id: a.title for a in store.nodes("assumption")})
+        data["round2_llm"] = {"generator": choices["generator"], "query_prompt_chars": len(prompt), "results": results, "summary": compare.summarize(results),
                               "paired": [compare.paired(results, a, b) for a, b in PAIRS if "text" not in (a, b)]}
 
     old = KnowledgeLayer(before, ("wiki", "graphrag"), provider)

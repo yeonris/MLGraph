@@ -164,7 +164,8 @@ def report(data: dict[str, Any]) -> str:
     if llm:
         out += ["## LLM이 페이지, 조건, 검색어를 골랐을 때", "",
                 f"고른 주체: {llm['generator']}. 정답과 실험 기록을 보지 않고 질문, 위키 색인, 온톨로지의 말 목록만 읽었다. "
-                "문맥 크기에는 고르는 데 쓴 목록을 읽는 비용이 위키에만 들어 있다.", "", *table(llm["summary"]), "",
+                f"위키의 문맥 크기에는 색인이 들어 있지만, 온톨로지와 GraphRAG가 조건과 검색어를 고를 때 읽는 "
+                f"설명과 말 목록 {llm['query_prompt_chars']:,}자는 표에 넣지 않았다. 이 목록은 실험이 늘어도 커지지 않는다.", "", *table(llm["summary"]), "",
                 "### 짝지은 비교 (LLM 선택)", "", *_pair_table(llm["paired"]), "",
                 "### 질문 유형별 재현율 (LLM 선택)", "", *_type_table(qs, llm["results"], list(llm["summary"])), ""]
     out += ["## 짝지은 비교 (규칙 기반)", "", *_pair_table(main["paired"]), "",

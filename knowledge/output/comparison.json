@@ -1,0 +1,9944 @@
+{
+ "experiments": 29,
+ "generator": "rule:v1",
+ "environment": {
+  "python": "3.14.10",
+  "numpy": "2.5.5",
+  "scikit_learn": "1.10.0",
+  "platform": "Windows"
+ },
+ "llm_calls": 0,
+ "facts_fingerprint": "e5361a3af3db",
+ "lint_before": {
+  "error": 33,
+  "notice": 7
+ },
+ "lint_after": {
+  "notice": 7
+ },
+ "lint_after_findings": [
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-ae-pca.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  },
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-balance.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  },
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-knn-linear.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  },
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-rbf.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  },
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-reg-weak.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  },
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-scale-knn.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  },
+  {
+   "level": "notice",
+   "kind": "gap",
+   "where": "hypotheses/h-scale-tree.md",
+   "message": "한 데이터셋에서만 확인했습니다"
+  }
+ ],
+ "dev": {
+  "author": "구현한 모델. 검색기를 조정하는 데 썼으므로 이 점수는 성능의 근거가 아니다.",
+  "questions": [
+   {
+    "id": "d01",
+    "type": "setting",
+    "question": "잠재 차원을 늘려 효과가 있었나?",
+    "required": [
+     "bc-06",
+     "bc-07",
+     "bc-08",
+     "bc-11",
+     "db-06"
+    ],
+    "acceptable": [
+     "bc-05",
+     "bc-09",
+     "bc-10",
+     "db-05"
+    ]
+   },
+   {
+    "id": "d02",
+    "type": "failure",
+    "question": "실패한 시도와 이유는?",
+    "required": [
+     "bc-03",
+     "bc-05",
+     "bc-09",
+     "db-05",
+     "db-08"
+    ],
+    "acceptable": [
+     "bc-10",
+     "bc-12",
+     "bc-13",
+     "bc-15",
+     "bc-16",
+     "bc-18",
+     "bc-19",
+     "db-04"
+    ]
+   },
+   {
+    "id": "d03",
+    "type": "next",
+    "question": "다음에 무엇을 해볼까?",
+    "required": [
+     "bc-04",
+     "bc-09",
+     "bc-11",
+     "bc-20",
+     "db-03",
+     "db-06",
+     "db-07",
+     "db-09"
+    ],
+    "acceptable": [
+     "bc-02",
+     "bc-06",
+     "bc-07",
+     "bc-08",
+     "bc-17",
+     "db-02"
+    ]
+   },
+   {
+    "id": "d04",
+    "type": "setting",
+    "question": "표준화가 모든 모델에 도움이 됐나?",
+    "required": [
+     "bc-02",
+     "bc-14",
+     "bc-17",
+     "db-02"
+    ],
+    "acceptable": [
+     "bc-01",
+     "bc-12",
+     "bc-16",
+     "db-01"
+    ]
+   },
+   {
+    "id": "d05",
+    "type": "setting",
+    "question": "랜덤 포레스트 깊이를 줄이면 과적합이 잡히나?",
+    "required": [
+     "bc-13",
+     "db-09"
+    ],
+    "acceptable": [
+     "bc-12",
+     "db-04"
+    ]
+   },
+   {
+    "id": "d06",
+    "type": "aggregate",
+    "question": "유방암 데이터에서 점수가 가장 좋았던 설정은?",
+    "required": [
+     "bc-08"
+    ],
+    "acceptable": [
+     "bc-02",
+     "bc-07"
+    ]
+   },
+   {
+    "id": "d07",
+    "type": "setting",
+    "question": "오토인코더가 PCA보다 나았나?",
+    "required": [
+     "bc-10"
+    ],
+    "acceptable": [
+     "bc-05",
+     "bc-11"
+    ]
+   },
+   {
+    "id": "d08",
+    "type": "multi_hop",
+    "question": "열의 단위가 다르다는 가정은 실험으로 뒷받침되나?",
+    "required": [
+     "bc-02",
+     "bc-17",
+     "db-02"
+    ],
+    "acceptable": [
+     "bc-01",
+     "bc-14",
+     "bc-16",
+     "db-01"
+    ]
+   },
+   {
+    "id": "d09",
+    "type": "unanswerable",
+    "question": "데이터 증강을 해 본 적이 있나?",
+    "required": [],
+    "acceptable": []
+   },
+   {
+    "id": "d10",
+    "type": "unanswerable",
+    "question": "드롭아웃 비율을 바꾸면 점수가 달라지나?",
+    "required": [],
+    "acceptable": []
+   }
+  ],
+  "results": {
+   "ontology": [
+    {
+     "id": "d01",
+     "type": "setting",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-05",
+      "db-06",
+      "bc-02",
+      "bc-10",
+      "db-02"
+     ],
+     "chars": 2457,
+     "note": "params=latent_dim",
+     "recall": 1.0,
+     "precision": 0.7142857142857143,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d02",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "bc-09",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 2885,
+     "note": "failures=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6,
+      "2000": 0.6,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d03",
+     "type": "next",
+     "evidence": [
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "db-09",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "bc-17",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1095,
+     "note": "proposals=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d04",
+     "type": "setting",
+     "evidence": [
+      "bc-02",
+      "bc-14",
+      "bc-17",
+      "db-02",
+      "bc-01",
+      "bc-12",
+      "bc-16",
+      "db-01"
+     ],
+     "chars": 1550,
+     "note": "params=scale",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d05",
+     "type": "setting",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 850,
+     "note": "params=max_depth, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d06",
+     "type": "aggregate",
+     "evidence": [
+      "bc-08"
+     ],
+     "chars": 227,
+     "note": "datasets=breast_cancer, sort=best",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d07",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 469,
+     "note": "params=encoder",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d08",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-17",
+      "db-02"
+     ],
+     "chars": 585,
+     "note": "assumptions=a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d09",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "알아들은 조건 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "d10",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "알아들은 조건 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "wiki": [
+    {
+     "id": "d01",
+     "type": "setting",
+     "evidence": [
+      "db-06",
+      "db-05",
+      "bc-09",
+      "bc-08",
+      "bc-11",
+      "bc-10"
+     ],
+     "chars": 6129,
+     "note": "열어 본 페이지: experiments/db-06.md, experiments/bc-09.md, experiments/bc-11.md",
+     "recall": 0.6,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.6
+     }
+    },
+    {
+     "id": "d02",
+     "type": "failure",
+     "evidence": [
+      "bc-09",
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04"
+     ],
+     "chars": 7643,
+     "note": "열어 본 페이지: synthesis/failures.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d03",
+     "type": "next",
+     "evidence": [
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "db-09",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "bc-17",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 6277,
+     "note": "열어 본 페이지: synthesis/next.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d04",
+     "type": "setting",
+     "evidence": [
+      "db-01",
+      "bc-18",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 6296,
+     "note": "열어 본 페이지: experiments/db-01.md, hypotheses/h-rbf.md, hypotheses/h-scale-linear.md",
+     "recall": 0.5,
+     "precision": 0.6666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "d05",
+     "type": "setting",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-14",
+      "db-04",
+      "db-02"
+     ],
+     "chars": 6477,
+     "note": "열어 본 페이지: hypotheses/h-depth.md, hypotheses/h-scale-tree.md, experiments/db-04.md",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d06",
+     "type": "aggregate",
+     "evidence": [
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 5954,
+     "note": "열어 본 페이지: datasets/breast_cancer.md",
+     "recall": 1.0,
+     "precision": 0.2,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d07",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 5653,
+     "note": "열어 본 페이지: hypotheses/h-ae-pca.md, experiments/bc-10.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d08",
+     "type": "multi_hop",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "d09",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "d10",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "graphrag": [
+    {
+     "id": "d01",
+     "type": "setting",
+     "evidence": [
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-06"
+     ],
+     "chars": 2024,
+     "note": "출발점: l-latent-more-v2, c-bc-06, c-bc-07, c-bc-08, c-bc-09, c-bc-11, c-db-06, db-06",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d02",
+     "type": "failure",
+     "evidence": [
+      "bc-09",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-11",
+      "db-06"
+     ],
+     "chars": 1987,
+     "note": "출발점: r-bc-09",
+     "recall": 0.2,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.2,
+      "2000": 0.2,
+      "4000": 0.2,
+      "8000": 0.2
+     }
+    },
+    {
+     "id": "d03",
+     "type": "next",
+     "evidence": [
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "bc-11",
+      "db-06",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09"
+     ],
+     "chars": 2143,
+     "note": "출발점: p-scale-knn-v1-1, p-scale-linear-v2-1, p-latent-more-v2-2, p-latent-more-v2-1, p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1",
+     "recall": 0.375,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.375,
+      "2000": 0.375,
+      "4000": 0.375,
+      "8000": 0.375
+     }
+    },
+    {
+     "id": "d04",
+     "type": "setting",
+     "evidence": [
+      "bc-17",
+      "db-02",
+      "bc-02",
+      "bc-01",
+      "bc-14",
+      "bc-16",
+      "bc-18"
+     ],
+     "chars": 1818,
+     "note": "출발점: bc-17, db-02, bc-02, bc-01, bc-14, bc-16, bc-18, l-scale-linear-v2",
+     "recall": 1.0,
+     "precision": 0.8,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d05",
+     "type": "setting",
+     "evidence": [
+      "db-09",
+      "bc-13",
+      "db-04",
+      "bc-12",
+      "bc-14",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 2066,
+     "note": "출발점: db-09, bc-13, db-04, bc-12, c-bc-12, c-db-04, h-depth, bc-14",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d06",
+     "type": "aggregate",
+     "evidence": [
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-03",
+      "bc-13"
+     ],
+     "chars": 1980,
+     "note": "출발점: p-scale-knn-v1-1, p-scale-linear-v2-1, p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "d07",
+     "type": "setting",
+     "evidence": [
+      "bc-10"
+     ],
+     "chars": 397,
+     "note": "출발점: c-bc-10, l-ae-pca-v1, bc-10, h-ae-pca",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d08",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-17",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 409,
+     "note": "출발점: a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d09",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "d10",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "combined": [
+    {
+     "id": "d01",
+     "type": "setting",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-05",
+      "db-06",
+      "bc-02",
+      "bc-10",
+      "db-02"
+     ],
+     "chars": 2457,
+     "note": "ontology: params=latent_dim",
+     "recall": 1.0,
+     "precision": 0.7142857142857143,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d02",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "bc-09",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 2885,
+     "note": "ontology: failures=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6,
+      "2000": 0.6,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d03",
+     "type": "next",
+     "evidence": [
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "db-09",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "bc-17",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1095,
+     "note": "ontology: proposals=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d04",
+     "type": "setting",
+     "evidence": [
+      "bc-02",
+      "bc-14",
+      "bc-17",
+      "db-02",
+      "bc-01",
+      "bc-12",
+      "bc-16",
+      "db-01"
+     ],
+     "chars": 1550,
+     "note": "ontology: params=scale",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d05",
+     "type": "setting",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 850,
+     "note": "ontology: params=max_depth, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d06",
+     "type": "aggregate",
+     "evidence": [
+      "bc-08"
+     ],
+     "chars": 227,
+     "note": "ontology: datasets=breast_cancer, sort=best",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d07",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 469,
+     "note": "ontology: params=encoder",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d08",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-17",
+      "db-02"
+     ],
+     "chars": 585,
+     "note": "ontology: assumptions=a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d09",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "graphrag: 출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "d10",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "graphrag: 출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "text": [
+    {
+     "id": "d01",
+     "type": "setting",
+     "evidence": [
+      "db-06",
+      "db-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-11",
+      "bc-05",
+      "bc-09",
+      "bc-10"
+     ],
+     "chars": 2057,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d02",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "",
+     "recall": 0.2,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.2,
+      "2000": 0.2,
+      "4000": 0.2,
+      "8000": 0.2
+     }
+    },
+    {
+     "id": "d03",
+     "type": "next",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "d04",
+     "type": "setting",
+     "evidence": [
+      "db-02",
+      "bc-02",
+      "bc-16",
+      "bc-18",
+      "db-04",
+      "db-08",
+      "bc-12",
+      "bc-15",
+      "bc-17",
+      "bc-14",
+      "bc-01",
+      "db-01",
+      "db-03",
+      "bc-03"
+     ],
+     "chars": 2831,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.75,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d05",
+     "type": "setting",
+     "evidence": [
+      "db-09",
+      "bc-13",
+      "bc-14",
+      "db-04",
+      "bc-12"
+     ],
+     "chars": 1047,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.6666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d06",
+     "type": "aggregate",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "d07",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-11"
+     ],
+     "chars": 459,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d08",
+     "type": "multi_hop",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "d09",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "d10",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "all": [
+    {
+     "id": "d01",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.2,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.6,
+      "4000": 0.8,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d02",
+     "type": "failure",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.23809523809523808,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.2,
+      "2000": 0.6,
+      "4000": 0.6,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d03",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.34782608695652173,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.125,
+      "2000": 0.25,
+      "4000": 0.375,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d04",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.16,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.25,
+      "2000": 0.25,
+      "4000": 0.75,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d05",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07407407407407407,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d06",
+     "type": "aggregate",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.037037037037037035,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d07",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.037037037037037035,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d08",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.12,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.3333333333333333,
+      "2000": 0.3333333333333333,
+      "4000": 0.6666666666666666,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "d09",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "d10",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ]
+  },
+  "summary": {
+   "ontology": {
+    "recall": 1.0,
+    "recall_ci": [
+     1.0,
+     1.0
+    ],
+    "precision": 0.9642857142857143,
+    "chars": 1011.8,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.9,
+     "2000": 0.95,
+     "4000": 1.0,
+     "8000": 1.0
+    }
+   },
+   "wiki": {
+    "recall": 0.7625,
+    "recall_ci": [
+     0.5,
+     1.0
+    ],
+    "precision": 0.6708333333333333,
+    "chars": 5817.2,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.0,
+     "2000": 0.0,
+     "4000": 0.0,
+     "8000": 0.7625
+    }
+   },
+   "graphrag": {
+    "recall": 0.696875,
+    "recall_ci": [
+     0.39687500000000003,
+     0.9238281250000071
+    ],
+    "precision": 0.6708333333333334,
+    "chars": 1282.4,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.696875,
+     "2000": 0.696875,
+     "4000": 0.696875,
+     "8000": 0.696875
+    }
+   },
+   "combined": {
+    "recall": 1.0,
+    "recall_ci": [
+     1.0,
+     1.0
+    ],
+    "precision": 0.9642857142857143,
+    "chars": 1011.8,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.9,
+     "2000": 0.95,
+     "4000": 1.0,
+     "8000": 1.0
+    }
+   },
+   "text": {
+    "recall": 0.525,
+    "recall_ci": [
+     0.175,
+     0.875
+    ],
+    "precision": 0.5083333333333333,
+    "chars": 687.6,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.4125,
+     "2000": 0.49375,
+     "4000": 0.525,
+     "8000": 0.525
+    }
+   },
+   "all": {
+    "recall": 1.0,
+    "recall_ci": [
+     1.0,
+     1.0
+    ],
+    "precision": 0.1517586841499885,
+    "chars": 6255.0,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.11354166666666665,
+     "2000": 0.37916666666666665,
+     "4000": 0.7114583333333333,
+     "8000": 1.0
+    }
+   }
+  }
+ },
+ "round1": {
+  "author": "claude opus (blind: saw only experiment facts, not the retrievers)",
+  "questions": [
+   {
+    "id": "q01",
+    "type": "setting",
+    "question": "압축할 때 잠재 차원 수를 키워 본 시도들 있잖아, 유방암이랑 당뇨 다 합쳐서 PCA든 오토인코더든 실제로 점수 오르는 데 도움이 됐어?",
+    "required": [
+     "bc-06",
+     "bc-07",
+     "bc-08",
+     "bc-09",
+     "bc-11",
+     "db-06"
+    ],
+    "acceptable": [
+     "bc-05",
+     "bc-10",
+     "db-05"
+    ],
+    "rationale": "잠재 차원을 늘린 변경은 이 여섯 건이 전부이고(실행 실패 1건 포함), 차원 2인 세 실험은 늘리기 전의 출발점이라 보조 맥락이다."
+   },
+   {
+    "id": "q02",
+    "type": "setting",
+    "question": "유방암 데이터에 악성이 더 적어서 클래스 비중 보정해 준 적 있던 것 같은데, 그거 효과 있었나?",
+    "required": [
+     "bc-19"
+    ],
+    "acceptable": [
+     "bc-02"
+    ],
+    "rationale": "클래스 가중치를 균형으로 바꾼 실험은 bc-19뿐이고 bc-02는 그 비교 기준이다."
+   },
+   {
+    "id": "q03",
+    "type": "setting",
+    "question": "유방암 선형 모델에서 alpha를 기본값보다 훨씬 크게도, 훨씬 작게도 해봤지? 각각 어떻게 됐는지 알려줘",
+    "required": [
+     "bc-03",
+     "bc-04"
+    ],
+    "acceptable": [
+     "bc-02"
+    ],
+    "rationale": "유방암에서 alpha를 100으로 올린 실험과 0.01로 내린 실험이 각각 하나씩이고 둘 다 alpha=1인 bc-02와 비교했다."
+   },
+   {
+    "id": "q04",
+    "type": "failure",
+    "question": "점수도 못 내고 에러 나서 중간에 죽어버린 실험이 있었는데 뭐였지? 원인이 뭐였어?",
+    "required": [
+     "bc-09"
+    ],
+    "acceptable": [
+     "bc-08"
+    ],
+    "rationale": "오류로 멈춘 실험은 bc-09 하나이며, bc-08은 그 직전의 비교 기준이다."
+   },
+   {
+    "id": "q05",
+    "type": "failure",
+    "question": "두 데이터 통틀어서 비교 대상보다 점수가 확실히 나빠진 실험만 모아줘. 오차 범위 안이라 애매한 건 빼고, 왜 떨어졌을지도 같이",
+    "required": [
+     "bc-03",
+     "bc-05",
+     "db-05",
+     "db-08"
+    ],
+    "acceptable": [
+     "bc-02",
+     "db-02"
+    ],
+    "rationale": "95% 구간 전체가 0보다 작아 악화로 기록된 실험은 이 네 건뿐이고 bc-02와 db-02는 그 비교 기준이다."
+   },
+   {
+    "id": "q06",
+    "type": "next",
+    "question": "당뇨 쪽에서 가설이 맞는지 틀린지 결론을 못 낸 채 끝난 것들을 반복 횟수 늘려서 다시 돌려보려고 해. 다음에 어떤 걸 재실험하면 될까?",
+    "required": [
+     "db-03",
+     "db-07",
+     "db-09"
+    ],
+    "acceptable": [
+     "db-02",
+     "db-04"
+    ],
+    "rationale": "당뇨에서 가설 판정이 판단 불가인 실험은 이 세 건이고, db-02와 db-04는 그 비교 기준이다(db-04는 차이는 불분명하지만 가설은 반박되었다)."
+   },
+   {
+    "id": "q07",
+    "type": "next",
+    "question": "랜덤 포레스트랑 부스팅이 학습 데이터는 거의 외우는데 테스트에선 선형 모델을 못 이기더라. 유방암, 당뇨 둘 다 지금까지 해본 걸 바탕으로 하면 이 과적합 잡으려고 다음엔 뭘 해보는 게 좋을까?",
+    "required": [
+     "bc-12",
+     "bc-13",
+     "bc-15",
+     "db-04",
+     "db-08",
+     "db-09"
+    ],
+    "acceptable": [
+     "bc-02",
+     "bc-14",
+     "db-02"
+    ],
+    "rationale": "트리 앙상블의 과적합을 보여 주는 네 실험과 이미 시도한 깊이 제한 두 실험이 있어야 다음 단계를 정할 수 있고, 선형 기준과 표준화만 끈 랜덤 포레스트는 보조 맥락이다."
+   },
+   {
+    "id": "q08",
+    "type": "cross_dataset",
+    "question": "선형 모델에 스케일링 켰을 때 좋아진 정도가 유방암이랑 당뇨에서 비슷했어, 아니면 달랐어?",
+    "required": [
+     "bc-02",
+     "db-02"
+    ],
+    "acceptable": [
+     "bc-01",
+     "db-01"
+    ],
+    "rationale": "선형 모델에서 표준화를 켠 실험은 데이터마다 하나씩이고, 표준화하지 않은 두 실험은 그 비교 기준이다."
+   },
+   {
+    "id": "q09",
+    "type": "cross_dataset",
+    "question": "피처 제곱한 값을 추가로 넣어본 거, 유방암하고 당뇨에서 결과가 어떻게 달랐어?",
+    "required": [
+     "bc-20",
+     "db-07"
+    ],
+    "acceptable": [
+     "bc-02",
+     "db-02"
+    ],
+    "rationale": "제곱한 열을 추가한 실험은 두 데이터에 하나씩이고 bc-02와 db-02는 그 비교 기준이다."
+   },
+   {
+    "id": "q10",
+    "type": "multi_hop",
+    "question": "입력이랑 정답 사이에 직선으로는 못 잡는 관계가 있을 거라고 가정하고 돌린 유방암 실험들이 뭐뭐였고, 결과를 보면 그 가정이 맞는 것 같아?",
+    "required": [
+     "bc-10",
+     "bc-12",
+     "bc-15",
+     "bc-16",
+     "bc-18",
+     "bc-20"
+    ],
+    "acceptable": [
+     "bc-01",
+     "bc-02",
+     "bc-05",
+     "bc-11",
+     "bc-13",
+     "bc-14",
+     "bc-17"
+    ],
+    "rationale": "비선형 관계를 가정한 가설(오토인코더, 트리 앙상블, kNN, RBF SVM, 제곱한 열)을 유방암에서 검증한 실험이 이 여섯 건이고, 비교 기준과 같은 비선형 모델의 다른 설정은 보조 맥락이다."
+   },
+   {
+    "id": "q11",
+    "type": "multi_hop",
+    "question": "유방암에서 표준화도 안 한 맨 처음 선형 모델부터 시작해서 오토인코더 8차원까지 간 과정 좀 정리해줘. 한 단계마다 뭘 바꿨고 점수가 어떻게 움직였어?",
+    "required": [
+     "bc-01",
+     "bc-02",
+     "bc-05",
+     "bc-10",
+     "bc-11"
+    ],
+    "acceptable": [],
+    "rationale": "비교 대상을 따라 거슬러 올라가면 bc-11, bc-10, bc-05, bc-02, bc-01로 이어지고 각 단계가 모두 있어야 과정이 완성된다."
+   },
+   {
+    "id": "q12",
+    "type": "aggregate",
+    "question": "유방암 실험 중에 테스트 Macro F1 평균이 가장 높았던 상위 3개가 뭐야?",
+    "required": [
+     "bc-02",
+     "bc-07",
+     "bc-08"
+    ],
+    "acceptable": [],
+    "rationale": "평균 점수는 bc-08 0.9801, bc-07 0.9787, bc-02 0.9782 순이고 4위 bc-19는 0.9746이다."
+   },
+   {
+    "id": "q13",
+    "type": "why",
+    "question": "당뇨 데이터는 원래부터 열 크기가 다 맞춰져 있다던데, 그럼 표준화했다고 선형 모델 점수가 왜 오른 거야?",
+    "required": [
+     "db-01",
+     "db-02"
+    ],
+    "acceptable": [
+     "db-03"
+    ],
+    "rationale": "점수가 오른 결과는 db-02에, 표준화가 규제를 상대적으로 약하게 만든다는 설명은 db-01에 있으며, 규제를 다시 강하게 한 db-03은 해석을 돕는 보조 근거다."
+   },
+   {
+    "id": "q14",
+    "type": "why",
+    "question": "표준화 켜고 끄는 거에 kNN은 점수가 확 달라졌는데 랜덤 포레스트는 꿈쩍도 안 했잖아. 왜 그런 차이가 난 걸까?",
+    "required": [
+     "bc-14",
+     "bc-17"
+    ],
+    "acceptable": [
+     "bc-12",
+     "bc-16"
+    ],
+    "rationale": "kNN과 랜덤 포레스트에서 표준화만 바꾼 실험이 각각 bc-17과 bc-14이고, bc-16과 bc-12는 그 비교 기준이다."
+   },
+   {
+    "id": "q15",
+    "type": "unanswerable",
+    "question": "그래디언트 부스팅 학습률 낮추고 트리 개수 늘려서 돌렸을 때 점수 얼마나 나왔지?",
+    "required": [],
+    "acceptable": [],
+    "rationale": "그래디언트 부스팅은 모델 종류만 바꿔 돌렸고 학습률이나 트리 개수를 바꾼 실험은 없다."
+   },
+   {
+    "id": "q16",
+    "type": "unanswerable",
+    "question": "당뇨 데이터에서 오토인코더로 압축한 거랑 PCA로 압축한 거 중에 뭐가 더 나았어?",
+    "required": [],
+    "acceptable": [],
+    "rationale": "당뇨에서는 PCA만 썼고 오토인코더를 돌린 실험이 없어 비교할 수 없다."
+   }
+  ],
+  "results": {
+   "ontology": [
+    {
+     "id": "q01",
+     "type": "setting",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "db-05",
+      "db-06",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 2457,
+     "note": "params=latent_dim|encoder, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 0.75,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.8333333333333334,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q02",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 443,
+     "note": "params=class_weight, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-02"
+     ],
+     "chars": 667,
+     "note": "params=regularization, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q04",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "outcomes=failed",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q05",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 881,
+     "note": "outcomes=worsened",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q06",
+     "type": "next",
+     "evidence": [
+      "db-09",
+      "db-03",
+      "db-07"
+     ],
+     "chars": 422,
+     "note": "datasets=diabetes, verdicts=inconclusive, proposals=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q07",
+     "type": "next",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1228,
+     "note": "params=model, models=random_forest|gradient_boosting, datasets=breast_cancer|diabetes, proposals=True",
+     "recall": 0.6666666666666666,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 0.6666666666666666,
+      "4000": 0.6666666666666666,
+      "8000": 0.6666666666666666
+     }
+    },
+    {
+     "id": "q08",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-02",
+      "db-02",
+      "bc-01",
+      "db-01"
+     ],
+     "chars": 750,
+     "note": "params=scale, models=linear, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q09",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 854,
+     "note": "params=square, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q10",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-10",
+      "bc-12",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-20"
+     ],
+     "chars": 1313,
+     "note": "datasets=breast_cancer, assumptions=a-nonlinear",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q11",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-01"
+     ],
+     "chars": 1956,
+     "note": "params=scale|latent_dim|encoder, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.5555555555555556,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.4,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q12",
+     "type": "aggregate",
+     "evidence": [
+      "bc-08",
+      "bc-07",
+      "bc-02"
+     ],
+     "chars": 657,
+     "note": "datasets=breast_cancer, sort=best, top=3",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q13",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01"
+     ],
+     "chars": 419,
+     "note": "params=scale, models=linear, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q14",
+     "type": "why",
+     "evidence": [
+      "bc-14",
+      "bc-17",
+      "bc-12",
+      "bc-16"
+     ],
+     "chars": 800,
+     "note": "params=scale, models=random_forest|knn",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q15",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1228,
+     "note": "params=model, models=random_forest|gradient_boosting",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "q16",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "params=encoder, datasets=diabetes",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "wiki": [
+    {
+     "id": "q01",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 5653,
+     "note": "열어 본 페이지: hypotheses/h-ae-pca.md, experiments/bc-10.md",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q02",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 5954,
+     "note": "열어 본 페이지: datasets/breast_cancer.md",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q03",
+     "type": "setting",
+     "evidence": [
+      "bc-16",
+      "bc-01",
+      "bc-18",
+      "bc-02",
+      "db-04",
+      "db-02"
+     ],
+     "chars": 6083,
+     "note": "열어 본 페이지: experiments/bc-16.md, experiments/bc-18.md, experiments/db-04.md",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q04",
+     "type": "failure",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q05",
+     "type": "failure",
+     "evidence": [
+      "bc-09",
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04",
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02"
+     ],
+     "chars": 10444,
+     "note": "열어 본 페이지: synthesis/failures.md, datasets/diabetes.md, datasets/breast_cancer.md",
+     "recall": 1.0,
+     "precision": 0.21052631578947367,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q06",
+     "type": "next",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q07",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16",
+      "db-04",
+      "db-02",
+      "bc-12"
+     ],
+     "chars": 6954,
+     "note": "열어 본 페이지: datasets/breast_cancer.md, experiments/db-04.md, experiments/bc-12.md",
+     "recall": 0.3333333333333333,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.3333333333333333
+     }
+    },
+    {
+     "id": "q08",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-16",
+      "bc-01",
+      "bc-18",
+      "bc-02",
+      "db-04",
+      "db-02"
+     ],
+     "chars": 6083,
+     "note": "열어 본 페이지: experiments/bc-16.md, experiments/bc-18.md, experiments/db-04.md",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q09",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "db-02",
+      "bc-20",
+      "bc-02"
+     ],
+     "chars": 6544,
+     "note": "열어 본 페이지: experiments/db-07.md, experiments/bc-20.md, hypotheses/h-square.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q10",
+     "type": "multi_hop",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q11",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16",
+      "db-02"
+     ],
+     "chars": 6813,
+     "note": "열어 본 페이지: datasets/breast_cancer.md, hypotheses/h-scale-linear.md",
+     "recall": 0.6,
+     "precision": 0.375,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.6
+     }
+    },
+    {
+     "id": "q12",
+     "type": "aggregate",
+     "evidence": [
+      "bc-19",
+      "bc-13",
+      "db-09"
+     ],
+     "chars": 6036,
+     "note": "열어 본 페이지: hypotheses/h-balance.md, hypotheses/h-depth.md",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q13",
+     "type": "why",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "db-04",
+      "db-08",
+      "db-05",
+      "bc-02",
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 8241,
+     "note": "열어 본 페이지: datasets/diabetes.md, hypotheses/h-scale-linear.md, datasets/breast_cancer.md",
+     "recall": 1.0,
+     "precision": 0.15384615384615385,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q14",
+     "type": "why",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "db-02",
+      "bc-12",
+      "bc-02"
+     ],
+     "chars": 6047,
+     "note": "열어 본 페이지: hypotheses/h-scale-tree.md, experiments/db-04.md, experiments/bc-12.md",
+     "recall": 0.5,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "q15",
+     "type": "unanswerable",
+     "evidence": [
+      "db-08",
+      "db-02",
+      "bc-15",
+      "bc-02"
+     ],
+     "chars": 5589,
+     "note": "열어 본 페이지: experiments/db-08.md, experiments/bc-15.md",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "q16",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 5653,
+     "note": "열어 본 페이지: experiments/bc-10.md, hypotheses/h-ae-pca.md",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "graphrag": [
+    {
+     "id": "q01",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-11",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "db-06"
+     ],
+     "chars": 1233,
+     "note": "출발점: bc-10, c-bc-10, l-ae-pca-v1, h-ae-pca, bc-11, db-05, bc-05, c-bc-05",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.16666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q02",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "db-09"
+     ],
+     "chars": 964,
+     "note": "출발점: h-balance, p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1",
+     "recall": 1.0,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q03",
+     "type": "setting",
+     "evidence": [
+      "db-03",
+      "bc-03",
+      "bc-04",
+      "bc-01",
+      "db-02",
+      "bc-02"
+     ],
+     "chars": 2010,
+     "note": "출발점: db-03, bc-03, bc-04, l-reg-strong-v2, bc-01, db-02, l-reg-weak-v1, bc-02",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q04",
+     "type": "failure",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q05",
+     "type": "failure",
+     "evidence": [
+      "bc-04",
+      "db-03",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "bc-03",
+      "bc-13"
+     ],
+     "chars": 2036,
+     "note": "출발점: p-reg-weak-v1-1, p-reg-strong-v2-1, p-square-v2-1, p-depth-v2-1, p-scale-knn-v1-1, p-scale-linear-v2-1",
+     "recall": 0.25,
+     "precision": 0.125,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.25,
+      "4000": 0.25,
+      "8000": 0.25
+     }
+    },
+    {
+     "id": "q06",
+     "type": "next",
+     "evidence": [
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-03",
+      "bc-13",
+      "bc-11",
+      "db-06"
+     ],
+     "chars": 2285,
+     "note": "출발점: p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1, p-latent-more-v2-2, p-latent-more-v2-1",
+     "recall": 1.0,
+     "precision": 0.3333333333333333,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q07",
+     "type": "next",
+     "evidence": [
+      "db-09",
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-13",
+      "bc-14"
+     ],
+     "chars": 2195,
+     "note": "출발점: p-depth-v2-1, l-tree-linear-v2, db-04, bc-12, c-bc-12, c-db-04, bc-14, h-scale-tree",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q08",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-16",
+      "db-01"
+     ],
+     "chars": 637,
+     "note": "출발점: h-knn-linear, db-01, c-bc-16, bc-01, c-bc-18, c-bc-12, c-db-04, bc-16",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q09",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "bc-20"
+     ],
+     "chars": 794,
+     "note": "출발점: db-07, bc-20, c-bc-20, c-db-07, l-square-v2, h-square, p-square-v2-1",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q10",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-10",
+      "bc-16",
+      "bc-18",
+      "bc-20",
+      "db-07",
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08"
+     ],
+     "chars": 1177,
+     "note": "출발점: a-nonlinear, a-redundant, a-units",
+     "recall": 1.0,
+     "precision": 0.6666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q11",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-11",
+      "bc-10",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "db-06"
+     ],
+     "chars": 2384,
+     "note": "출발점: bc-11, bc-10, h-ae-pca, db-01, l-latent-more-v2, db-06, bc-06, bc-07",
+     "recall": 0.4,
+     "precision": 0.2857142857142857,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.4,
+      "2000": 0.4,
+      "4000": 0.4,
+      "8000": 0.4
+     }
+    },
+    {
+     "id": "q12",
+     "type": "aggregate",
+     "evidence": [
+      "db-09",
+      "bc-13",
+      "bc-01",
+      "bc-02"
+     ],
+     "chars": 1198,
+     "note": "출발점: db-09, bc-13, l-depth-v2, h-depth, a-margin, r-bc-01, h-balance, r-bc-02",
+     "recall": 0.3333333333333333,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.3333333333333333,
+      "4000": 0.3333333333333333,
+      "8000": 0.3333333333333333
+     }
+    },
+    {
+     "id": "q13",
+     "type": "why",
+     "evidence": [
+      "bc-02",
+      "db-02",
+      "db-01",
+      "db-03",
+      "bc-17",
+      "bc-20",
+      "db-07",
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "db-09",
+      "bc-04"
+     ],
+     "chars": 2202,
+     "note": "출발점: h-tree-linear, p-scale-linear-v2-1, db-01, p-reg-strong-v2-1, p-scale-knn-v1-1, p-square-v2-1, p-depth-v2-1, p-reg-weak-v1-1",
+     "recall": 1.0,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q14",
+     "type": "why",
+     "evidence": [
+      "db-04",
+      "bc-12",
+      "bc-14",
+      "db-09",
+      "bc-13",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 2070,
+     "note": "출발점: db-04, bc-12, bc-14, h-scale-tree, c-bc-12, c-db-04, db-09, bc-13",
+     "recall": 0.5,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "q15",
+     "type": "unanswerable",
+     "evidence": [
+      "db-08",
+      "bc-15",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 1113,
+     "note": "출발점: db-08, bc-15, c-bc-15, c-db-08, l-tree-linear-v2, p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "q16",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-10"
+     ],
+     "chars": 482,
+     "note": "출발점: c-bc-10, bc-10, l-ae-pca-v1, h-ae-pca, db-05, bc-05, db-06, bc-06",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "combined": [
+    {
+     "id": "q01",
+     "type": "setting",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "db-05",
+      "db-06",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 2457,
+     "note": "ontology: params=latent_dim|encoder, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 0.75,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.8333333333333334,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q02",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 443,
+     "note": "ontology: params=class_weight, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-02"
+     ],
+     "chars": 667,
+     "note": "ontology: params=regularization, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q04",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "ontology: outcomes=failed",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q05",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 881,
+     "note": "ontology: outcomes=worsened",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q06",
+     "type": "next",
+     "evidence": [
+      "db-09",
+      "db-03",
+      "db-07"
+     ],
+     "chars": 422,
+     "note": "ontology: datasets=diabetes, verdicts=inconclusive, proposals=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q07",
+     "type": "next",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1228,
+     "note": "ontology: params=model, models=random_forest|gradient_boosting, datasets=breast_cancer|diabetes, proposals=True",
+     "recall": 0.6666666666666666,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 0.6666666666666666,
+      "4000": 0.6666666666666666,
+      "8000": 0.6666666666666666
+     }
+    },
+    {
+     "id": "q08",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-02",
+      "db-02",
+      "bc-01",
+      "db-01"
+     ],
+     "chars": 750,
+     "note": "ontology: params=scale, models=linear, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q09",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 854,
+     "note": "ontology: params=square, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q10",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-10",
+      "bc-12",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-20"
+     ],
+     "chars": 1313,
+     "note": "ontology: datasets=breast_cancer, assumptions=a-nonlinear",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q11",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-01"
+     ],
+     "chars": 1956,
+     "note": "ontology: params=scale|latent_dim|encoder, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.5555555555555556,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.4,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q12",
+     "type": "aggregate",
+     "evidence": [
+      "bc-08",
+      "bc-07",
+      "bc-02"
+     ],
+     "chars": 657,
+     "note": "ontology: datasets=breast_cancer, sort=best, top=3",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q13",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01"
+     ],
+     "chars": 419,
+     "note": "ontology: params=scale, models=linear, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q14",
+     "type": "why",
+     "evidence": [
+      "bc-14",
+      "bc-17",
+      "bc-12",
+      "bc-16"
+     ],
+     "chars": 800,
+     "note": "ontology: params=scale, models=random_forest|knn",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q15",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1228,
+     "note": "ontology: params=model, models=random_forest|gradient_boosting",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "q16",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-10"
+     ],
+     "chars": 482,
+     "note": "graphrag: 출발점: c-bc-10, bc-10, l-ae-pca-v1, h-ae-pca, db-05, bc-05, db-06, bc-06",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "text": [
+    {
+     "id": "q01",
+     "type": "setting",
+     "evidence": [
+      "bc-10",
+      "bc-11"
+     ],
+     "chars": 459,
+     "note": "",
+     "recall": 0.16666666666666666,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.16666666666666666,
+      "2000": 0.16666666666666666,
+      "4000": 0.16666666666666666,
+      "8000": 0.16666666666666666
+     }
+    },
+    {
+     "id": "q02",
+     "type": "setting",
+     "evidence": [
+      "bc-19"
+     ],
+     "chars": 239,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-01",
+      "bc-02",
+      "bc-20",
+      "bc-19",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-11",
+      "bc-05",
+      "bc-09",
+      "bc-16",
+      "bc-18"
+     ],
+     "chars": 3069,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.15384615384615385,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q04",
+     "type": "failure",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q05",
+     "type": "failure",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q06",
+     "type": "next",
+     "evidence": [
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-09",
+      "db-07"
+     ],
+     "chars": 1083,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.75,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q07",
+     "type": "next",
+     "evidence": [
+      "db-04",
+      "db-09",
+      "bc-14",
+      "bc-12",
+      "bc-13",
+      "db-01",
+      "db-08",
+      "bc-15"
+     ],
+     "chars": 1686,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.8571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q08",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q09",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "bc-20"
+     ],
+     "chars": 454,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q10",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-05"
+     ],
+     "chars": 230,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q11",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-10",
+      "bc-11"
+     ],
+     "chars": 459,
+     "note": "",
+     "recall": 0.4,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.4,
+      "2000": 0.4,
+      "4000": 0.4,
+      "8000": 0.4
+     }
+    },
+    {
+     "id": "q12",
+     "type": "aggregate",
+     "evidence": [
+      "db-09",
+      "bc-13"
+     ],
+     "chars": 438,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "q13",
+     "type": "why",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "q14",
+     "type": "why",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "bc-12",
+      "db-09",
+      "bc-13",
+      "bc-16"
+     ],
+     "chars": 1255,
+     "note": "",
+     "recall": 0.5,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "q15",
+     "type": "unanswerable",
+     "evidence": [
+      "db-08",
+      "bc-15"
+     ],
+     "chars": 416,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "q16",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-10"
+     ],
+     "chars": 239,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "all": [
+    {
+     "id": "q01",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.23076923076923078,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.6666666666666666,
+      "4000": 0.8333333333333334,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q02",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.03571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q03",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07142857142857142,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q04",
+     "type": "failure",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.03571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q05",
+     "type": "failure",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.14814814814814814,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.25,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q06",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.1111111111111111,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q07",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.23076923076923078,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q08",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07407407407407407,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q09",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07407407407407407,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q10",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.2727272727272727,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.8333333333333334,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q11",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.1724137931034483,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.4,
+      "2000": 0.6,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q12",
+     "type": "aggregate",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.10344827586206896,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.3333333333333333,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q13",
+     "type": "why",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07142857142857142,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q14",
+     "type": "why",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07407407407407407,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "q15",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "q16",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ]
+  },
+  "summary": {
+   "ontology": {
+    "recall": 0.9761904761904762,
+    "recall_ci": [
+     0.9285714285714285,
+     1.0
+    ],
+    "precision": 0.9503968253968254,
+    "chars": 895.875,
+    "abstained": "1/2",
+    "recall_at": {
+     "1000": 0.8738095238095237,
+     "2000": 0.9642857142857143,
+     "4000": 0.9761904761904762,
+     "8000": 0.9761904761904762
+    }
+   },
+   "wiki": {
+    "recall": 0.3880952380952381,
+    "recall_ci": [
+     0.17380952380952383,
+     0.619047619047619
+    ],
+    "precision": 0.1885266049739734,
+    "chars": 6239.8125,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.0,
+     "2000": 0.0,
+     "4000": 0.0,
+     "8000": 0.3880952380952381
+    }
+   },
+   "graphrag": {
+    "recall": 0.6773809523809524,
+    "recall_ci": [
+     0.4654464285714286,
+     0.875
+    ],
+    "precision": 0.3971938775510205,
+    "chars": 1423.75,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.5523809523809524,
+     "2000": 0.6773809523809524,
+     "4000": 0.6773809523809524,
+     "8000": 0.6773809523809524
+    }
+   },
+   "combined": {
+    "recall": 0.9761904761904762,
+    "recall_ci": [
+     0.9285714285714285,
+     1.0
+    ],
+    "precision": 0.9503968253968254,
+    "chars": 926.0,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.8738095238095237,
+     "2000": 0.9642857142857143,
+     "4000": 0.9761904761904762,
+     "8000": 0.9761904761904762
+    }
+   },
+   "text": {
+    "recall": 0.4690476190476191,
+    "recall_ci": [
+     0.24285714285714285,
+     0.6904761904761906
+    ],
+    "precision": 0.5007849293563579,
+    "chars": 668.5,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.40952380952380957,
+     "2000": 0.4690476190476191,
+     "4000": 0.4690476190476191,
+     "8000": 0.4690476190476191
+    }
+   },
+   "all": {
+    "recall": 1.0,
+    "recall_ci": [
+     1.0,
+     1.0
+    ],
+    "precision": 0.12184964278560338,
+    "chars": 6255.0,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.1773809523809524,
+     "2000": 0.3761904761904762,
+     "4000": 0.5833333333333334,
+     "8000": 1.0
+    }
+   }
+  }
+ },
+ "round2": {
+  "author": "claude opus (blind: saw only experiment facts, not the retrievers or round 1)",
+  "questions": [
+   {
+    "id": "r01",
+    "type": "setting",
+    "question": "클래스 가중치 맞춘 거 효과 있었어?",
+    "required": [
+     "bc-19"
+    ],
+    "acceptable": [
+     "bc-02"
+    ],
+    "rationale": "클래스 가중치를 바꾼 실험은 bc-19 하나뿐이고 bc-02는 그 비교 기준이다."
+   },
+   {
+    "id": "r02",
+    "type": "setting",
+    "question": "랜덤 포레스트는 표준화 빼도 돼?",
+    "required": [
+     "bc-14"
+    ],
+    "acceptable": [
+     "bc-12"
+    ],
+    "rationale": "랜덤 포레스트에서 표준화만 끈 실험은 bc-14뿐이며 차이 없음으로 나왔고 bc-12는 비교 기준이다."
+   },
+   {
+    "id": "r03",
+    "type": "setting",
+    "question": "유방암 데이터에서 선형 모델 규제를 기본값보다 100배 세게 걸거나 반대로 100분의 1로 풀어 주면 점수가 각각 어떻게 달라지는지 정리해 줄 수 있을까요?",
+    "required": [
+     "bc-03",
+     "bc-04"
+    ],
+    "acceptable": [
+     "bc-02"
+    ],
+    "rationale": "유방암에서 alpha를 1에서 100으로 올린 것이 bc-03, 0.01로 내린 것이 bc-04이고 bc-02는 두 실험의 공통 기준이다."
+   },
+   {
+    "id": "r04",
+    "type": "setting",
+    "question": "RBF SVM으로 바꾸니까 어땠나요?",
+    "required": [
+     "bc-18"
+    ],
+    "acceptable": [
+     "bc-02"
+    ],
+    "rationale": "RBF SVM을 쓴 실험은 bc-18 하나이고 bc-02는 비교한 선형 모델이다."
+   },
+   {
+    "id": "r05",
+    "type": "setting",
+    "question": "당뇨 데이터에서 주성분을 2개만 쓰다가 5개로 늘렸을 때 얼마나 회복됐나요?",
+    "required": [
+     "db-06"
+    ],
+    "acceptable": [
+     "db-05",
+     "db-02"
+    ],
+    "rationale": "당뇨에서 PCA 차원을 2에서 5로 늘린 실험이 db-06이고 증가폭도 거기에 있으며, db-05는 직접 기준, db-02는 압축하지 않은 참고값이다."
+   },
+   {
+    "id": "r06",
+    "type": "failure",
+    "question": "에러로 중단된 실험은 원인이 뭐야?",
+    "required": [
+     "bc-09"
+    ],
+    "acceptable": [
+     "bc-08"
+    ],
+    "rationale": "오류로 멈춘 실험은 PCA 차원 40이 열 수 30을 넘은 bc-09뿐이고 bc-08은 비교 기준이다."
+   },
+   {
+    "id": "r07",
+    "type": "failure",
+    "question": "팀장님께 보고하려고 하는데요, 두 데이터셋을 통틀어서 '차이가 애매하다' 수준이 아니라 비교 대상보다 점수가 확실히 떨어졌다고 판정된 실험만 모아서 무엇을 바꿨다가 그렇게 됐는지 알려 주세요.",
+    "required": [
+     "bc-03",
+     "bc-05",
+     "db-05",
+     "db-08"
+    ],
+    "acceptable": [
+     "bc-02",
+     "db-02"
+    ],
+    "rationale": "결과가 악화로 판정된 실험은 bc-03, bc-05, db-05, db-08 네 개뿐이고 bc-02와 db-02는 이들의 비교 기준이다."
+   },
+   {
+    "id": "r08",
+    "type": "failure",
+    "question": "선형 모델보다 나을 줄 알고 다른 종류의 모델로 갈아탔다가 기대가 틀린 것으로 결론 난 실험들은 뭐가 있죠?",
+    "required": [
+     "bc-12",
+     "bc-15",
+     "bc-16",
+     "bc-18",
+     "db-04",
+     "db-08"
+    ],
+    "acceptable": [
+     "bc-01",
+     "bc-02",
+     "db-02"
+    ],
+    "rationale": "선형 모델에서 모델 종류를 바꾼 실험은 이 여섯 개이며 모두 더 낫다는 가설이 반박되었고, 나머지 셋은 비교한 선형 모델이다."
+   },
+   {
+    "id": "r09",
+    "type": "next",
+    "question": "그래디언트 부스팅, 설정을 손봐서 한 번 더 돌려 볼 가치가 있을까요 아니면 접을까요?",
+    "required": [
+     "bc-15",
+     "db-08"
+    ],
+    "acceptable": [
+     "bc-02",
+     "db-02",
+     "bc-12",
+     "db-04",
+     "bc-13",
+     "db-09"
+    ],
+    "rationale": "부스팅 실험은 bc-15와 db-08 둘뿐이라 재시도 판단의 근거가 되고, 선형 기준과 다른 트리 모델 실험은 참고 자료다."
+   },
+   {
+    "id": "r10",
+    "type": "next",
+    "question": "다음 주에 당뇨 쪽 실험을 반복 횟수를 늘려서 다시 돌려 보려고 해요. 가설이 맞는지 틀린지 끝내 판정을 못 내린 채 남아 있는 것부터 하고 싶은데, 어떤 실험들을 다시 확인하면 될까요?",
+    "required": [
+     "db-03",
+     "db-07",
+     "db-09"
+    ],
+    "acceptable": [
+     "db-02",
+     "db-04"
+    ],
+    "rationale": "당뇨 실험 중 가설 판정이 판단 불가인 것은 db-03, db-07, db-09이고 db-02와 db-04는 다시 돌릴 때 필요한 비교 기준이다."
+   },
+   {
+    "id": "r11",
+    "type": "next",
+    "question": "오토인코더로 입력을 압축하는 방법을 계속 파 볼지 그만둘지 정해야 하는데, 지금까지 돌려 본 오토인코더 결과를 보면 다음에는 무엇을 시험해 보는 게 맞을까?",
+    "required": [
+     "bc-10",
+     "bc-11"
+    ],
+    "acceptable": [
+     "bc-02",
+     "bc-05",
+     "bc-06",
+     "bc-07"
+    ],
+    "rationale": "오토인코더를 쓴 실험은 2차원인 bc-10과 8차원인 bc-11뿐이고, 비슷한 차원의 PCA와 압축 없는 선형 모델은 견줄 참고값이다."
+   },
+   {
+    "id": "r12",
+    "type": "cross_dataset",
+    "question": "제곱 열 추가, 두 데이터 결과가 같아?",
+    "required": [
+     "bc-20",
+     "db-07"
+    ],
+    "acceptable": [
+     "bc-02",
+     "db-02"
+    ],
+    "rationale": "제곱한 열을 추가한 실험은 데이터셋마다 하나씩 bc-20과 db-07이며 bc-02와 db-02는 각각의 기준이다."
+   },
+   {
+    "id": "r13",
+    "type": "cross_dataset",
+    "question": "랜덤 포레스트의 나무 깊이를 3단까지만 허용하는 건 유방암과 당뇨에서 비슷하게 작용했나요?",
+    "required": [
+     "bc-13",
+     "db-09"
+    ],
+    "acceptable": [
+     "bc-12",
+     "db-04"
+    ],
+    "rationale": "최대 깊이를 3으로 제한한 실험은 bc-13과 db-09이고 bc-12와 db-04는 깊이 제한이 없는 기준이다."
+   },
+   {
+    "id": "r14",
+    "type": "multi_hop",
+    "question": "새로 합류해서 기록을 읽는 중인데요, '열마다 단위가 제각각이라 숫자가 큰 열이 학습을 휘두른다'는 전제를 깔고 세운 가설들이 있더라고요. 그 가설들을 실제로 시험한 실험은 무엇이고 결과는 전제와 맞았나요?",
+    "required": [
+     "bc-02",
+     "bc-17",
+     "db-02"
+    ],
+    "acceptable": [
+     "bc-01",
+     "bc-16",
+     "db-01",
+     "bc-14"
+    ],
+    "rationale": "이 전제를 쓰는 가설은 선형 모델 표준화와 kNN 표준화 두 가지이고 이를 시험한 것은 bc-02, db-02, bc-17이며, 나머지는 기준 실험이거나 다른 전제의 표준화 실험이다."
+   },
+   {
+    "id": "r15",
+    "type": "multi_hop",
+    "question": "유방암 데이터를 PCA 2차원으로 줄인 데서 출발해 차원을 한 단계씩 계속 키워 간 실험들이 있던데, 단계마다 점수가 어떻게 변했고 마지막에는 어떻게 끝났는지 순서대로 설명해 줘.",
+    "required": [
+     "bc-05",
+     "bc-06",
+     "bc-07",
+     "bc-08",
+     "bc-09"
+    ],
+    "acceptable": [
+     "bc-02"
+    ],
+    "rationale": "PCA 차원 2, 5, 10, 20, 40으로 이어진 사슬이 bc-05부터 bc-09까지이고 bc-02는 압축하기 전의 기준이다."
+   },
+   {
+    "id": "r16",
+    "type": "aggregate",
+    "question": "당뇨 R² 0.45 넘은 실험 높은 순으로",
+    "required": [
+     "db-03",
+     "db-07",
+     "db-02",
+     "db-06"
+    ],
+    "acceptable": [],
+    "rationale": "당뇨 실험 중 R²가 0.45를 넘은 것은 db-03(0.4667), db-07(0.4659), db-02(0.4657), db-06(0.4579)뿐이다."
+   },
+   {
+    "id": "r17",
+    "type": "why",
+    "question": "당뇨 데이터는 배포될 때부터 열 크기가 똑같이 맞춰져 있다던데, 그럼 선형 모델에 표준화를 켰을 때 점수가 오른 건 대체 왜 그런 거예요?",
+    "required": [
+     "db-01",
+     "db-02"
+    ],
+    "acceptable": [
+     "db-03"
+    ],
+    "rationale": "점수가 오른 실험은 db-02이고, 표준화가 규제를 상대적으로 약하게 만든다는 설명과 낮은 학습 점수는 db-01에 있으며, db-03은 규제의 영향을 보는 참고 실험이다."
+   },
+   {
+    "id": "r18",
+    "type": "why",
+    "question": "유방암에서 표준화까지 한 랜덤 포레스트가 학습 점수는 만점인데 왜 선형 모델을 못 이겼을까?",
+    "required": [
+     "bc-12"
+    ],
+    "acceptable": [
+     "bc-02",
+     "bc-13",
+     "bc-14",
+     "bc-15"
+    ],
+    "rationale": "표준화한 유방암 데이터에서 학습 점수 1.0인 랜덤 포레스트를 선형 모델과 비교한 실험은 bc-12이고, 나머지는 기준이거나 과적합 해석을 돕는 실험이다."
+   },
+   {
+    "id": "r19",
+    "type": "unanswerable",
+    "question": "결측치는 뭘로 채우는 게 나았어?",
+    "required": [],
+    "acceptable": [],
+    "rationale": "결측치 처리를 바꾸거나 비교한 실험이 29개 중 하나도 없다."
+   },
+   {
+    "id": "r20",
+    "type": "unanswerable",
+    "question": "환자 데이터를 더 모으자는 얘기가 나오고 있어요. 학습에 쓰는 표본 수를 절반으로 줄이거나 늘려 가면서 점수가 어떻게 달라지는지 본 실험이 있으면 근거로 쓰고 싶은데 있나요?",
+    "required": [],
+    "acceptable": [],
+    "rationale": "학습에 쓰는 표본 수를 바꾼 실험이 29개 중 하나도 없다."
+   }
+  ],
+  "results": {
+   "ontology": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 443,
+     "note": "params=class_weight",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "bc-12"
+     ],
+     "chars": 407,
+     "note": "params=scale, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-02"
+     ],
+     "chars": 667,
+     "note": "params=regularization, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18",
+      "bc-02"
+     ],
+     "chars": 415,
+     "note": "params=model, models=svm_rbf",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-05",
+      "db-06",
+      "db-02"
+     ],
+     "chars": 628,
+     "note": "params=latent_dim, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "outcomes=failed",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 881,
+     "note": "outcomes=worsened",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 2626,
+     "note": "verdicts=refutes",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.16666666666666666,
+      "2000": 0.6666666666666666,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "bc-15",
+      "db-08",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 816,
+     "note": "params=model, models=gradient_boosting",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "db-06",
+      "db-09",
+      "db-03",
+      "db-07",
+      "db-02"
+     ],
+     "chars": 643,
+     "note": "datasets=diabetes, proposals=True",
+     "recall": 1.0,
+     "precision": 0.75,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 469,
+     "note": "params=encoder, proposals=True",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 854,
+     "note": "params=square",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 850,
+     "note": "params=max_depth, models=random_forest, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-17",
+      "db-02"
+     ],
+     "chars": 585,
+     "note": "assumptions=a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "bc-02",
+      "bc-10"
+     ],
+     "chars": 1829,
+     "note": "params=latent_dim, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.7142857142857143,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.8,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [],
+     "chars": 0,
+     "note": "datasets=diabetes",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01"
+     ],
+     "chars": 419,
+     "note": "params=scale, models=linear, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-02",
+      "bc-14",
+      "bc-01",
+      "bc-12"
+     ],
+     "chars": 738,
+     "note": "params=scale, models=random_forest|linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "알아들은 조건 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "알아들은 조건 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "wiki": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 5924,
+     "note": "열어 본 페이지: experiments/bc-19.md, settings/class_weight.md, hypotheses/h-balance.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "db-02",
+      "bc-12",
+      "bc-02"
+     ],
+     "chars": 6047,
+     "note": "열어 본 페이지: hypotheses/h-scale-tree.md, experiments/db-04.md, experiments/bc-12.md",
+     "recall": 1.0,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 5954,
+     "note": "열어 본 페이지: datasets/breast_cancer.md",
+     "recall": 0.5,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18",
+      "bc-02"
+     ],
+     "chars": 5616,
+     "note": "열어 본 페이지: hypotheses/h-rbf.md, experiments/bc-18.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "db-04",
+      "db-08",
+      "db-05"
+     ],
+     "chars": 6009,
+     "note": "열어 본 페이지: datasets/diabetes.md",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "db-04",
+      "db-08",
+      "db-05",
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 7382,
+     "note": "열어 본 페이지: datasets/diabetes.md, datasets/breast_cancer.md",
+     "recall": 0.75,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.75
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-16",
+      "bc-01",
+      "bc-18",
+      "bc-02",
+      "db-04",
+      "db-02"
+     ],
+     "chars": 6083,
+     "note": "열어 본 페이지: experiments/bc-16.md, experiments/bc-18.md, experiments/db-04.md",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "db-08",
+      "db-02",
+      "bc-15",
+      "bc-02"
+     ],
+     "chars": 5589,
+     "note": "열어 본 페이지: experiments/db-08.md, experiments/bc-15.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 5653,
+     "note": "열어 본 페이지: experiments/bc-10.md, hypotheses/h-ae-pca.md",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "db-02",
+      "bc-20",
+      "bc-02"
+     ],
+     "chars": 6067,
+     "note": "열어 본 페이지: experiments/db-07.md, experiments/bc-20.md, settings/square.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-14",
+      "db-04",
+      "db-02"
+     ],
+     "chars": 6477,
+     "note": "열어 본 페이지: hypotheses/h-depth.md, hypotheses/h-scale-tree.md, experiments/db-04.md",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-09",
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04"
+     ],
+     "chars": 7643,
+     "note": "열어 본 페이지: synthesis/failures.md",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 5954,
+     "note": "열어 본 페이지: datasets/breast_cancer.md",
+     "recall": 0.4,
+     "precision": 0.3333333333333333,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.4
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "db-04",
+      "db-08",
+      "db-05",
+      "bc-02",
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 8241,
+     "note": "열어 본 페이지: datasets/diabetes.md, hypotheses/h-scale-linear.md, datasets/breast_cancer.md",
+     "recall": 1.0,
+     "precision": 0.15384615384615385,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "db-02",
+      "bc-12",
+      "bc-02"
+     ],
+     "chars": 6047,
+     "note": "열어 본 페이지: hypotheses/h-scale-tree.md, experiments/db-04.md, experiments/bc-12.md",
+     "recall": 1.0,
+     "precision": 0.3333333333333333,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "db-04",
+      "db-08",
+      "db-05",
+      "bc-01",
+      "bc-08",
+      "bc-07",
+      "bc-02",
+      "bc-03",
+      "bc-10",
+      "bc-16"
+     ],
+     "chars": 7382,
+     "note": "열어 본 페이지: datasets/diabetes.md, datasets/breast_cancer.md",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "graphrag": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19"
+     ],
+     "chars": 399,
+     "note": "출발점: c-bc-19, bc-19, l-balance-v1, h-balance",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "db-04",
+      "bc-12",
+      "bc-14",
+      "db-09",
+      "bc-13",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 2195,
+     "note": "출발점: db-04, bc-12, bc-14, c-bc-12, c-db-04, h-scale-tree, db-09, bc-13",
+     "recall": 1.0,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "db-03",
+      "bc-03",
+      "bc-04",
+      "bc-20",
+      "db-07"
+     ],
+     "chars": 2048,
+     "note": "출발점: db-03, p-reg-strong-v2-1, bc-03, p-reg-weak-v1-1, c-bc-03, c-db-03, p-square-v2-1, l-reg-strong-v2",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18"
+     ],
+     "chars": 367,
+     "note": "출발점: bc-18, c-bc-18, l-rbf-v1, h-rbf",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "bc-05",
+      "db-05"
+     ],
+     "chars": 721,
+     "note": "출발점: h-latent-small, c-bc-06, c-db-06, db-06, bc-06, l-latent-small-v2, l-latent-more-v2",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "db-01",
+      "bc-04",
+      "db-03",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "bc-03",
+      "bc-13"
+     ],
+     "chars": 2065,
+     "note": "출발점: db-01, p-reg-weak-v1-1, p-reg-strong-v2-1, p-square-v2-1, p-depth-v2-1, p-scale-knn-v1-1, p-scale-linear-v2-1, r-db-03",
+     "recall": 0.25,
+     "precision": 0.1111111111111111,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.25,
+      "4000": 0.25,
+      "8000": 0.25
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-16",
+      "bc-18",
+      "bc-12",
+      "db-04",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 1845,
+     "note": "출발점: c-bc-16, c-bc-18, c-bc-12, c-db-04, c-bc-15, c-db-08, bc-16, l-tree-linear-v2",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.8333333333333334,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "db-08",
+      "bc-15",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 1113,
+     "note": "출발점: db-08, bc-15, c-bc-15, c-db-08, l-tree-linear-v2",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-03",
+      "bc-13"
+     ],
+     "chars": 2232,
+     "note": "출발점: p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1, p-latent-more-v2-1",
+     "recall": 1.0,
+     "precision": 0.42857142857142855,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-11",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "db-06"
+     ],
+     "chars": 1233,
+     "note": "출발점: c-bc-10, bc-10, l-ae-pca-v1, h-ae-pca, bc-11, l-latent-small-v2",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "bc-20"
+     ],
+     "chars": 758,
+     "note": "출발점: db-07, bc-20, c-bc-20, c-db-07, l-square-v2, p-square-v2-1, h-square",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-09",
+      "bc-13",
+      "db-04",
+      "bc-12",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 1542,
+     "note": "출발점: db-09, bc-13, h-depth, l-depth-v2, db-04, bc-12, c-bc-12, c-db-04",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "db-02",
+      "db-01",
+      "bc-17"
+     ],
+     "chars": 1270,
+     "note": "출발점: h-scale-linear, db-01, h-scale-knn, a-units, p-reg-strong-v2-1, p-square-v2-1, p-depth-v2-1, p-reg-weak-v1-1",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-11",
+      "db-06",
+      "db-01",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "db-05",
+      "bc-05",
+      "db-03",
+      "bc-04"
+     ],
+     "chars": 2632,
+     "note": "출발점: p-latent-more-v2-2, db-01, db-05, bc-05, db-06, bc-06, p-reg-strong-v2-1, p-reg-weak-v1-1",
+     "recall": 1.0,
+     "precision": 0.45454545454545453,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.8,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-01",
+      "bc-02",
+      "db-02",
+      "db-03",
+      "bc-17",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-04",
+      "bc-03"
+     ],
+     "chars": 1450,
+     "note": "출발점: db-01, p-scale-linear-v2-1, p-reg-strong-v2-1, p-scale-knn-v1-1, p-square-v2-1, p-depth-v2-1, h-tree-linear, p-reg-weak-v1-1",
+     "recall": 1.0,
+     "precision": 0.2222222222222222,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "db-04",
+      "bc-12",
+      "bc-14",
+      "db-09",
+      "bc-13",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 2195,
+     "note": "출발점: db-04, bc-12, c-bc-12, c-db-04, bc-14, h-scale-tree, db-09, bc-13",
+     "recall": 1.0,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "bc-03"
+     ],
+     "chars": 2519,
+     "note": "출발점: h-latent-more, p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1, p-scale-knn-v1-1, p-scale-linear-v2-1, r-db-01",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "combined": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 443,
+     "note": "ontology: params=class_weight",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "bc-12"
+     ],
+     "chars": 407,
+     "note": "ontology: params=scale, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-02"
+     ],
+     "chars": 667,
+     "note": "ontology: params=regularization, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18",
+      "bc-02"
+     ],
+     "chars": 415,
+     "note": "ontology: params=model, models=svm_rbf",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-05",
+      "db-06",
+      "db-02"
+     ],
+     "chars": 628,
+     "note": "ontology: params=latent_dim, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "ontology: outcomes=failed",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 881,
+     "note": "ontology: outcomes=worsened",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 2626,
+     "note": "ontology: verdicts=refutes",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.16666666666666666,
+      "2000": 0.6666666666666666,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "bc-15",
+      "db-08",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 816,
+     "note": "ontology: params=model, models=gradient_boosting",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "db-06",
+      "db-09",
+      "db-03",
+      "db-07",
+      "db-02"
+     ],
+     "chars": 643,
+     "note": "ontology: datasets=diabetes, proposals=True",
+     "recall": 1.0,
+     "precision": 0.75,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 469,
+     "note": "ontology: params=encoder, proposals=True",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 854,
+     "note": "ontology: params=square",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 850,
+     "note": "ontology: params=max_depth, models=random_forest, datasets=breast_cancer|diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-17",
+      "db-02"
+     ],
+     "chars": 585,
+     "note": "ontology: assumptions=a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "bc-02",
+      "bc-10"
+     ],
+     "chars": 1829,
+     "note": "ontology: params=latent_dim, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.7142857142857143,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.8,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [],
+     "chars": 0,
+     "note": "graphrag: 출발점: 없음",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01"
+     ],
+     "chars": 419,
+     "note": "ontology: params=scale, models=linear, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-02",
+      "bc-14",
+      "bc-01",
+      "bc-12"
+     ],
+     "chars": 738,
+     "note": "ontology: params=scale, models=random_forest|linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "graphrag: 출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "db-09",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "bc-03"
+     ],
+     "chars": 2519,
+     "note": "graphrag: 출발점: h-latent-more, p-reg-strong-v2-1, p-reg-weak-v1-1, p-square-v2-1, p-depth-v2-1, p-scale-knn-v1-1, p-scale-linear-v2-1, r-db-01",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "text": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19"
+     ],
+     "chars": 239,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "bc-12",
+      "db-09",
+      "bc-13"
+     ],
+     "chars": 1047,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "bc-03"
+     ],
+     "chars": 675,
+     "note": "",
+     "recall": 0.5,
+     "precision": 0.3333333333333333,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18"
+     ],
+     "chars": 211,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-01",
+      "db-05",
+      "db-06",
+      "bc-05",
+      "bc-06"
+     ],
+     "chars": 1109,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-16",
+      "bc-18",
+      "db-04",
+      "db-08",
+      "bc-12",
+      "bc-15",
+      "bc-10"
+     ],
+     "chars": 1486,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.8571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "db-08",
+      "bc-15"
+     ],
+     "chars": 416,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "db-02",
+      "db-03",
+      "db-09",
+      "db-07",
+      "db-06",
+      "db-04",
+      "db-08",
+      "db-05",
+      "db-01"
+     ],
+     "chars": 1919,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.42857142857142855,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-11"
+     ],
+     "chars": 459,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "bc-20"
+     ],
+     "chars": 454,
+     "note": "",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-09",
+      "bc-13",
+      "db-04",
+      "bc-14",
+      "bc-12"
+     ],
+     "chars": 1047,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.6666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.0,
+     "precision": 0.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [
+      "db-02",
+      "db-06",
+      "db-03",
+      "db-04",
+      "db-08",
+      "db-05",
+      "db-09",
+      "db-07",
+      "db-01"
+     ],
+     "chars": 1919,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.4444444444444444,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.75,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "bc-12",
+      "db-09",
+      "bc-13"
+     ],
+     "chars": 1047,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.3333333333333333,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [
+      "db-01"
+     ],
+     "chars": 223,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "all": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.03571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.03571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07142857142857142,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.03571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.037037037037037035,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.03571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.14814814814814814,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.25,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.23076923076923078,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.6666666666666666,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.08695652173913043,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.1111111111111111,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.08,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07407407407407407,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07407407407407407,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.5,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.12,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.3333333333333333,
+      "2000": 0.3333333333333333,
+      "4000": 0.6666666666666666,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.17857142857142858,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.13793103448275862,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.07142857142857142,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": 1.0,
+     "precision": 0.04,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [
+      "bc-01",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-10",
+      "bc-11",
+      "bc-12",
+      "bc-13",
+      "bc-14",
+      "bc-15",
+      "bc-16",
+      "bc-17",
+      "bc-18",
+      "bc-19",
+      "bc-20",
+      "db-01",
+      "db-02",
+      "db-03",
+      "db-04",
+      "db-05",
+      "db-06",
+      "db-07",
+      "db-08",
+      "db-09"
+     ],
+     "chars": 6255,
+     "note": "",
+     "recall": null,
+     "precision": null,
+     "abstained": 0.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ]
+  },
+  "summary": {
+   "ontology": {
+    "recall": 0.9166666666666666,
+    "recall_ci": [
+     0.7777777777777778,
+     1.0
+    ],
+    "precision": 0.8591269841269842,
+    "chars": 676.45,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.8592592592592593,
+     "2000": 0.898148148148148,
+     "4000": 0.9166666666666666,
+     "8000": 0.9166666666666666
+    }
+   },
+   "wiki": {
+    "recall": 0.5916666666666667,
+    "recall_ci": [
+     0.39166666666666666,
+     0.7777777777777778
+    ],
+    "precision": 0.44373219373219375,
+    "chars": 6019.6,
+    "abstained": "1/2",
+    "recall_at": {
+     "1000": 0.0,
+     "2000": 0.0,
+     "4000": 0.0,
+     "8000": 0.5916666666666667
+    }
+   },
+   "graphrag": {
+    "recall": 0.7916666666666666,
+    "recall_ci": [
+     0.5972222222222222,
+     0.9444444444444444
+    ],
+    "precision": 0.49628427128427127,
+    "chars": 1329.2,
+    "abstained": "1/2",
+    "recall_at": {
+     "1000": 0.7388888888888889,
+     "2000": 0.7916666666666666,
+     "4000": 0.7916666666666666,
+     "8000": 0.7916666666666666
+    }
+   },
+   "combined": {
+    "recall": 0.9166666666666666,
+    "recall_ci": [
+     0.7777777777777778,
+     1.0
+    ],
+    "precision": 0.8591269841269842,
+    "chars": 802.4,
+    "abstained": "1/2",
+    "recall_at": {
+     "1000": 0.8592592592592593,
+     "2000": 0.898148148148148,
+     "4000": 0.9166666666666666,
+     "8000": 0.9166666666666666
+    }
+   },
+   "text": {
+    "recall": 0.7222222222222222,
+    "recall_ci": [
+     0.5277777777777778,
+     0.8888888888888888
+    ],
+    "precision": 0.531305114638448,
+    "chars": 657.15,
+    "abstained": "1/2",
+    "recall_at": {
+     "1000": 0.6898148148148148,
+     "2000": 0.7222222222222222,
+     "4000": 0.7222222222222222,
+     "8000": 0.7222222222222222
+    }
+   },
+   "all": {
+    "recall": 1.0,
+    "recall_ci": [
+     1.0,
+     1.0
+    ],
+    "precision": 0.08913260809562658,
+    "chars": 6255.0,
+    "abstained": "0/2",
+    "recall_at": {
+     "1000": 0.08796296296296297,
+     "2000": 0.21296296296296294,
+     "4000": 0.5462962962962963,
+     "8000": 1.0
+    }
+   }
+  },
+  "paired": [
+   {
+    "a": "ontology",
+    "b": "graphrag",
+    "diff": 0.125,
+    "ci": [
+     -0.027777777777777776,
+     0.3055555555555556
+    ],
+    "better": 3,
+    "worse": 1,
+    "same": 14
+   },
+   {
+    "a": "ontology",
+    "b": "wiki",
+    "diff": 0.32499999999999996,
+    "ci": [
+     0.14444444444444446,
+     0.5194444444444444
+    ],
+    "better": 8,
+    "worse": 0,
+    "same": 10
+   },
+   {
+    "a": "wiki",
+    "b": "graphrag",
+    "diff": -0.2,
+    "ci": [
+     -0.37777777777777777,
+     -0.03333333333333333
+    ],
+    "better": 1,
+    "worse": 6,
+    "same": 11
+   },
+   {
+    "a": "graphrag",
+    "b": "text",
+    "diff": 0.06944444444444445,
+    "ci": [
+     -0.16666666666666666,
+     0.3055555555555556
+    ],
+    "better": 5,
+    "worse": 2,
+    "same": 11
+   },
+   {
+    "a": "combined",
+    "b": "ontology",
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "better": 0,
+    "worse": 0,
+    "same": 18
+   }
+  ]
+ },
+ "gold_is_stale": false,
+ "round2_llm": {
+  "generator": "claude opus (Claude Code 하위 에이전트, 저장된 선택)",
+  "query_prompt_chars": 1406,
+  "results": {
+   "ontology": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 443,
+     "note": "params=class_weight",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "bc-12"
+     ],
+     "chars": 407,
+     "note": "params=scale, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-02"
+     ],
+     "chars": 667,
+     "note": "params=regularization, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18",
+      "bc-02"
+     ],
+     "chars": 415,
+     "note": "params=model, models=svm_rbf",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-05",
+      "db-06",
+      "db-02"
+     ],
+     "chars": 628,
+     "note": "params=latent_dim, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "outcomes=failed",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 881,
+     "note": "outcomes=worsened",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "db-04",
+      "db-08",
+      "bc-01",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1774,
+     "note": "params=model, verdicts=refutes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 416,
+     "note": "models=gradient_boosting, proposals=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "db-03",
+      "db-07",
+      "db-09"
+     ],
+     "chars": 664,
+     "note": "datasets=diabetes, verdicts=inconclusive",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 469,
+     "note": "params=encoder, proposals=True",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 854,
+     "note": "params=square",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 850,
+     "note": "params=max_depth, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-17",
+      "db-02"
+     ],
+     "chars": 585,
+     "note": "assumptions=a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "bc-02",
+      "bc-10"
+     ],
+     "chars": 1829,
+     "note": "params=latent_dim, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.7142857142857143,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.8,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [
+      "db-03"
+     ],
+     "chars": 225,
+     "note": "datasets=diabetes, sort=best",
+     "recall": 0.25,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.25,
+      "2000": 0.25,
+      "4000": 0.25,
+      "8000": 0.25
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01"
+     ],
+     "chars": 419,
+     "note": "params=scale, models=linear, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-12",
+      "bc-02"
+     ],
+     "chars": 414,
+     "note": "params=model, models=random_forest, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "알아들은 조건 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "알아들은 조건 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "wiki": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19"
+     ],
+     "chars": 5097,
+     "note": "열어 본 페이지: hypotheses/h-balance.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14"
+     ],
+     "chars": 5047,
+     "note": "열어 본 페이지: hypotheses/h-scale-tree.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-02",
+      "bc-04"
+     ],
+     "chars": 5670,
+     "note": "열어 본 페이지: experiments/bc-03.md, experiments/bc-04.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18",
+      "bc-02"
+     ],
+     "chars": 5084,
+     "note": "열어 본 페이지: experiments/bc-18.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-06",
+      "db-05"
+     ],
+     "chars": 5070,
+     "note": "열어 본 페이지: experiments/db-06.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-09",
+      "bc-08"
+     ],
+     "chars": 5131,
+     "note": "열어 본 페이지: experiments/bc-09.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-09",
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08",
+      "bc-10",
+      "bc-12",
+      "bc-13",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "bc-19",
+      "db-04"
+     ],
+     "chars": 7643,
+     "note": "열어 본 페이지: synthesis/failures.md",
+     "recall": 1.0,
+     "precision": 0.3076923076923077,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-18",
+      "bc-16"
+     ],
+     "chars": 6972,
+     "note": "열어 본 페이지: hypotheses/h-tree-linear.md, hypotheses/h-rbf.md, hypotheses/h-knn-linear.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "db-09",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 7285,
+     "note": "열어 본 페이지: synthesis/next.md, experiments/bc-15.md, experiments/db-08.md",
+     "recall": 1.0,
+     "precision": 0.2,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "bc-04",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-20",
+      "db-03",
+      "db-07",
+      "db-09"
+     ],
+     "chars": 6403,
+     "note": "열어 본 페이지: synthesis/unclear.md",
+     "recall": 1.0,
+     "precision": 0.375,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "db-09",
+      "db-03",
+      "bc-04",
+      "bc-20",
+      "db-07",
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "bc-10"
+     ],
+     "chars": 7322,
+     "note": "열어 본 페이지: synthesis/next.md, hypotheses/h-ae-pca.md, experiments/bc-11.md",
+     "recall": 1.0,
+     "precision": 0.18181818181818182,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07"
+     ],
+     "chars": 5512,
+     "note": "열어 본 페이지: hypotheses/h-square.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-13",
+      "db-09"
+     ],
+     "chars": 5520,
+     "note": "열어 본 페이지: hypotheses/h-depth.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "db-02",
+      "bc-17",
+      "bc-14"
+     ],
+     "chars": 6476,
+     "note": "열어 본 페이지: hypotheses/h-scale-linear.md, hypotheses/h-scale-knn.md, hypotheses/h-scale-tree.md",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-05",
+      "db-06"
+     ],
+     "chars": 6759,
+     "note": "열어 본 페이지: settings/latent_dim.md, experiments/bc-09.md",
+     "recall": 1.0,
+     "precision": 0.625,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [
+      "db-01",
+      "db-03",
+      "db-07",
+      "db-02",
+      "db-04",
+      "db-08",
+      "db-05"
+     ],
+     "chars": 6009,
+     "note": "열어 본 페이지: datasets/diabetes.md",
+     "recall": 0.75,
+     "precision": 0.42857142857142855,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 0.75
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01",
+      "bc-02"
+     ],
+     "chars": 5909,
+     "note": "열어 본 페이지: experiments/db-02.md, hypotheses/h-scale-linear.md",
+     "recall": 1.0,
+     "precision": 0.6666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-12",
+      "bc-02",
+      "bc-15",
+      "db-04",
+      "db-08"
+     ],
+     "chars": 6460,
+     "note": "열어 본 페이지: experiments/bc-12.md, hypotheses/h-tree-linear.md",
+     "recall": 1.0,
+     "precision": 0.3333333333333333,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.0,
+      "2000": 0.0,
+      "4000": 0.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 4581,
+     "note": "열어 본 페이지: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "graphrag": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19"
+     ],
+     "chars": 399,
+     "note": "출발점: c-bc-19, bc-19, l-balance-v1, h-balance",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "db-04",
+      "bc-12",
+      "db-09",
+      "bc-13",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 2195,
+     "note": "출발점: bc-14, db-04, bc-12, c-bc-12, c-db-04, h-scale-tree, db-09, bc-13",
+     "recall": 1.0,
+     "precision": 0.16666666666666666,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "db-03",
+      "bc-03",
+      "bc-04",
+      "db-02",
+      "bc-01",
+      "bc-02"
+     ],
+     "chars": 2010,
+     "note": "출발점: db-03, bc-03, bc-04, db-02, bc-01, bc-02, c-bc-03, c-bc-04",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18"
+     ],
+     "chars": 367,
+     "note": "출발점: bc-18, c-bc-18, l-rbf-v1, h-rbf, c-bc-16, c-bc-12, c-db-04, c-bc-15",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-06",
+      "bc-06",
+      "db-05",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "bc-05"
+     ],
+     "chars": 2618,
+     "note": "출발점: db-06, bc-06, c-bc-06, c-db-06, db-05, bc-07, l-latent-more-v2, bc-05",
+     "recall": 1.0,
+     "precision": 0.14285714285714285,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-09",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-11",
+      "db-06"
+     ],
+     "chars": 1987,
+     "note": "출발점: r-bc-09",
+     "recall": 1.0,
+     "precision": 0.2,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-04",
+      "db-05",
+      "db-08",
+      "bc-03",
+      "bc-05"
+     ],
+     "chars": 1402,
+     "note": "출발점: h-reg-weak, l-reg-weak-v1, p-reg-weak-v1-1, h-square, r-db-05, r-db-08, r-bc-03, r-bc-05",
+     "recall": 1.0,
+     "precision": 0.8,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "db-04",
+      "db-08",
+      "bc-18",
+      "bc-16",
+      "bc-10"
+     ],
+     "chars": 2027,
+     "note": "출발점: l-tree-linear-v2, l-rbf-v1, l-knn-linear-v1, l-ae-pca-v1, l-balance-v1, l-reg-strong-v2, c-bc-16, h-rbf",
+     "recall": 1.0,
+     "precision": 0.8571428571428571,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "db-08",
+      "bc-15",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 1113,
+     "note": "출발점: db-08, bc-15, c-bc-15, c-db-08, l-tree-linear-v2, p-scale-knn-v1-1, p-scale-linear-v2-1",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "db-06",
+      "bc-04"
+     ],
+     "chars": 2199,
+     "note": "출발점: l-square-v2, l-latent-more-v2, l-reg-weak-v1, l-reg-strong-v2, l-depth-v2",
+     "recall": 0.3333333333333333,
+     "precision": 0.1111111111111111,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.3333333333333333,
+      "2000": 0.3333333333333333,
+      "4000": 0.3333333333333333,
+      "8000": 0.3333333333333333
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-11",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "db-06"
+     ],
+     "chars": 1148,
+     "note": "출발점: bc-10, c-bc-10, l-ae-pca-v1, bc-11, h-ae-pca, p-latent-more-v2-2, p-latent-more-v2-1, l-latent-more-v2",
+     "recall": 1.0,
+     "precision": 0.4,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-07",
+      "bc-20"
+     ],
+     "chars": 758,
+     "note": "출발점: db-07, bc-20, c-bc-20, c-db-07, l-square-v2, h-square, p-square-v2-1",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "db-09",
+      "bc-13",
+      "db-04",
+      "bc-12"
+     ],
+     "chars": 1167,
+     "note": "출발점: db-09, bc-13, l-depth-v2, h-depth, db-04, bc-12, p-depth-v2-1, c-bc-13",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-17",
+      "bc-02",
+      "db-02",
+      "db-07",
+      "bc-20"
+     ],
+     "chars": 812,
+     "note": "출발점: a-units, h-scale-knn, h-scale-linear, db-07, bc-20, db-01",
+     "recall": 1.0,
+     "precision": 0.6,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "db-06",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "db-05",
+      "bc-05",
+      "bc-11"
+     ],
+     "chars": 2481,
+     "note": "출발점: h-latent-more, db-06, bc-06, bc-07, bc-08, bc-09, db-05, bc-05",
+     "recall": 1.0,
+     "precision": 0.625,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [
+      "db-01",
+      "db-02",
+      "db-05",
+      "db-06",
+      "db-08",
+      "db-03",
+      "db-04",
+      "db-07"
+     ],
+     "chars": 1888,
+     "note": "출발점: r-db-01, r-db-02, r-db-05, r-db-06, r-db-08, r-db-03, r-db-04, r-db-07",
+     "recall": 1.0,
+     "precision": 0.5,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "bc-01",
+      "db-03",
+      "bc-02",
+      "bc-03",
+      "bc-04",
+      "db-01",
+      "db-06"
+     ],
+     "chars": 2229,
+     "note": "출발점: db-02, bc-01, db-03, bc-02, bc-03, bc-04, db-01, db-06",
+     "recall": 1.0,
+     "precision": 0.2857142857142857,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "db-04",
+      "bc-12",
+      "bc-14",
+      "db-09",
+      "bc-13",
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 2195,
+     "note": "출발점: db-04, bc-12, c-bc-12, c-db-04, bc-14, h-scale-tree, db-09, bc-13",
+     "recall": 1.0,
+     "precision": 0.25,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ],
+   "combined": [
+    {
+     "id": "r01",
+     "type": "setting",
+     "evidence": [
+      "bc-19",
+      "bc-02"
+     ],
+     "chars": 443,
+     "note": "ontology: params=class_weight",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r02",
+     "type": "setting",
+     "evidence": [
+      "bc-14",
+      "bc-12"
+     ],
+     "chars": 407,
+     "note": "ontology: params=scale, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r03",
+     "type": "setting",
+     "evidence": [
+      "bc-03",
+      "bc-04",
+      "bc-02"
+     ],
+     "chars": 667,
+     "note": "ontology: params=regularization, models=linear, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r04",
+     "type": "setting",
+     "evidence": [
+      "bc-18",
+      "bc-02"
+     ],
+     "chars": 415,
+     "note": "ontology: params=model, models=svm_rbf",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r05",
+     "type": "setting",
+     "evidence": [
+      "db-05",
+      "db-06",
+      "db-02"
+     ],
+     "chars": 628,
+     "note": "ontology: params=latent_dim, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r06",
+     "type": "failure",
+     "evidence": [
+      "bc-09"
+     ],
+     "chars": 259,
+     "note": "ontology: outcomes=failed",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r07",
+     "type": "failure",
+     "evidence": [
+      "bc-03",
+      "bc-05",
+      "db-05",
+      "db-08"
+     ],
+     "chars": 881,
+     "note": "ontology: outcomes=worsened",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r08",
+     "type": "failure",
+     "evidence": [
+      "bc-12",
+      "bc-15",
+      "bc-16",
+      "bc-18",
+      "db-04",
+      "db-08",
+      "bc-01",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 1774,
+     "note": "ontology: params=model, verdicts=refutes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.6666666666666666,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r09",
+     "type": "next",
+     "evidence": [
+      "bc-15",
+      "db-08"
+     ],
+     "chars": 416,
+     "note": "ontology: models=gradient_boosting, proposals=True",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r10",
+     "type": "next",
+     "evidence": [
+      "db-03",
+      "db-07",
+      "db-09"
+     ],
+     "chars": 664,
+     "note": "ontology: datasets=diabetes, verdicts=inconclusive",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r11",
+     "type": "next",
+     "evidence": [
+      "bc-10",
+      "bc-05"
+     ],
+     "chars": 469,
+     "note": "ontology: params=encoder, proposals=True",
+     "recall": 0.5,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.5,
+      "2000": 0.5,
+      "4000": 0.5,
+      "8000": 0.5
+     }
+    },
+    {
+     "id": "r12",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-20",
+      "db-07",
+      "bc-02",
+      "db-02"
+     ],
+     "chars": 854,
+     "note": "ontology: params=square",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r13",
+     "type": "cross_dataset",
+     "evidence": [
+      "bc-13",
+      "db-09",
+      "bc-12",
+      "db-04"
+     ],
+     "chars": 850,
+     "note": "ontology: params=max_depth, models=random_forest",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r14",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-02",
+      "bc-17",
+      "db-02"
+     ],
+     "chars": 585,
+     "note": "ontology: assumptions=a-units",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r15",
+     "type": "multi_hop",
+     "evidence": [
+      "bc-05",
+      "bc-06",
+      "bc-07",
+      "bc-08",
+      "bc-09",
+      "bc-11",
+      "bc-02",
+      "bc-10"
+     ],
+     "chars": 1829,
+     "note": "ontology: params=latent_dim, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 0.7142857142857143,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.8,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r16",
+     "type": "aggregate",
+     "evidence": [
+      "db-03"
+     ],
+     "chars": 225,
+     "note": "ontology: datasets=diabetes, sort=best",
+     "recall": 0.25,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 0.25,
+      "2000": 0.25,
+      "4000": 0.25,
+      "8000": 0.25
+     }
+    },
+    {
+     "id": "r17",
+     "type": "why",
+     "evidence": [
+      "db-02",
+      "db-01"
+     ],
+     "chars": 419,
+     "note": "ontology: params=scale, models=linear, datasets=diabetes",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r18",
+     "type": "why",
+     "evidence": [
+      "bc-12",
+      "bc-02"
+     ],
+     "chars": 414,
+     "note": "ontology: params=model, models=random_forest, datasets=breast_cancer",
+     "recall": 1.0,
+     "precision": 1.0,
+     "abstained": null,
+     "recall_at": {
+      "1000": 1.0,
+      "2000": 1.0,
+      "4000": 1.0,
+      "8000": 1.0
+     }
+    },
+    {
+     "id": "r19",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "graphrag: 출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    },
+    {
+     "id": "r20",
+     "type": "unanswerable",
+     "evidence": [],
+     "chars": 0,
+     "note": "graphrag: 출발점: 없음",
+     "recall": null,
+     "precision": null,
+     "abstained": 1.0,
+     "recall_at": {
+      "1000": null,
+      "2000": null,
+      "4000": null,
+      "8000": null
+     }
+    }
+   ]
+  },
+  "summary": {
+   "ontology": {
+    "recall": 0.9305555555555556,
+    "recall_ci": [
+     0.8194444444444444,
+     1.0
+    ],
+    "precision": 0.9841269841269842,
+    "chars": 609.95,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.900925925925926,
+     "2000": 0.9305555555555556,
+     "4000": 0.9305555555555556,
+     "8000": 0.9305555555555556
+    }
+   },
+   "wiki": {
+    "recall": 0.9861111111111112,
+    "recall_ci": [
+     0.9583333333333334,
+     1.0
+    ],
+    "precision": 0.7287823287823287,
+    "chars": 5926.55,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.0,
+     "2000": 0.0,
+     "4000": 0.0,
+     "8000": 0.9861111111111112
+    }
+   },
+   "graphrag": {
+    "recall": 0.9629629629629629,
+    "recall_ci": [
+     0.8888888888888888,
+     1.0
+    ],
+    "precision": 0.5743606701940035,
+    "chars": 1449.75,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.8574074074074074,
+     "2000": 0.9629629629629629,
+     "4000": 0.9629629629629629,
+     "8000": 0.9629629629629629
+    }
+   },
+   "combined": {
+    "recall": 0.9305555555555556,
+    "recall_ci": [
+     0.8333333333333334,
+     1.0
+    ],
+    "precision": 0.9841269841269842,
+    "chars": 609.95,
+    "abstained": "2/2",
+    "recall_at": {
+     "1000": 0.900925925925926,
+     "2000": 0.9305555555555556,
+     "4000": 0.9305555555555556,
+     "8000": 0.9305555555555556
+    }
+   }
+  },
+  "paired": [
+   {
+    "a": "ontology",
+    "b": "graphrag",
+    "diff": -0.032407407407407406,
+    "ci": [
+     -0.15740740740740738,
+     0.07407407407407408
+    ],
+    "better": 1,
+    "worse": 2,
+    "same": 15
+   },
+   {
+    "a": "ontology",
+    "b": "wiki",
+    "diff": -0.05555555555555555,
+    "ci": [
+     -0.1388888888888889,
+     0.0
+    ],
+    "better": 0,
+    "worse": 2,
+    "same": 16
+   },
+   {
+    "a": "wiki",
+    "b": "graphrag",
+    "diff": 0.023148148148148154,
+    "ci": [
+     -0.041666666666666664,
+     0.1111111111111111
+    ],
+    "better": 1,
+    "worse": 1,
+    "same": 16
+   },
+   {
+    "a": "combined",
+    "b": "ontology",
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "better": 0,
+    "worse": 0,
+    "same": 18
+   }
+  ]
+ },
+ "stale": {
+  "wiki": {
+   "recall": 0.42500000000000004
+  },
+  "graphrag": {
+   "recall": 0.5462962962962963
+  }
+ }
+}
