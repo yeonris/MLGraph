@@ -33,6 +33,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p = command("init", "이 폴더를 미리 프로젝트로 추가하거나 이름을 바꾼다. 첫 실험을 기록하면 저절로 추가되므로 꼭 할 필요는 없다")
     p.add_argument("--name", help="목록에 보일 프로젝트 이름")
+    p = command("ui", "기록을 화면으로 본다. 이 컴퓨터에서만 열린다")
+    p.add_argument("--port", type=int, default=7878)
+    p.add_argument("--no-open", action="store_true", help="브라우저를 열지 않는다")
     p = command("connect", "AI 앱에 연결한다. 컴퓨터마다 한 번이면 모든 프로젝트에서 쓴다")
     p.add_argument("client", nargs="?", choices=CLIENTS, help="없으면 이 컴퓨터에서 써 본 Claude Code와 Codex에 모두 연결한다")
     p.add_argument("--here", action="store_true", help="이 프로젝트에서만 쓴다")
@@ -69,6 +72,10 @@ def main(argv: list[str] | None = None) -> int:
             from .server import make_server
 
             make_server(project if args.project else app_project(), args.client).run()
+        elif args.command == "ui":
+            from .ui import serve
+
+            serve(project, args.port, not args.no_open)
         elif args.command == "init":
             open_store(project, create=True).close()
             shared.register(project, args.name)
