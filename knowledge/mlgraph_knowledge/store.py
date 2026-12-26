@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Iterator
@@ -34,8 +34,7 @@ def _in(values: Iterable[str]) -> str:
     return "(" + ", ".join(f"'{v}'" for v in values) + ")"
 
 
-_DDL = f"""
-CREATE TABLE IF NOT EXISTS nodes (
+_NODES = f"""(
     id TEXT PRIMARY KEY,
     kind TEXT NOT NULL CHECK (kind IN {_in(NODE_KINDS)}),
     title TEXT NOT NULL CHECK (length(trim(title)) > 0),
@@ -48,7 +47,9 @@ CREATE TABLE IF NOT EXISTS nodes (
     created_at TEXT NOT NULL,
     CHECK ((kind IN {_in(FACT_KINDS)}) = (provenance = 'measured')),
     CHECK ((kind IN {_in(CLAIM_KINDS)}) = (anchor IS NOT NULL))
-);
+)"""
+_DDL = f"""
+CREATE TABLE IF NOT EXISTS nodes {_NODES};
 CREATE TABLE IF NOT EXISTS edges (
     src TEXT NOT NULL REFERENCES nodes(id),
     rel TEXT NOT NULL,
@@ -125,8 +126,8 @@ class OntologyStore:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0, SCHEMA_VERSION):
-            raise OntologyError(f"지원하지 않는 스키마 버전: {version}")
+        if not 0 <= version <= SCHEMA_VERSION:
+            raise OntologyError(f"이 기록은 더 새로운 MLGraph로 만들었습니다(형식 {version}). MLGraph를 업데이트한 뒤 여세요")
         self.db.executescript(_DDL)
         if not version:  # 읽기만 할 때 파일을 건드리지 않는다
             self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
@@ -137,6 +138,52 @@ class OntologyStore:
 
     def close(self) -> None:
         self.db.close()
+
+    def upgrade(self) -> None:
+        """예전 형식의 파일에 발견과 피처를 넣을 수 있게 한다. 바꾸기 전 파일은 옆에 남긴다.
+
+        노드 종류는 표의 제약에 적혀 있고 SQLite는 제약을 고치지 못하므로 표를 새로 만들어 옮긴다.
+        """
+        def version() -> int:
+            return self.db.execute("PRAGMA user_version").fetchone()[0]
+
+        if version() >= SCHEMA_VERSION:
+            return
+        if self.db.in_transaction:
+            raise OntologyError("저장하는 중에는 기록의 형식을 바꿀 수 없습니다")
+        self.db.execute("PRAGMA foreign_keys = OFF")  # 켜 두면 표를 지울 때 이어진 행까지 지운다
+        try:
+            with self.transaction():
+                if (old := version()) >= SCHEMA_VERSION:  # 기다리는 동안 다른 프로그램이 먼저 바꿨다
+                    return
+                self._copy(old)
+                names = [r[0] for r in self.db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'")]
+                for name in names:
+                    self.db.execute(f'DROP TRIGGER "{name}"')
+                cols = "id, kind, title, body, provenance, generator, data, anchor, batch, created_at"
+                self.db.execute(f"CREATE TABLE nodes_new {_NODES}")
+                self.db.execute(f"INSERT INTO nodes_new(rowid, {cols}) SELECT rowid, {cols} FROM nodes")
+                self.db.execute("DROP TABLE nodes")
+                self.db.execute("ALTER TABLE nodes_new RENAME TO nodes")
+                part = ""
+                for line in _DDL.splitlines(keepends=True):  # executescript는 하던 저장을 먼저 끝내 버린다
+                    part += line
+                    if sqlite3.complete_statement(part):
+                        self.db.execute(part)
+                        part = ""
+                if self.db.execute("PRAGMA foreign_key_check").fetchone():
+                    raise OntologyError("기록을 새 형식으로 옮기지 못했습니다. 원래 기록은 그대로입니다")
+                self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        finally:
+            self.db.execute("PRAGMA foreign_keys = ON")
+
+    def _copy(self, old: int) -> None:
+        if self.path == ":memory:" or not self.db.execute("SELECT 1 FROM nodes").fetchone():
+            return
+        here = Path(self.path)
+        to = next(p for n in range(1, 1000) if not (p := here.with_name(f"{here.stem}-v{old}{f'-{n}' if n > 1 else ''}.db")).exists())
+        with closing(sqlite3.connect(self.path)) as src, closing(sqlite3.connect(to)) as dst:
+            src.backup(dst)
 
     def __enter__(self) -> "OntologyStore":
         return self

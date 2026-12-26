@@ -8,8 +8,8 @@
         run.model(model, sample=X[:2])
 """
 
-from .api import hypothesis, log, run
+from .api import feature, finding, hypothesis, log, run
 from .layers import describe_model
 
-__all__ = ["run", "log", "hypothesis", "describe_model"]
+__all__ = ["run", "log", "hypothesis", "finding", "feature", "describe_model"]
 __version__ = "0.1.0"

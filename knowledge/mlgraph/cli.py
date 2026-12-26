@@ -9,10 +9,10 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from mlgraph_knowledge.schema import LINKS
+from mlgraph_knowledge.schema import LINKS, RELATIONS
 from mlgraph_knowledge.store import OntologyError
 
-from . import query, record, shared, wiki
+from . import data, query, record, shared, wiki
 from .connect import CLIENTS, ConnectError, connect, inspect, installed, probe
 from .project import app_project, find_project, open_store
 
@@ -57,11 +57,13 @@ def main(argv: list[str] | None = None) -> int:
     command("status", "기록을 요약한다")
     p = command("show", "실험 하나를 자세히 본다")
     p.add_argument("id")
-    p = command("remove", "잘못 넣은 실험, 가설, 해석, 결론, 제안을 지운다")
+    p = command("findings", "데이터에서 알게 된 것과 피처를 본다")
+    p.add_argument("text", nargs="?", help="찾을 글자나 id")
+    p = command("remove", "잘못 넣은 실험, 가설, 해석, 결론, 제안, 발견, 피처를 지운다")
     p.add_argument("id")
     p = command("unlink", "잘못 이은 연결을 지운다. 예: mlgraph unlink exp-005 motivated_by exp-001")
     p.add_argument("id")
-    p.add_argument("kind", choices=LINKS)
+    p.add_argument("kind", choices=[*LINKS, "adds", "removes"])
     p.add_argument("target")
     args = parser.parse_args(argv)
 
@@ -145,9 +147,12 @@ def main(argv: list[str] | None = None) -> int:
                     print(query.overview(store))
                 elif args.command == "show":
                     print(query.experiment(store, args.id))
+                elif args.command == "findings":
+                    by_id = args.text and re.fullmatch(r"(find|feat)-\d+", args.text)
+                    print(data.search(store, id=args.text) if by_id else data.search(store, text=args.text))
                 elif args.command == "unlink":
                     record.remove_link(store, args.id, args.kind, args.target)
-                    print(f"연결을 지웠습니다: {args.id} {LINKS[args.kind]} {args.target}")
+                    print(f"연결을 지웠습니다: {args.id} {RELATIONS[args.kind][0]} {args.target}")
                 else:
                     print(f"지웠습니다: {', '.join(record.remove(store, args.id))}")
     except (ConnectError, OntologyError, sqlite3.Error) as exc:

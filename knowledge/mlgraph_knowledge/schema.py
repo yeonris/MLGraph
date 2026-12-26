@@ -1,4 +1,4 @@
-"""온톨로지 스키마. 노드 7종, 관계 17종으로 고정한다.
+"""온톨로지 스키마. 노드 9종, 관계 21종으로 고정한다.
 
 여기에 없는 종류나 관계는 SQLite가 저장을 거부한다(store.py의 트리거).
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 2부터 발견과 피처가 있다. 1인 파일도 그대로 읽고, 첫 발견이나 피처를 저장할 때 바꾼다
 
 NODE_KINDS = {
     "hypothesis": "가설",
@@ -18,6 +18,8 @@ NODE_KINDS = {
     "result": "결과",
     "lesson": "교훈",
     "proposal": "다음 제안",
+    "finding": "발견",
+    "feature": "피처",
 }
 
 # 기록된 사실. provenance는 반드시 measured이고, 저장 뒤에는 고칠 수 없다.
@@ -26,6 +28,8 @@ FACT_KINDS = ("experiment", "change", "result")
 CLAIM_KINDS = ("lesson", "proposal")
 # 검증 전의 진술. 근거 없이 둘 수 있지만 사실로 취급하지 않는다.
 STATEMENT_KINDS = ("hypothesis", "assumption")
+# 데이터에서 본 것과 그것으로 만들 피처. 실험 전에 나오므로 근거 실험이 없어도 된다. 효과는 실험이 정한다.
+DATA_KINDS = ("finding", "feature")
 
 PROVENANCE = {
     "measured": "측정된 사실",
@@ -62,7 +66,11 @@ RELATIONS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
     "evidence": ("근거", (("lesson", "experiment"), ("proposal", "experiment"))),
     "about": ("대상", (("lesson", "hypothesis"),)),
     "leads_to": ("다음으로 이어짐", (("lesson", "proposal"), ("proposal", "experiment"))),
-    "supersedes": ("대체함", (("lesson", "lesson"),)),
+    "supersedes": ("대체함", (("lesson", "lesson"), ("finding", "finding"))),
+    "observed_in": ("나온 실험", (("finding", "experiment"),)),
+    "derived_from": ("이유가 된 발견", (("feature", "finding"),)),
+    "adds": ("피처를 넣음", (("experiment", "feature"),)),
+    "removes": ("피처를 뺌", (("experiment", "feature"),)),
     **{rel: (name, (("experiment", "experiment"),)) for rel, name in LINKS.items()},
 }
 

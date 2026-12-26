@@ -16,7 +16,7 @@ from scipy.stats import t as student_t
 
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
-from . import query, record, shared, wiki
+from . import data, query, record, shared, wiki
 from .connect import CLIENTS, inspect
 from .project import FOLDER, open_store
 
@@ -65,12 +65,26 @@ def _experiment(r: query.Row) -> dict[str, Any]:
     }
 
 
+def _finding(store: OntologyStore, n: Any) -> dict[str, Any]:
+    d = n.data
+    return {"id": n.id, "ds": key(d["dataset"]), "t": n.title, "b": n.body, "cols": d["columns"], "rows": d["rows"], "n": d.get("n_rows"), "c": d.get("chart"),
+            "src": d["source"], "e": store.one(n.id, "observed_in"), "was": store.out(n.id, "supersedes"), **_who(n)}
+
+
+def _feature(x: data.Feature, picked: dict[str, tuple[str, str]]) -> dict[str, Any]:
+    n = x.node
+    v, c = picked.get(n.id, ("", ""))
+    return {"id": n.id, "ds": key(n.data["dataset"]), "t": n.title, "why": n.body, "how": n.data["how"], "cols": n.data["columns"], "from": x.findings, "o": x.effect,
+            "ex": [{"id": t.id, "off": t.off, "alone": t.alone} for t in x.tries], "v": v, "c": c, **_who(n)}
+
+
 def project_data(store: OntologyStore) -> dict[str, Any]:
     rows = query.rows(store)
     lessons = store.nodes("lesson", current_only=False)
     now = {n.id for n in store.nodes()}
     hidden = {n.id for n in lessons if record.is_note(n)}  # 해석과 요약은 실험과 요약 화면에 따로 나온다
     picked = record.choices(store)
+    seen, made = store.nodes("finding"), data.features(store)
     longest = max((len(r.result.get("scores", [])) for r in rows), default=0)
     return {
         "E": [_experiment(r) for r in rows],
@@ -82,7 +96,9 @@ def project_data(store: OntologyStore) -> dict[str, Any]:
         "G": {key(ds): {**n.data["parts"], "new": record.unseen(store, n), **_who(n)} for ds, n in record.summaries(store).items()},
         "N": [[n.id, n.kind, n.title] for n in store.nodes(current_only=False) if n.id not in hidden],
         "X": [[e.src, e.rel, e.dst] for e in store.edges() if e.src not in hidden and e.dst not in hidden],
-        "DS": [{"id": key(name), "n": name} for name in dict.fromkeys(r.dataset for r in rows)],
+        "F": [_finding(store, n) for n in seen],
+        "T": [_feature(x, picked) for x in made],
+        "DS": [{"id": key(name), "n": name} for name in dict.fromkeys([*(r.dataset for r in rows), *(n.data["dataset"] for n in [*seen, *(x.node for x in made)])])],
         "tq": [round(float(student_t.ppf(0.975, df)), 6) for df in range(1, longest)],
     }
 
@@ -113,13 +129,13 @@ def board(want: str | None, start: Path) -> dict[str, Any]:
     """화면 한 벌에 필요한 것 전부."""
     projects = listed(start)
     cur = next((p for p in projects if p["id"] == want), None) or next((p for p in projects if p["here"]), None) or (projects[-1] if projects else None)
-    data: dict[str, Any] = {k: [] for k in ("E", "H", "L", "P", "N", "X", "DS", "tq")} | {"G": {}}
+    got: dict[str, Any] = {k: [] for k in ("E", "H", "L", "P", "F", "T", "N", "X", "DS", "tq")} | {"G": {}}
     if cur:
         with open_store(Path(cur["path"])) as store:
-            data = project_data(store)
+            got = project_data(store)
     where = Path(cur["path"]) if cur else start
-    clients = [{"n": name, "state": got["state"], "why": got["why"]} for c, name in CLIENTS.items() if (got := inspect(c, where))]
-    return {"projects": projects, "cur": cur and cur["id"], "wiki": wiki_data(), "clients": clients, "python": sys.executable, "stamp": stamp(cur and cur["id"], start), **data}
+    clients = [{"n": name, "state": at["state"], "why": at["why"]} for c, name in CLIENTS.items() if (at := inspect(c, where))]
+    return {"projects": projects, "cur": cur and cur["id"], "wiki": wiki_data(), "clients": clients, "python": sys.executable, "stamp": stamp(cur and cur["id"], start), **got}
 
 
 def stamp(want: str | None, start: Path) -> str:
@@ -190,8 +206,8 @@ def page(token: str, nonce: str) -> str:
 
 
 def script() -> str:
-    # 두 파일이 이름을 함께 쓰되 창의 전역 이름과 겹치지 않도록 한 묶음으로 보낸다.
-    return "{\n" + "".join((FILES / f).read_text(encoding="utf-8") for f in ("app.js", "en.js")) + "\nstart();}\n"
+    # 세 파일이 이름을 함께 쓰되 창의 전역 이름과 겹치지 않도록 한 묶음으로 보낸다.
+    return "{\n" + "".join((FILES / f).read_text(encoding="utf-8") for f in ("app.js", "data.js", "en.js")) + "\nstart();}\n"
 
 
 def make_server(start: Path, port: int = PORT, tries: int = 20) -> ThreadingHTTPServer:

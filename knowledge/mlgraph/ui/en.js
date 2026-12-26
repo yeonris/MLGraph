@@ -4,6 +4,42 @@ const EN = Object.fromEntries(`요약|Summary
 실험|Experiments
 모델 구조|Model structure
 비교|Compare
+목록|List
+펼치기|Expand
+접기|Collapse
+상태|Status
+본 열|Columns used
+본 행|Rows used
+비교한 실험|Compared with
+위치|Location
+발견|Findings
+피처|Features
+발견 없이 만든 피처|Features without a finding
+만든 피처와 결과|Features made and results
+아직 실험하지 않은 피처|Features not tried yet
+실험 전인 피처|Feature, not tried yet
+실험하지 않은 것도 보기|Show untried
+아직 실험한 피처가 없어 효과를 모릅니다.|No feature from this has been tried, so its effect is unknown.
+다음 실험에 넣기|Add to next experiments
+이유와 결과|Why and what happened
+만드는 방법|How
+효과 있음|Helped
+효과 있음, 개선|Helped, improved
+조건에 따라 다름|Depends
+확인 전|Not tried
+피처 없음|No features
+자세히 보기|Open
+크게 보기|Open as window
+숫자로 보기|Show the numbers
+데이터에서 보기|Show in Data
+분석 코드로 기록|Recorded by code
+학습용 행만|Training rows only
+시험용까지 모든 행|All rows, including test
+시험용 행까지 보고 알게 된 것입니다. 이것으로 고른 피처의 점수는 실제보다 좋게 나올 수 있습니다.|This finding also looked at test rows. Scores of features chosen from it may look better than they really are.
+아직 데이터에서 알게 된 것이 없습니다|No findings yet
+데이터를 분석해 알게 된 것과, 그것으로 만든 피처가 점수를 올렸는지 한곳에서 봅니다.|See what the data analysis found, and whether the features made from it raised the score.
+이 데이터를 분석해서 알게 된 것과 만들어 볼 피처를 MLGraph에 남겨 줘|Analyze this data and save what you find, and features worth trying, to MLGraph
+넣음, 뺌|adds, removes
 가설|Hypotheses
 온톨로지|Ontology
 다음 실험|Next experiments
@@ -163,8 +199,16 @@ A와 B 바꾸기|Swap A and B
 근거로 쓴 글|Cited in
 대상 가설|About
 다음|Next
-대체한 이전 결론|Replaces
-새 결론|Replaced by
+대체한 이전 기록|Replaces
+새로 쓴 기록|Replaced by
+넣은 피처|Features added
+이 피처를 넣은 실험|Experiments that add it
+뺀 피처|Features removed
+이 피처를 뺀 실험|Experiments that remove it
+이유가 된 발견|Findings behind it
+이 발견으로 만든 피처|Features made from it
+나온 실험|Found in
+이 실험에서 나온 발견|Findings from this experiment
 상세 보기|Details
 AI 지시문|Instructions for the AI
 보류|Hold
@@ -306,8 +350,10 @@ MLGraph에 기록된 아래 제안을 실행하고 결과를 기록해 줘.|Run 
 . 점수 차이를 모델 차이로 볼 수 없습니다.|. The score gap cannot be read as a gap between models.
 빈칸을 채워 주세요|Fill in the empty fields
 아직 실험이 없는 가설에는 의견을 남길 수 없습니다|You can only comment on a hypothesis that has been tested`.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; }));
-const few = { 실험: 'Experiment', 가설: 'Hypothesis' }, EO = '개선|악화|차이 없음|불분명|실패|점수 없음|새 기준|기준|제안', low = s => tr(s).toLowerCase(), many = (n, w) => `${n} ${w}${n == 1 ? '' : 's'}`;
+const few = { 실험: 'Experiment', 가설: 'Hypothesis', 발견: 'Finding', 피처: 'Feature' }, EO = '개선|악화|차이 없음|불분명|실패|점수 없음|새 기준|기준|제안', low = s => tr(s).toLowerCase(), many = (n, w) => `${n} ${w}${n == 1 ? '' : 's'}`;
 const EP = [
+  [/^피처 (\d+)개, (.+)$/, (_, n, o) => `${many(n, 'feature')}, ${low(o)}`], [/^피처: (.+)$/, 'Feature: $1'], [/^(.+), 피처를 뺌$/, (_, o) => `${tr(o)}, removed`], [/^(.+), 다른 것도 바꿈$/, (_, o) => `${tr(o)}, not alone`],
+  [/^(\S+?)[은는] 다른 것도 함께 바꿔, 이 피처의 효과인지 알 수 없습니다\.$/, '$1 also changed something else, so it cannot show what this feature did.'],
   [/^앞 실험 (\S+)보다 (\S+), (.+)$/, (_, i, d, o) => `${d} against ${i}, ${low(o)}`], [/^AI 지시문 ?(\d*)건?$/, (_, n) => 'Instructions for the AI' + (n && ', ' + n)],
   [/^이 글을 쓴 뒤의 실험 (\d+)개는 들어 있지 않습니다\.$/, (_, n) => `${many(n, 'later experiment')} not included.`],
   [/^(?:조건이 다른 (\d+)개)?(?:, )?(?:실패한 (\d+)개)?(?:, )?(?:점수 없는 (\d+)개)?는 뺐습니다$/, (_, a, b, c) => [a && `${a} under other conditions`, b && `${b} failed`, c && `${c} without a score`].filter(Boolean).join(', ') + ' left out'],
@@ -329,7 +375,7 @@ const EP = [
   [/^(AI가 옮겨 적음|학습 코드가 직접 기록), (.+)$/, (_, a, d) => `${a[0] == 'A' ? 'Copied in by the AI' : 'By the training code'}, ${d}`], [/^(\S+) \(커밋 안 된 변경 있음\)$/, '$1 (with uncommitted changes)'], [/^(\d+)자까지 쓸 수 있습니다$/, 'Up to $1 characters'],
   [/^(\s*)(이유|합칠 실험|조건): (.+)$/, (_, p, k, t) => `${p}${tr(k)}: ${tr(t)}`], [/^(.+) \(이전 판\)$/, (_, t) => tr(t) + ' (older version)'],
   [RegExp(`^(\\S*\\d\\S*) (${EO})$`), (_, a, o) => `${a} ${low(o)}`], [RegExp(`^(.+?) (${EO})$`), (_, a, o) => !HAN.test(tr(a)) ? `${tr(a)}, ${low(o)}` : null],
-  [/^(전제|가설|실험|변경|결과|결론|제안):? (?!\d+$)(.+)$/, (_, k, t) => `${few[k] || EN[k]}: ${tr(t)}`], [/^(\D+) (\d+)$/, (_, k, n) => EN[k] ? `${EN[k]} ${n}` : null], [/^(\s*)(\d+)층: (.+)$/, '$1Layer $2: $3'],
+  [/^(전제|가설|실험|변경|결과|결론|제안|발견|피처):? (?!\d+$)(.+)$/, (_, k, t) => `${few[k] || EN[k]}: ${tr(t)}`], [/^(\D+) (\d+)$/, (_, k, n) => EN[k] ? `${EN[k]} ${n}` : null], [/^(\s*)(\d+)층: (.+)$/, '$1Layer $2: $3'],
   [/^([^\s가-힣]+ (?:켬|끔|없음|\S+)), ([^\s가-힣]+ (?:켬|끔|없음|[^가-힣]+))$/, (_, a, b) => `${tr(a)}, ${tr(b)}`], [/^([^\s가-힣]+) (켬|끔|없음)$/, (_, k, v) => `${k} ${low(v)}`],
 ];
 function tr(s) {

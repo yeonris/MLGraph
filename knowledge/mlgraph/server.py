@@ -16,7 +16,8 @@ from pydantic import Field
 from mlgraph_knowledge.schema import LINKS, VERDICTS
 from mlgraph_knowledge.store import OntologyStore
 
-from . import query, record, shared, wiki
+from . import data, query, record, shared, wiki
+from .charts import HELP
 from .project import FOLDER, find_project, open_store
 
 INSTRUCTIONS = """\
@@ -34,7 +35,11 @@ MLGraph는 이 프로젝트의 모델 실험 기록이다. 무엇을 왜 바꿨�
         run.model(model, sample=x[:2])   # sample은 PyTorch에서만 필요
   시드마다 데이터를 다시 나누면 그대로 두고, 시험 데이터를 고정하고 초기값만 바꾸면 split="fixed"를 준다.
 - record_experiment는 이미 끝난 실험의 점수를 옮겨 적을 때만 쓴다. 출력이나 파일에서 직접 본 점수만 적고, 추정하거나 지어내지 않는다. 같은 실험을 코드가 이미 기록했다면 부르지 않는다.
-- 데이터 분석, 점검, 차이만 남은 실험처럼 점수가 없는 것은 scores 대신 finding에 알게 된 것을 적는다. 실패가 아니면 error에 적지 않는다. 학습 코드에서는 run.score 대신 run.finding("...")을 쓴다.
+- 데이터를 분석(EDA)하다 알게 된 것은 add_finding으로 하나씩 남긴다. 제목은 '분포 확인' 같은 작업 이름이 아니라 '편차 열들은 큰 값 쪽으로 길게 치우침' 같은 결론으로 쓴다. 사용자가 화면에서 그림과 함께 읽으므로 chart에 요약한 숫자를 넣는다. 분석 코드에서는 mlgraph.finding(...)을 쓴다.
+- 발견은 되도록 학습용 행만 보고 얻는다. 시험용 행까지 봤으면 rows='all'로 사실대로 적는다.
+- 발견을 보고 만들 만한 피처는 add_feature로 이유가 된 발견과 이어 남긴다. 아직 실험하지 않은 생각도 남긴다. 발견이 눈에 띄어도 피처로 점수가 오른다는 뜻은 아니므로, 실험하기 전에는 효과가 있다고 쓰지 않는다.
+- 피처를 넣거나 뺀 실험은 adds나 removes에 피처 id를 준다. 효과는 앞 실험과의 비교에서 계산되므로 피처를 넣기 전 실험을 parent로 주고, 한 번에 피처 하나만 바꾼다. 이미 기록한 실험은 link_feature로 잇는다. 피처를 새로 만들기 전에 search_findings로 해 본 것인지 본다.
+- 점검이나 차이만 남은 실험처럼 점수가 없는 것은 scores 대신 finding에 알게 된 것을 적는다. 실패가 아니면 error에 적지 않는다. 학습 코드에서는 run.score 대신 run.finding("...")을 쓴다.
 - parent는 점수를 비교할 기준 하나다. 비교 기준이 아닌데 이어진 실험은 links나 link_experiments로 남긴다. builds_on은 앞 실험이 만든 것을 이어받음, motivated_by는 그 결과를 보고 시작함, borrows_from은 방법만 가져옴, audits는 앞 실험을 점검함, refers_to는 그 밖의 참고다.
 - 한 번에 설정 하나만 바꾸고 parent를 정해야 무엇 때문인지 알 수 있다. 확인할 생각이 있으면 실험 전에 add_hypothesis로 남긴다.
 - 다수결, 평균, 스태킹처럼 여러 실험을 합친 실험은 parent 대신 combines=["exp-002", "exp-005"]를 주고, 합친 방법을 config에 적는다. 모든 재료와 비교하고, 평균이 가장 좋은 재료보다 나은지로 판정한다.
@@ -62,6 +67,7 @@ WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent
 Ids = Annotated[list[str], Field(min_length=1, description="근거가 되는 실험 id. 예: ['exp-003']")]
 Link = Literal["builds_on", "motivated_by", "borrows_from", "audits", "refers_to"]
 Scalar = str | int | float | bool | None
+Rows = Literal["train", "all"]
 
 
 def make_server(start: Path | None, client: str = "AI") -> MCPServer:
@@ -183,6 +189,8 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         parent: Annotated[str | None, Field(description="비교할 앞 실험 id")] = None,
         combines: Annotated[list[str] | None, Field(description="여러 실험의 결과를 합친 실험이면 재료가 된 실험 id를 둘 이상. parent 대신 준다")] = None,
         links: Annotated[dict[Link, list[str]] | None, Field(description="점수 비교가 아닌 연결. 예: {'motivated_by': ['exp-001']}")] = None,
+        adds: Annotated[list[str] | None, Field(description="앞 실험에는 없고 이 실험에서 새로 넣은 피처 id. 예: ['feat-1']")] = None,
+        removes: Annotated[list[str] | None, Field(description="앞 실험에 있던 것을 뺀 피처 id")] = None,
         hypothesis: Annotated[str | None, Field(description="확인하려던 가설 id")] = None,
         proposal: Annotated[str | None, Field(description="이 실험이 따른 제안 id")] = None,
         note: Annotated[str, Field(description="설정만으로 알 수 없는 것")] = "",
@@ -194,11 +202,11 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         structure: Annotated[list[dict[str, Any]] | None, Field(
             description="층 목록. 층마다 name, type(필수), detail, in, out, params, calls, repeat, children 중 아는 것만")] = None,
     ) -> str:
-        """이미 끝난 실험을 옮겨 적는다. 직접 확인한 점수만 적는다. 'AI가 옮겨 적음'으로 표시된다. 새 실험은 이 도구 대신 학습 코드의 mlgraph.run으로 남긴다."""
+        """이미 끝난 실험을 옮겨 적는다. 직접 확인한 점수만 적는다. 'AI가 옮겨 적음'으로 표시된다. 새 실험은 이 도구 대신 학습 코드의 mlgraph.run으로 남긴다. 데이터를 분석해 알게 된 것은 add_finding에 넣는다."""
         with store(create=True) as s:
             done = record.record_experiment(
                 s, dataset=dataset, config=config, metric=metric, scores=scores, seeds=seeds, train_scores=train_scores,
-                other_metrics=other_metrics, error=error, finding=finding, parent=parent, combines=combines, links=links, hypothesis=hypothesis, proposal=proposal, note=note,
+                other_metrics=other_metrics, error=error, finding=finding, parent=parent, combines=combines, links=links, adds=adds, removes=removes, hypothesis=hypothesis, proposal=proposal, note=note,
                 higher_is_better=higher_is_better, margin=margin, n_train=n_train, n_test=n_test, split=split,
                 structure=structure, source="reported", recorder=client)
         return "\n".join([f"{done['id']}: {done['text']}", *(f"참고: {w}" for w in done["warnings"]),
@@ -215,6 +223,64 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         with store() as s:
             new = record.add_link(s, id, kind, target, note, "llm", client)
         return f"{id} → {target} {LINKS[kind]} " + ("저장." if new else "연결이 이미 있어 그대로 두었습니다.")
+
+    @read("발견과 피처 보기")
+    def search_findings(
+        dataset: Annotated[str | None, Field(description="데이터 이름")] = None,
+        text: Annotated[str | None, Field(description="제목, 설명, 열 이름, 피처와 만드는 방법에서 찾을 글자")] = None,
+        effect: Annotated[Literal["helped", "hurt", "mixed", "same", "unclear", "new"] | None, Field(description="; ".join(f"{k}: {v}" for k, v in data.EFFECTS.items()))] = None,
+        id: Annotated[str | None, Field(description="발견이나 피처 id. 주면 차트의 숫자까지 자세히 본다")] = None,
+        limit: Annotated[int, Field(ge=1, le=100)] = 30,
+    ) -> str:
+        """데이터에서 알게 된 것과, 그것으로 만든 피처와 실험 결과를 본다. 피처를 제안하거나 만들기 전에 부른다."""
+        with store() as s:
+            return data.search(s, dataset=dataset, text=text, effect=effect, id=id, limit=limit)
+
+    @write("발견 남기기")
+    def add_finding(
+        dataset: Annotated[str, Field(description="데이터 이름. 기록에 있으면 똑같이 적는다")],
+        title: Annotated[str, Field(min_length=1, max_length=100, description="알게 된 것을 결론으로. 예: 'BMI가 높을수록 진행이 큼'")],
+        detail: Annotated[str, Field(min_length=1, max_length=1000, description="숫자를 넣어 한두 문장. 모델에 어떤 뜻인지 추측이면 추측으로 쓴다")],
+        columns: Annotated[list[str], Field(min_length=1, description="본 열 이름")],
+        rows: Annotated[Rows, Field(description="어떤 행을 보고 알았는지. train: 학습용 행만. all: 시험용까지 모두. 모르면 all")],
+        n_rows: Annotated[int | None, Field(ge=1, description="본 행 수")] = None,
+        chart: Annotated[dict[str, Any] | None, Field(description=HELP)] = None,
+        experiment: Annotated[str | None, Field(description="이 발견이 나온 실험 id. 있을 때만")] = None,
+        replaces: Annotated[str | None, Field(description="고쳐 쓸 이전 발견 id")] = None,
+        from_user: Annotated[bool, Field(description="사용자가 말한 발견이면 true")] = False,
+    ) -> str:
+        """데이터를 분석해 알게 된 것 하나를 남긴다. 직접 계산하거나 출력에서 본 숫자만 적는다. 화면의 데이터 탭에 차트와 함께 나온다."""
+        with store(create=True) as s:
+            fid, new = data.add_finding(s, dataset, title, detail, columns, rows, n_rows, chart, experiment, replaces, "reported",
+                                        "human" if from_user else "llm", f"사용자 ({client}가 적음)" if from_user else client)
+        return f"{fid} {'저장' if new else '이미 있는 발견'}." + (f" 만들 만한 피처가 있으면 add_feature(findings=['{fid}'])로 남기세요." if new else "")
+
+    @write("피처 남기기")
+    def add_feature(
+        dataset: Annotated[str, Field(description="데이터 이름. 기록에 있는 그대로")],
+        title: Annotated[str, Field(min_length=1, max_length=80, description="피처 이름. 예: 'BMI × 혈압'")],
+        how: Annotated[str, Field(min_length=1, max_length=500, description="만드는 방법. 다시 만들 수 있게 식이나 순서로")],
+        findings: Annotated[list[str] | None, Field(description="이유가 된 발견 id. 여럿이어도 된다")] = None,
+        why: Annotated[str, Field(max_length=500, description="발견만으로 알 수 없는 이유. findings가 없으면 필요하다")] = "",
+        columns: Annotated[str, Field(max_length=100, description="열이 어떻게 바뀌는지. 예: '10열 → 11열'")] = "",
+        from_user: Annotated[bool, Field(description="사용자가 말한 피처면 true")] = False,
+    ) -> str:
+        """만들었거나 만들어 볼 피처를 남긴다. 열을 더하는 것뿐 아니라 빼기, 바꾸기, 표준화 같은 전처리도 피처로 적는다. 효과는 실험을 이으면 계산된다."""
+        with store(create=True) as s:
+            xid, new = data.add_feature(s, dataset, title, how, why, findings or (), columns,
+                                        "human" if from_user else "llm", f"사용자 ({client}가 적음)" if from_user else client)
+        return f"{xid} {'저장' if new else '이미 있는 피처'}. 실험을 기록할 때 adds=['{xid}']를 주세요."
+
+    @write("피처와 실험 잇기")
+    def link_feature(
+        experiment: Annotated[str, Field(description="실험 id")],
+        feature: Annotated[str, Field(description="피처 id")],
+        kind: Annotated[Literal["adds", "removes"], Field(description="앞 실험과 견주어 adds: 넣음. removes: 뺌")] = "adds",
+    ) -> str:
+        """이미 기록한 실험이 어떤 피처를 넣거나 뺐는지 잇는다. 앞 실험에도 있던 피처는 잇지 않는다."""
+        with store() as s:
+            new = data.link_feature(s, experiment, feature, kind, "llm", client)
+            return ("" if new else "이미 이어져 있습니다. ") + data.search(s, id=feature)
 
     @write("가설 남기기")
     def add_hypothesis(

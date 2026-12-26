@@ -18,6 +18,7 @@ from .textindex import TextIndex
 WEIGHTS = {
     "produced": 0.95, "applies": 0.95, "about": 0.8, "tests": 0.7, "supports": 0.7, "refutes": 0.7,
     "inconclusive": 0.7, "evidence": 0.7, "leads_to": 0.8, "assumes": 0.6, "compared_to": 0.3,
+    "derived_from": 0.8, "observed_in": 0.7, "adds": 0.7, "removes": 0.7,
     **dict.fromkeys(LINKS, 0.3),
 }
 SEEDS = 8        # 출발점 수

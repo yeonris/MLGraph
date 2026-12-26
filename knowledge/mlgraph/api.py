@@ -10,7 +10,7 @@ import warnings
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import record
+from . import data, record
 from .layers import describe_model
 from .project import FOLDER, find_project, open_store
 
@@ -115,3 +115,16 @@ def hypothesis(title: str, expect: str, why: str = "", assumptions: Sequence[str
     """확인할 가설을 남기고 id를 돌려준다. expect는 improve(좋아진다), hurt(나빠진다), same(그대로다)."""
     with open_store(find_project(project), create=True) as store:
         return record.add_hypothesis(store, title, expect, why, assumptions)[0]
+
+
+def finding(title: str, detail: str, *, dataset: str, columns: Sequence[str], rows: str, n_rows: int | None = None, chart: Mapping[str, Any] | None = None,
+            experiment: str | None = None, replaces: str | None = None, project: str | Path | None = None) -> str:
+    """데이터를 분석해 알게 된 것을 남기고 id를 돌려준다. rows는 학습용 행만 봤으면 train, 시험용까지 봤으면 all이다. chart의 모양은 charts.py에 있다."""
+    with open_store(find_project(project), create=True) as store:
+        return data.add_finding(store, dataset, title, detail, columns, rows, n_rows, chart, experiment, replaces, "code", "human", "mlgraph.finding")[0]
+
+
+def feature(title: str, how: str, *, dataset: str, findings: Sequence[str] = (), why: str = "", columns: str = "", project: str | Path | None = None) -> str:
+    """만들 피처를 남기고 id를 돌려준다. 실험에서는 mlgraph.run(adds=[id])로 잇는다."""
+    with open_store(find_project(project), create=True) as store:
+        return data.add_feature(store, dataset, title, how, why, findings, columns, "human", "mlgraph.feature")[0]

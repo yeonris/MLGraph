@@ -10,7 +10,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
-from mlgraph_knowledge.schema import LINKS, OUTCOMES, VERDICTS, Edge, Node
+from mlgraph_knowledge.schema import LINKS, OUTCOMES, RELATIONS, VERDICTS, Edge, Node
 from mlgraph_knowledge.stats import Comparison, compare, outcome, verdict
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
@@ -204,6 +204,17 @@ def against_text(c: Mapping[str, Any]) -> str:
     return f"{c['id']}보다 {num(c['diff'], True)} ({OUTCOMES[c['outcome']] if 'outcome' in c else '구간 없음'})"
 
 
+def check_features(store: OntologyStore, dataset: str, adds: Sequence[str] | None, removes: Sequence[str] | None) -> list[tuple[str, str]]:
+    """실험이 넣거나 뺀 피처. [(관계, 피처 id)]"""
+    out = [(rel, i) for rel, ids in (("adds", adds), ("removes", removes)) for i in dict.fromkeys([ids] if isinstance(ids, str) else ids or ())]
+    for _, i in out:
+        if (n := _get(store, i, "feature", "피처")).data["dataset"] != dataset:
+            raise OntologyError(f"피처 {i}은(는) 다른 데이터({n.data['dataset']})의 피처입니다")
+    if both := {i for _, i in out if sum(i == j for _, j in out) > 1}:
+        raise OntologyError(f"{', '.join(sorted(both))}을(를) 넣으면서 뺄 수는 없습니다")
+    return out
+
+
 def record_experiment(
     store: OntologyStore,
     *,
@@ -219,6 +230,8 @@ def record_experiment(
     parent: str | None = None,
     combines: Sequence[str] | None = None,
     links: Mapping[str, Sequence[str]] | None = None,
+    adds: Sequence[str] | None = None,
+    removes: Sequence[str] | None = None,
     hypothesis: str | None = None,
     proposal: str | None = None,
     title: str | None = None,
@@ -238,6 +251,7 @@ def record_experiment(
     combines에 실험을 둘 이상 주면 그 결과를 합친 실험이다. 모두와 비교하고, 평균이 가장 좋은 재료를 앞 실험으로 삼아 판정한다.
     finding은 데이터 분석이나 점검처럼 점수를 내지 않은 실험에서 알게 된 것이다. scores 대신 준다.
     links는 {"motivated_by": ["exp-001"]}처럼 점수를 비교하지 않는 연결이다. 종류는 LINKS에 있다.
+    adds와 removes는 앞 실험에 견주어 새로 넣거나 뺀 피처의 id다. 피처의 효과는 이 실험의 결과에서 계산한다.
     """
     dataset = str(dataset).strip()
     if not dataset:
@@ -277,6 +291,7 @@ def record_experiment(
             hyp = _get(store, hypothesis, "hypothesis", "가설")
         if proposal:
             _get(store, proposal, "proposal", "제안")
+        used = check_features(store, dataset, adds, removes)
 
         def inherit(name: str, given: Any, default: Any = None) -> Any:
             return given if given is not None else old.get(name, default)
@@ -372,6 +387,10 @@ def record_experiment(
         if not parent and finding is None and store.db.execute("SELECT 1 FROM nodes WHERE kind = 'experiment' AND json_extract(data, '$.dataset') = ?",
                                            (dataset,)).fetchone():
             warnings.append("앞 실험(parent)을 정하지 않아 비교 없이 저장했습니다")
+        if used and not parent:
+            warnings.append("앞 실험(parent)이 없어 피처의 효과를 알 수 없습니다. 피처를 넣기 전 실험을 parent로 주세요")
+        elif len(used) > 1:
+            warnings.append(f"피처 {len(used)}개를 함께 바꿔 어느 쪽의 효과인지 알 수 없습니다")
         if margin == 0 and not base and values and error is None:
             warnings.append("의미 있는 차이의 크기(margin)가 0입니다. 정해 두면 작은 차이를 '차이 없음'으로 가릅니다")
 
@@ -382,7 +401,8 @@ def record_experiment(
             exp, res = json.loads(row["exp"]), json.loads(row["res"])
             if exp["config"] == config and exp.get("source") == source and set(store.out(row["id"], "compared_to")) == set(parents) and \
                     store.one(row["id"], "tests") == hypothesis and all(res.get(k) == result.get(k) for k in ("metric", "scores", "seeds", "error", "finding")):
-                return {"id": row["id"], "text": text, "warnings": ["이미 같은 기록이 있어 새로 만들지 않았습니다"], "duplicate": True}
+                return {"id": row["id"], "text": text, "duplicate": True, "warnings": ["이미 같은 기록이 있어 새로 만들지 않았습니다"
+                        + (". 피처는 link_feature로 이으세요" if any(not store.edges(row["id"], rel, i) for rel, i in used) else "")]}
 
         exp_id = next_id(store, "exp", 3)
         if not title:
@@ -406,6 +426,8 @@ def record_experiment(
             text += f" 가설 '{hyp.title}': {VERDICTS[judged]}."
         if proposal:
             store.add_edge(Edge(proposal, "leads_to", exp_id, "measured", recorder))
+        for rel, feature in used:
+            store.add_edge(Edge(exp_id, rel, feature, "measured" if source == "code" else "llm", recorder))
         for kind, targets in (links or {}).items():
             for target in [targets] if isinstance(targets, str) else targets:
                 add_link(store, exp_id, kind, target, "", "measured" if source == "code" else "llm", recorder)
@@ -434,10 +456,10 @@ def add_link(store: OntologyStore, experiment: str, kind: str, target: str, note
 
 
 def remove_link(store: OntologyStore, experiment: str, kind: str, target: str) -> None:
-    """잘못 이은 연결을 지운다. 비교에 쓴 앞 실험은 결과의 일부라 지울 수 없다. 사람이 명령줄에서만 쓴다."""
+    """잘못 이은 연결을 지운다. 피처를 넣거나 뺐다는 연결도 지울 수 있다. 비교에 쓴 앞 실험은 결과의 일부라 지울 수 없다. 사람이 명령줄에서만 쓴다."""
     with store.transaction():
-        if not store.edges(experiment, _link_kind(kind), target):
-            raise OntologyError(f"{experiment}에서 {target}(으)로 가는 {LINKS[kind]} 연결이 없습니다")
+        if not store.edges(experiment, kind if kind in ("adds", "removes") else _link_kind(kind), target):
+            raise OntologyError(f"{experiment}에서 {target}(으)로 가는 {RELATIONS[kind][0]} 연결이 없습니다")
         store.db.execute("DELETE FROM edges WHERE src = ? AND rel = ? AND dst = ?", (experiment, kind, target))
 
 
@@ -548,7 +570,7 @@ CHOICES = {"go": "실행하기로 함", "drop": "보류함"}
 
 
 def choices(store: OntologyStore) -> dict[str, tuple[str, str]]:
-    """{제안 id: (go나 drop이나 빈 글, 사용자가 붙인 말)}. 제안은 고칠 수 없는 노드라 고른 것만 따로 둔다."""
+    """{제안이나 피처 id: (go나 drop이나 빈 글, 사용자가 붙인 말)}. 둘은 고칠 수 없는 노드라 고른 것만 따로 둔다."""
     if not store.db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'choices'").fetchone():
         return {}
     return {r["proposal"]: (r["value"], r["note"]) for r in store.db.execute("SELECT * FROM choices")}
@@ -558,7 +580,7 @@ def choose(store: OntologyStore, proposal: str, value: str, note: str = "") -> N
     if value not in ("", *CHOICES):
         raise OntologyError("go, drop, 빈 글 중 하나여야 합니다")
     with store.transaction():
-        _get(store, proposal, "proposal", "제안")
+        _get(store, proposal, "feature" if proposal.startswith("feat-") else "proposal", "제안")
         store.db.execute("CREATE TABLE IF NOT EXISTS choices (proposal TEXT PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,"
                          " value TEXT NOT NULL, note TEXT NOT NULL)")
         store.db.execute("INSERT OR REPLACE INTO choices VALUES (?, ?, ?)", (proposal, value, note.strip()))
@@ -590,14 +612,15 @@ def remove(store: OntologyStore, node_id: str) -> list[str]:
         except KeyError:
             raise OntologyError(f"{node_id}이(가) 기록에 없습니다") from None
         if node.kind in ("result", "change", "assumption"):
-            raise OntologyError("실험, 가설, 해석, 결론, 제안만 지울 수 있습니다")
+            raise OntologyError("실험, 가설, 해석, 결론, 제안, 발견, 피처만 지울 수 있습니다")
         ids = [node_id]
         if node.kind == "experiment":
             ids += store.out(node_id, "produced") + store.out(node_id, "applies")
             ids += [n.id for n in interpretations(store, current_only=False).get(node_id, [])]  # 해석은 실험 없이 뜻이 없다
         users = sorted({e.src for i in ids for e in store.edges(dst=i) if e.src not in ids})
         if users:
-            raise OntologyError(f"{', '.join(users)}이(가) {node_id}에 기대고 있어 지울 수 없습니다. 그 기록부터 지우세요")
+            how = f"mlgraph unlink {users[0]} {store.edges(users[0], dst=node_id)[0].rel} {node_id}처럼 연결부터 끊으세요" if node.kind == "feature" else "그 기록부터 지우세요"
+            raise OntologyError(f"{', '.join(users)}이(가) {node_id}에 기대고 있어 지울 수 없습니다. {how}")
         store.db.execute("PRAGMA defer_foreign_keys = ON")
         marks = ", ".join("?" * len(ids))
         store.db.execute(f"DELETE FROM nodes WHERE id IN ({marks})", ids)

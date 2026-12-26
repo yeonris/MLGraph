@@ -10,6 +10,7 @@ from typing import Any
 from mlgraph_knowledge.schema import LINKS, OUTCOMES, PROVENANCE, VERDICTS, Node
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
+from . import data
 from .layers import outline
 from .record import (EXPECT, PARTS, SOURCES, against_text, change_title, choices, config_changes, contrast, interpretations, is_note, num, show,
                      summaries, unseen)
@@ -183,6 +184,11 @@ def experiment(store: OntologyStore, exp_id: str) -> str:
         out.append(f"이 실험을 가리키는 연결: {linked(back)}")
     if r.hypothesis:
         out.append(f"가설: {r.hypothesis.id} {r.hypothesis.title} → {VERDICTS[r.verdict]}")
+    for rel, head in (("adds", "넣은 피처"), ("removes", "뺀 피처")):
+        if used := [store.get(i) for i in store.out(exp_id, rel)]:
+            out.append(f"{head}: " + ", ".join(f"{n.id} {n.title}" for n in used))
+    if found := store.into(exp_id, "observed_in"):
+        out.append("이 실험에서 나온 발견: " + ", ".join(f"{i} {store.get(i).title}" for i in found))
     if n := r.reading:
         out.append(f"해석 {n.id} ({PROVENANCE[n.provenance]}, {n.generator}): {n.title}. {n.body}")
     if r.node.body:
@@ -235,7 +241,8 @@ def compare(store: OntologyStore, a: str, b: str) -> str:
 def overview(store: OntologyStore) -> str:
     all_rows = rows(store)
     hyps = store.nodes("hypothesis")
-    if not all_rows and not hyps:
+    seen = data.overview(store)
+    if not all_rows and not hyps and not seen:
         return "아직 기록이 없습니다. 학습 코드에 mlgraph.run을 넣거나 record_experiment로 첫 실험을 남기세요."
     out, gaps = [], []
     datasets: dict[str, list[Row]] = {}
@@ -269,6 +276,7 @@ def overview(store: OntologyStore) -> str:
                 gaps.append(f"{name}의 요약에 {', '.join(new[-10:])}이(가) 빠져 있음. write_summary로 다시 쓰기")
         elif len(datasets[name]) >= 3:
             gaps.append(f"{name}의 요약이 없음. write_summary로 쓰기")
+    out += seen
     lessons, tests = [n for n in store.nodes("lesson") if not is_note(n)], {h.id: [r for r in all_rows if r.hypothesis and r.hypothesis.id == h.id] for h in hyps}
     if hyps:
         out.append(f"가설 {len(hyps)}개:")

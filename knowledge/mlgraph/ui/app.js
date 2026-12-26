@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? '').replace(/&(?!#\d+;)|[<>"']/g, c => '&#' + c.charCodeAt() + ';');
 const raw = s => String(s ?? '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n));
 const safe = v => typeof v == 'string' ? esc(v) : Array.isArray(v) ? v.map(safe) : v && typeof v == 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [esc(k), safe(x)])) : v;
-let D = { projects: [], E: [], H: [], L: [], P: [], N: [], X: [], DS: [], G: {}, tq: [], wiki: { know: [], docs: [], names: {} }, clients: [] }, E = {}, H = {}, N = {};
+let D = { projects: [], E: [], H: [], L: [], P: [], F: [], T: [], N: [], X: [], DS: [], G: {}, tq: [], wiki: { know: [], docs: [], names: {} }, clients: [] }, E = {}, H = {}, N = {};
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const num = x => x.toLocaleString('ko-KR');
 const dec = x => { const a = Math.abs(x); return a && a < .001 ? 6 : a >= 1000 ? 1 : a >= 100 ? 2 : 4; }; // 손실이나 오차처럼 큰 값도 읽을 수 있게
@@ -41,14 +41,14 @@ const IC = {
   linear: '<path d="M5 5l13 7M5 12h13M5 19l13-7"/><circle cx="19" cy="12" r="2"/>', random_forest: '<path d="M7 4 3 11M7 4l4 7M7 4v16M17 6l-3.500 6M17 6l3.500 6M17 6v14"/>', gradient_boosting: '<path d="M4 19V9M10 19V12M16 19v-4M21 19v-2M4 9l6 3 6 3 5 2"/>', knn: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.500"/><path d="M8 9v.1M15 8v.1M15.500 15v.1M9 16v.1"/>', svm_rbf: '<path d="M4 19C6 4 18 4 20 19"/><path d="M11 13v.1M13.500 16v.1M4 8v.1M20 8v.1"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M10.300 3.500h3.400l.5 2.400 1.700 1 2.300-.8 1.700 3-1.800 1.600v2l1.800 1.600-1.700 3-2.300-.8-1.700 1-.5 2.400h-3.400l-.5-2.400-1.700-1-2.300.8-1.700-3 1.800-1.600v-2L4.100 9.100l1.700-3 2.300.8 1.700-1z"/>', book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
-  score: '<path d="M5 20V11M12 20V4M19 20v-6"/>', idea: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.8.8-1 1.500-1 2H9c0-.5-.2-1.200-1-2z"/>', base: '<path d="M4 7h16M4 12h16M4 17h16"/>', next: '<path d="M4 12h15M13 6l6 6-6 6"/>', prev: '<path d="M20 12H5M11 6l-6 6 6 6"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', minus: '<path d="M6 12h12"/>', plus: '<path d="M6 12h12M12 6v12"/>',
+  score: '<path d="M5 20V11M12 20V4M19 20v-6"/>', idea: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.8.8-1 1.500-1 2H9c0-.5-.2-1.200-1-2z"/>', base: '<path d="M4 7h16M4 12h16M4 17h16"/>', next: '<path d="M4 12h15M13 6l6 6-6 6"/>', fold: '<path d="m9 6 6 6-6 6"/>', prev: '<path d="M20 12H5M11 6l-6 6 6 6"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', minus: '<path d="M6 12h12"/>', plus: '<path d="M6 12h12M12 6v12"/>',
 };
 const pill = ([t, c, i]) => `<span class="pill" style="--c:var(--${c})">${I(i)}${t}</span>`;
 
 /* 상태. U는 이 브라우저의 화면 설정이고, 판단과 제안은 저장소에 남는다 */
 const KEY = 'mlgraph-ui-1';
 let U = { lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', wheel: 'zoom', tone: null, pj: null, dt: {} };
-let V = { pj: null, dt: null, A: null, B: null, runs: 'graph', know: 'list', wp: null, wv: null, kq: '', slim: false, sort: 'id', model: null, ref: true, onto: 'net', kinds: ['assumption', 'hypothesis', 'experiment', 'lesson', 'proposal'], sel: null, cam: {}, dlg: null, open: new Set() };
+let V = { pj: null, dt: null, A: null, B: null, runs: 'graph', know: 'list', wp: null, wv: null, kq: '', slim: false, sort: 'id', model: null, ref: true, onto: 'net', data: 'list', dp: null, tx: {}, pg: false, kinds: ['assumption', 'hypothesis', 'experiment', 'lesson', 'proposal', 'finding', 'feature'], sel: null, cam: {}, dlg: null, open: new Set() };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(U)); } catch { } };
 
 /* 계산. 서버의 판정 규칙과 같다 */
@@ -258,7 +258,7 @@ function md(b, nos) { // 문서에 쓰는 만큼의 마크다운
 const srcs = ks => ks.map((id, i) => { const k = know().find(k => k.id == id); if (!k) return `<li><span class="src"><i>${i + 1}</i><span class="m">지웠거나 새 근거로 바뀐 근거입니다 (${id})</span></span></li>`; const say = (l, c, i, t) => l.map(x => `<span class="${c}">${I(i)}${pn(x.p)}${t}</span>`).join(''); return `<li><button class="src" data-kk="${id}"><i>${i + 1}</i><span><b data-ko>${k.t}</b><span class="kf"><span>${pn(k.from)}에서 나옴</span>${say(k.ck.filter(c => c.ok), 'ok', 'ck', '에서도 맞음')}${say(k.ck.filter(c => c.ok === false), 'no', 'x', '에서는 맞지 않음')}${say(k.ck.filter(c => c.ok === null), 'un', 'q', '에서는 판단 불가')}${k.ck.length ? '' : '<span class="m">다른 곳에서 확인 전</span>'}</span></span></button></li>`; }).join('');
 function article(d) {
   const all = d.v, n = V.wv && V.wv < all.length ? V.wv : all.length, v = all[n - 1], ks = citesOf(v.b), rel = docs().filter(o => o != d && (linksOf(v.b).includes(o.t.toLowerCase()) || to(o, d)));
-  return `<article class="wa">${n < all.length ? `<div class="old"><span>${n}판을 보고 있습니다. 지금은 ${all.length}판입니다.</span><button class="btn" data-ver="">지금 판 보기</button><button class="btn p" data-back="${n}">이 판으로 되돌리기</button></div>` : ''}
+  return `<article class="wa"><button class="btn bk" data-bk>${I('prev')}목록</button>${n < all.length ? `<div class="old"><span>${n}판을 보고 있습니다. 지금은 ${all.length}판입니다.</span><button class="btn" data-ver="">지금 판 보기</button><button class="btn p" data-back="${n}">이 판으로 되돌리기</button></div>` : ''}
 <h2 data-ko>${d.t}</h2><p class="wm"><small class="by">AI가 정리함</small><span>${n}판</span><span>근거 ${ks.length}개</span></p><p class="ws" data-ko>${v.s}</p>
 <div class="wb" data-ko>${md(v.b, ks)}</div>
 <section><h3>근거와 확인 결과</h3><ol class="srcs">${srcs(ks)}</ol></section>
@@ -280,14 +280,15 @@ function kmap() { // 왼쪽은 프로젝트, 오른쪽은 문서. 문서끼리�
 const cmd = (t, id) => `<div class="cmd"><pre id="${id}" tabindex="0">${esc(t)}</pre><button class="btn" data-copy="${id}">복사</button></div>`;
 
 /* 온톨로지 */
-const KN = { assumption: ['전제', 'k1'], hypothesis: ['가설', 'k2'], experiment: ['실험', 'k3'], change: ['변경', 'k4'], result: ['결과', 'k5'], lesson: ['결론', 'k7'], proposal: ['제안', 'k6'] };
-const RN = { tests: ['검증하는 가설', '검증한 실험'], assumes: ['전제', '이 전제를 쓰는 가설'], applies: ['바꾼 설정', '적용한 실험'], compared_to: ['앞 실험', '이어진 실험'], produced: ['결과', '실험'], supports: ['지지하는 가설', '지지하는 결과'], refutes: ['반박하는 가설', '반박하는 결과'], inconclusive: ['판단 불가 가설', '판단 불가 결과'], evidence: ['근거 실험', '근거로 쓴 글'], about: ['대상 가설', '결론'], leads_to: ['다음', '나온 곳'], supersedes: ['대체한 이전 결론', '새 결론'], builds_on: ['이어받은 실험', '이 실험을 이어받은 실험'], motivated_by: ['동기가 된 실험', '이 실험이 동기가 된 실험'], borrows_from: ['기법을 가져온 실험', '이 기법을 쓴 실험'], audits: ['점검한 실험', '이 실험을 점검한 실험'], refers_to: ['참고한 실험', '이 실험을 참고한 실험'] };
+const KN = { assumption: ['전제', 'k1'], hypothesis: ['가설', 'k2'], experiment: ['실험', 'k3'], change: ['변경', 'k4'], result: ['결과', 'k5'], lesson: ['결론', 'k7'], proposal: ['제안', 'k6'], finding: ['발견', 'k8'], feature: ['피처', 'k9'] };
+const RN = { tests: ['검증하는 가설', '검증한 실험'], assumes: ['전제', '이 전제를 쓰는 가설'], applies: ['바꾼 설정', '적용한 실험'], compared_to: ['앞 실험', '이어진 실험'], produced: ['결과', '실험'], supports: ['지지하는 가설', '지지하는 결과'], refutes: ['반박하는 가설', '반박하는 결과'], inconclusive: ['판단 불가 가설', '판단 불가 결과'], evidence: ['근거 실험', '근거로 쓴 글'], about: ['대상 가설', '결론'], leads_to: ['다음', '나온 곳'], supersedes: ['대체한 이전 기록', '새로 쓴 기록'], adds: ['넣은 피처', '이 피처를 넣은 실험'], removes: ['뺀 피처', '이 피처를 뺀 실험'], derived_from: ['이유가 된 발견', '이 발견으로 만든 피처'], observed_in: ['나온 실험', '이 실험에서 나온 발견'], builds_on: ['이어받은 실험', '이 실험을 이어받은 실험'], motivated_by: ['동기가 된 실험', '이 실험이 동기가 된 실험'], borrows_from: ['기법을 가져온 실험', '이 기법을 쓴 실험'], audits: ['점검한 실험', '이 실험을 점검한 실험'], refers_to: ['참고한 실험', '이 실험을 참고한 실험'] };
 const LN = { builds_on: 1, motivated_by: 1, borrows_from: 1, audits: 1, refers_to: 1 }; // 점수 비교가 아닌 연결
 const nodeName = n => tr(raw(nodeKo(n))), nodeKo = n => { const e = E[n.k == 'result' ? n.id.slice(2) : n.id]; return n.k == 'experiment' ? `${n.id} ${name(e)}` : n.k == 'result' ? `${e.id} ${e.m == null ? nil(e) : fx(e.m)}` : n.k == 'lesson' ? '결론: ' + n.t + (D.L.find(l => l.id == n.id)?.cur === false ? ' (이전 판)' : '') : n.t; };
 function scope() { // 고른 데이터와 이어진 항목만
   const on = new Set(exps().map(e => e.id)), hop = (r, i, j) => { for (const x of D.X) if (x[1] == r && on.has(x[i])) on.add(x[j]); };
   hop('produced', 0, 2); hop('applies', 0, 2); hop('tests', 0, 2); hop('assumes', 0, 2); hop('evidence', 2, 0);
   for (const h of D.H) if (!h.e.length) { on.add(h.id); h.a.forEach(a => on.add(a)); }
+  for (const o of [...D.F, ...D.T]) if (o.ds == V.dt && N[o.id]) on.add(o.id);
   return on;
 }
 let layouts = {};
@@ -317,12 +318,12 @@ function net() {
   return { w: g.w, h: g.h, html: `<svg class="net" width="${g.w}" height="${g.h}">${L.join('')}${B.join('')}</svg>` };
 }
 function schema() {
-  const P = { assumption: [40, 0], hypothesis: [330, 0], experiment: [330, 190], change: [40, 190], result: [620, 95], lesson: [330, 380], proposal: [620, 380] }, W = 170, H0 = 62;
+  const P = { assumption: [40, 0], hypothesis: [330, 0], experiment: [330, 190], change: [40, 190], result: [620, 95], lesson: [330, 380], proposal: [620, 380], feature: [40, 380], finding: [40, 540] }, W = 170, H0 = 62;
   const sc = scope(), cnt = (k) => D.N.filter(n => n[1] == k && sc.has(n[0])).length, c = k => { const [x, y] = P[k]; return { l: [x, y + H0 / 2], r: [x + W, y + H0 / 2], t: [x + W / 2, y], b: [x + W / 2, y + H0] }; };
-  const R = [['hypothesis', 'l', 'assumption', 'r', '전제', 'assumes'], ['experiment', 't', 'hypothesis', 'b', '검증', 'tests'], ['experiment', 'l', 'change', 'r', '바꾼 설정', 'applies'], ['experiment', 'r', 'result', 'b', '측정', 'produced'], ['result', 't', 'hypothesis', 'r', '판정', 'supports refutes inconclusive'], ['lesson', 't', 'experiment', 'b', '근거', 'evidence'], ['lesson', 'r', 'proposal', 'l', '다음 제안', 'leads_to'], ['proposal', 't', 'experiment', 'r', '근거', 'evidence']];
+  const R = [['hypothesis', 'l', 'assumption', 'r', '전제', 'assumes'], ['experiment', 't', 'hypothesis', 'b', '검증', 'tests'], ['experiment', 'l', 'change', 'r', '바꾼 설정', 'applies'], ['experiment', 'r', 'result', 'b', '측정', 'produced'], ['result', 't', 'hypothesis', 'r', '판정', 'supports refutes inconclusive'], ['lesson', 't', 'experiment', 'b', '근거', 'evidence'], ['lesson', 'r', 'proposal', 'l', '다음 제안', 'leads_to'], ['proposal', 't', 'experiment', 'r', '근거', 'evidence'], ['experiment', 'l', 'feature', 't', '넣음, 뺌', 'adds removes'], ['feature', 'b', 'finding', 't', '이유', 'derived_from']];
   const L = [], T = [];
-  for (const [a, i, b, j, t, r] of R) { const [x1, y1] = c(a)[i], [x2, y2] = c(b)[j], v = i == 't' || i == 'b', w = j == 't' || j == 'b', n = D.X.filter(x => r.split(' ').includes(x[1]) && N[x[0]].k == a && N[x[2]].k == b && sc.has(x[0]) && sc.has(x[2])).length; const k = 55; L.push(`<path class="e" marker-end="url(#ar)" d="M${x1} ${y1}C${v ? x1 : x1 + (i == 'l' ? -k : k)} ${v ? y1 + (i == 't' ? -k : k) : y1} ${w ? x2 : x2 + (j == 'l' ? -k : k)} ${w ? y2 + (j == 't' ? -k : k) : y2} ${x2} ${y2}" style="--c:var(--un)"/>`); T.push(tag((x1 + x2) / 2 + (v && !w ? (i == 't' && x1 > 500 ? 40 : 0) : 0), (y1 + y2) / 2 + (v != w ? (a == 'result' ? -10 : 14) : 0), `${t} ${n}`)); }
-  return { w: 830, h: 450, html: `<svg width="1" height="1"><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--un)"/></marker>${L.join('')}</svg>${Object.entries(P).map(([k, [x, y]]) => box({ x, y, w: W, h: H0, c: KN[k][1], icon: { assumption: 'base', hypothesis: 'idea', experiment: 'split', change: 'scale', result: 'score', lesson: 'ck', proposal: 'next' }[k], t: KN[k][0], s: cnt(k) + '개', attr: `data-kind="${k}"` })).join('')}${T.join('')}` };
+  for (const [a, i, b, j, t, r] of R) { const [x1, y1] = c(a)[i], [x2, y2] = c(b)[j], v = i == 't' || i == 'b', w = j == 't' || j == 'b', n = D.X.filter(x => r.split(' ').includes(x[1]) && N[x[0]].k == a && N[x[2]].k == b && sc.has(x[0]) && sc.has(x[2])).length; const k = 55; L.push(`<path class="e" marker-end="url(#ar)" d="M${x1} ${y1}C${v ? x1 : x1 + (i == 'l' ? -k : k)} ${v ? y1 + (i == 't' ? -k : k) : y1} ${w ? x2 : x2 + (j == 'l' ? -k : k)} ${w ? y2 + (j == 't' ? -k : k) : y2} ${x2} ${y2}" style="--c:var(--un)"/>`); T.push(tag((x1 + x2) / 2 - (b == 'feature' ? 20 : 0) + (v && !w ? (i == 't' && x1 > 500 ? 40 : 0) : 0), (y1 + y2) / 2 + (v != w ? (a == 'result' ? -10 : b == 'feature' ? -20 : 14) : 0), `${t} ${n}`)); }
+  return { w: 830, h: 610, html: `<svg width="1" height="1"><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--un)"/></marker>${L.join('')}</svg>${Object.entries(P).map(([k, [x, y]]) => box({ x, y, w: W, h: H0, c: KN[k][1], icon: { assumption: 'base', hypothesis: 'idea', experiment: 'split', change: 'scale', result: 'score', lesson: 'ck', proposal: 'next', feature: 'plus', finding: 'data' }[k], t: KN[k][0], s: cnt(k) + '개', attr: `data-kind="${k}"` })).join('')}${T.join('')}` };
 }
 
 /* 화면 */
@@ -378,18 +379,19 @@ ${m.length > 1 ? `<section class="wide"><h2>최고 점수가 바뀐 과정</h2><
     const l = dfind(), un = loose().filter(k => has(k.t, k.b, k.w)), find = `<input class="c" id="kq" type="search" placeholder="Wiki에서 찾기" aria-label="Wiki에서 찾기" value="${esc(V.kq)}">`, add = V.pj ? `<button class="btn" id="knew">${I('plus')}근거 추가</button>` : '', sg = seg('know', [['list', '문서'], ['map', '연결']]);
     if (V.know == 'map' && docs().length) return stage('know' + V.kq, kmap()) + `<div class="dock">${sg}${find}${add}</div>` + zoom + key([['근거가 나온 프로젝트', 'trunk'], ['여기서도 맞음', 'ok'], ['맞지 않음', 'no'], ['판단 불가', 'un'], ['이어진 문서', 'k2']]);
     const d = docs().find(d => d.id == V.wp) || docs()[0];
-    return `<div class="wk"><aside class="wl"><div class="wh"><h2>Wiki</h2>${docs().length ? sg : ''}</div>${find}<ul>${l.map(o => `<li><button data-w="${o.id}" ${o == d ? 'aria-current="true"' : ''}><span data-ko>${o.t}</span></button></li>`).join('') || `<li class="m">${docs().length ? '맞는 문서가 없습니다.' : '아직 문서가 없습니다.'}</li>`}</ul>${un.length ? `<div class="wu"><h3>정리 전 근거</h3><p class="m">다음에 AI가 알맞은 문서에 합칩니다.</p><ul>${un.map(k => `<li><button data-kk="${k.id}"><span data-ko>${k.t}</span></button></li>`).join('')}</ul></div>` : ''}${add}</aside>${d ? article(d) : ''}</div>`;
+    return `<div class="wk ${V.pg ? 'on' : ''}"><aside class="wl"><div class="wh"><h2>Wiki</h2>${docs().length ? sg : ''}</div>${find}<ul>${l.map(o => `<li><button data-w="${o.id}" ${o == d ? 'aria-current="true"' : ''}><span data-ko>${o.t}</span></button></li>`).join('') || `<li class="m">${docs().length ? '맞는 문서가 없습니다.' : '아직 문서가 없습니다.'}</li>`}</ul>${un.length ? `<div class="wu"><h3>정리 전 근거</h3><p class="m">다음에 AI가 알맞은 문서에 합칩니다.</p><ul>${un.map(k => `<li><button data-kk="${k.id}"><span data-ko>${k.t}</span></button></li>`).join('')}</ul></div>` : ''}${add}</aside>${d ? article(d) : ''}</div>`;
   },
   next() {
-    const l = todo().sort((a, b) => (b.v == 'go') - (a.v == 'go') || (a.v == 'drop') - (b.v == 'drop') || a.pr - b.pr), go = l.filter(p => p.v == 'go').length, b = best()[0] || exps()[0];
+    const fs0 = D.T.filter(x => x.ds == V.dt && !x.ex.length).sort((a, b) => (b.v == 'go') - (a.v == 'go') || (a.v == 'drop') - (b.v == 'drop')), l = todo().sort((a, b) => (b.v == 'go') - (a.v == 'go') || (a.v == 'drop') - (b.v == 'drop') || a.pr - b.pr), go = [...l, ...fs0].filter(p => p.v == 'go').length, b = best()[0] || exps()[0];
     return `<div class="page"><div class="hd"><h2>다음 실험</h2><button class="btn p" id="send" ${go ? '' : 'disabled'}>AI 지시문 ${go ? go + '건' : ''}</button></div><div class="nx">${l.map(p => { const fs = (p.ps || p.ev).filter(i => E[i]).slice(0, 4);
       return `<article class="row ${p.v}"><div><h3><button data-p="${p.id}" data-ko>${p.t}</button></h3><span class="m" data-ko>${p.why}</span>${p.human ? '<span class="m">직접 추가함</span>' : ''}${p.c ? `<p data-ko>“${p.c}”</p>` : ''}</div><div class="fs2">${fs.map(i => E[i]).map(f => `<button class="btn" data-x="${f.id}">${f.id}<span>${name(f)}</span></button>`).join('')}</div>
 <div class="acts"><button class="btn" id="g-${p.id}" data-pr="${p.id}" data-v="go" aria-pressed="${p.v == 'go'}">실행</button><button class="btn" id="d-${p.id}" data-pr="${p.id}" data-v="drop" aria-pressed="${p.v == 'drop'}">보류</button></div></article>`;
-    }).join('') || '<p class="m">남은 제안이 없습니다.</p>'}<form id="add" class="add"><input class="c" id="own" maxlength="300" required placeholder="직접 추가" aria-label="직접 추가할 실험"><label><span class="m">근거 실험</span><select class="c" id="ownb">${opts(b.id)}</select></label><button class="btn">추가</button></form></div></div>`;
+    }).join('') || (fs0.length ? '' : '<p class="m">남은 제안이 없습니다.</p>')}${fs0.map(x => `<article class="row ${x.v}"><div><h3><button data-open="${x.id}" data-ko>${x.t}</button></h3><span class="m" data-ko>${x.how}</span>${x.c ? `<p data-ko>“${x.c}”</p>` : ''}</div><div class="fs2"><span class="m">실험 전인 피처</span></div>
+<div class="acts"><button class="btn" id="g-${x.id}" data-pr="${x.id}" data-v="go" aria-pressed="${x.v == 'go'}">실행</button><button class="btn" id="d-${x.id}" data-pr="${x.id}" data-v="drop" aria-pressed="${x.v == 'drop'}">보류</button></div></article>`).join('')}${b ? `<form id="add" class="add"><input class="c" id="own" maxlength="300" required placeholder="직접 추가" aria-label="직접 추가할 실험"><label><span class="m">근거 실험</span><select class="c" id="ownb">${opts(b.id)}</select></label><button class="btn">추가</button></form>` : ''}</div></div>`;
   },
 };
-const NI = { know: 'book', summary: 'home', runs: 'tree', model: 'layers', compare: 'swap', hypotheses: 'idea', ontology: 'net', next: 'next' };
-const VIEWS = { summary: '요약', runs: '실험', model: '모델 구조', compare: '비교', hypotheses: '가설', ontology: '온톨로지', next: '다음 실험', know: 'Wiki' };
+const NI = { data: 'data', know: 'book', summary: 'home', runs: 'tree', model: 'layers', compare: 'swap', hypotheses: 'idea', ontology: 'net', next: 'next' };
+const VIEWS = { summary: '요약', data: '데이터', runs: '실험', model: '모델 구조', compare: '비교', hypotheses: '가설', ontology: '온톨로지', next: '다음 실험', know: 'Wiki' };
 const vs = (a, b, mid) => `<div class="vs"><div style="--c:var(--a)"><b>${a.id}</b><strong>${a.m == null ? nil(a) : fx(a.m)}</strong></div>${mid}<div style="--c:var(--b)"><b>${b.id}</b><strong>${b.m == null ? nil(b) : fx(b.m)}</strong></div></div>`;
 const charts = (a, b, note = '') => `<div><h3>시드별 ${a.met}${note}</h3><div class="strip" data-chart="strip" data-a="${a.id}" data-r="${b.id}"></div></div><div><h3>차이 (A − B)의 95% 구간</h3>${a.mg ? `<span class="m">회색 띠 ±${show(a.mg)}: 의미 없는 차이</span>` : ''}<div class="ci" data-chart="ci" data-a="${a.id}" data-r="${b.id}"></div></div>`;
 const cfgTable = (a, b) => { const l = diff(a, b); return `<div><h3>다른 설정</h3>${l.length ? `<table><thead><tr><th></th><th style="color:var(--a)">${a.id}</th><th style="color:var(--b)">${b.id}</th></tr></thead><tbody>${l.map(k => `<tr><td class="m">${k}</td><td><b>${show(a.cfg[k])}</b></td><td><b>${show(b.cfg[k])}</b></td></tr>`).join('')}</tbody></table>` : '<p class="m">설정이 같습니다.</p>'}</div>`; };
@@ -428,7 +430,7 @@ const CH = {
     return `${m ? `<rect x="${x(-m)}" y="6" width="${x(m) - x(-m)}" height="${h - 34}" fill="var(--soft)"/>` : ''}<path d="M${w / 2} 6V${h - 28}" stroke="var(--un)"/><path d="M${x(r.lo)} 42H${x(r.hi)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x(r.m)}" cy="42" r="8" fill="${c}"/><text class="t" x="${q(x(r.m))}" y="24" text-anchor="middle">${sg(r.m, a.m)}</text><text class="m" x="${q(x(r.lo))}" y="${h - 8}" text-anchor="middle">${sg(r.lo, a.m)}</text><text class="m" x="${q(x(r.hi))}" y="${h - 8}" text-anchor="middle">${x(r.hi) - x(r.lo) < 70 ? '' : sg(r.hi, a.m)}</text>`;
   },
 };
-const draw = () => $$('[data-chart]').forEach(el => { const w = el.clientWidth, h = el.clientHeight; if (w > 60 && h > 40) el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${esc(el.previousElementSibling?.textContent)}">${CH[el.dataset.chart](w, h, E[el.dataset.a], E[el.dataset.r])}</svg>`; });
+const draw = () => $$('[data-chart]').forEach(el => { const w = el.clientWidth, h = el.clientHeight; if (w > 60 && h > 40) el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${esc(el.previousElementSibling?.firstChild?.textContent)}">${CH[el.dataset.chart](w, h, E[el.dataset.a], E[el.dataset.r], el)}</svg>`; });
 
 /* 팝업 */
 const far = (p, l) => l.map(x => p == V.pj && E[x.id] ? `<button class="btn" data-x="${x.id}">${x.id} ${name(E[x.id])}</button>` : D.projects.some(q => q.id == p) ? `<button class="btn" data-px="${p} ${x.id}">${x.id} ${x.title.split(': ').slice(1).join(': ') || x.title}</button>` : `<span class="m">${x.id} ${x.title}</span>`).join('');
@@ -440,7 +442,7 @@ const DLG = {
     `<div class="db"><div class="l"><div class="fig" style="width:${g.w}px;height:${g.h}px">${g.html}</div></div><div class="d">
 ${e.o == 'unscored' ? '' : e.m == null ? `<div><h3>오류</h3><pre style="white-space:pre-wrap" data-ko>${e.err}</pre></div>` : e.ps ? `<div><span class="big">${fx(e.m)}</span><table><thead><tr><th>합친 실험</th><th class="r">${e.met}</th><th class="r">합친 뒤 차이</th><th></th></tr></thead><tbody>${e.ps.map(i => { const r = stat(E[i], e); return `<tr data-x="${i}"><td><button><b>${i}</b> ${name(E[i])}</button></td><td class="r">${E[i].m == null ? nil(E[i]) : fx(E[i].m)}</td><td class="r">${r.m == null ? '' : sg(r.m, e.m)}</td><td>${r.why ? '' : pill(OC[verdict(r, e)])}</td></tr>`; }).join('')}</tbody></table></div>` : p && p.m != null ? vs(e, p, r.apart || r.m == null ? '<b>직접 비교 불가</b>' : `<b class="${OC[e.o][1]}" style="font-size:20px">${sg(r.m, e.m)}</b>`) : head}${story(e)}${r && !r.why ? charts(e, p, e.ps ? `, 가장 좋은 ${jo(p.id, '과', '와')} 비교` : '') : ''}
 ${om.length ? `<div><h3>다른 지표</h3><dl class="kv">${om.map(([k, v]) => `<dt>${k}</dt><dd>${fx(v)}</dd>`).join('')}</dl></div>` : ''}
-<div class="acts2">${p ? `<button class="btn" data-cmp="${e.id},${p.id}">비교 화면</button>` : ''}<button class="btn" data-go="ontology-${e.id}">온톨로지에서 보기</button><button class="btn" data-kn="${e.id}">Wiki에 저장</button></div>
+<div class="acts2">${p ? `<button class="btn" data-cmp="${e.id},${p.id}">비교 화면</button>` : ''}${usedBy(e.id).map((x, _, l) => `<button class="btn" data-open="${x.id}">${l.length > 1 ? `피처: ${own(x.t)}` : '데이터에서 보기'}</button>`).join('')}<button class="btn" data-go="ontology-${e.id}">온톨로지에서 보기</button><button class="btn" data-kn="${e.id}">Wiki에 저장</button></div>
 <details><summary>설정과 코드</summary><dl class="kv">${Object.entries(e.cfg).map(([k, v]) => `<dt>${k}</dt><dd>${show(v)}</dd>`).join('')}${e.code?.script ? `<dt>파일</dt><dd>${e.code.script}</dd>` : ''}${e.code?.commit ? `<dt>커밋</dt><dd>${e.code.commit.slice(0, 10)}${e.code.uncommitted ? ' (커밋 안 된 변경 있음)' : ''}</dd>` : ''}<dt>기록</dt><dd>${e.src == 'reported' ? 'AI가 옮겨 적음' : '학습 코드가 직접 기록'}, ${day(e.at)}</dd></dl></details></div></div>`];
   },
   h(id) {
@@ -481,7 +483,7 @@ ${D.projects.length ? `<section><h3>프로젝트</h3>${D.projects.map(p => row(p
   t: () => ['<h2>AI 지시문</h2><button class="btn p" id="copy">복사</button>', `<div class="db one"><p class="m">고른 제안은 이미 저장되어 AI도 볼 수 있습니다. 바로 시키고 싶을 때 붙여 넣으세요.</p><pre class="t" id="pr" tabindex="0">${esc(brief())}</pre></div>`, 's'],
 };
 const day = t => new Date(t).toLocaleDateString(U.lang == 'en' ? 'en' : 'ko-KR');
-const brief = () => `${tr('MLGraph에 기록된 아래 제안을 실행하고 결과를 기록해 줘.')}\n\n${todo().filter(p => p.v == 'go').map((p, i) => raw([`${i + 1}. ${p.id} ${p.t}`, p.why && `   ${tr('이유')}: ${p.why}`, p.ps && `   ${tr('합칠 실험')}: ${p.ps.join(', ')}`, p.c && `   ${tr('조건')}: ${p.c}`].filter(Boolean).join('\n'))).join('\n')}\n\n${tr('한 번에 설정 하나만 바꾸고, 앞 실험과 같은 시드로 비교해 줘.')}`;
+const brief = () => `${tr('MLGraph에 기록된 아래 제안을 실행하고 결과를 기록해 줘.')}\n\n${todo().filter(p => p.v == 'go').map((p, i) => raw([`${i + 1}. ${p.id} ${p.t}`, p.why && `   ${tr('이유')}: ${p.why}`, p.ps && `   ${tr('합칠 실험')}: ${p.ps.join(', ')}`, p.c && `   ${tr('조건')}: ${p.c}`].filter(Boolean).join('\n'))).concat(D.T.filter(x => x.v == 'go' && !x.ex.length).map(x => raw([`- ${x.id} ${x.t}`, `   ${tr('만드는 방법')}: ${x.how}`, x.from.length && `   ${tr('이유가 된 발견')}: ${x.from.join(', ')}`, x.why && `   ${tr('이유')}: ${x.why}`, x.c && `   ${tr('조건')}: ${x.c}`].filter(Boolean).join('\n')))).join('\n')}\n\n${tr('한 번에 설정 하나만 바꾸고, 앞 실험과 같은 시드로 비교해 줘.')}`;
 const dlg = $('#dlg'), pop = $('#pop');
 function open(k, id) {
   V.dlg = [k, id]; const [h, b, c] = DLG[k](id); pop.hidePopover?.();
@@ -502,8 +504,8 @@ function blockPop(el) {
 }
 function nodePop(id) {
   const n = N[id], g = {}; D.X.forEach(x => { if (x[0] == id) (g[RN[x[1]][0]] ??= []).push(x[2]); if (x[2] == id) (g[RN[x[1]][1]] ??= []).push(x[0]); });
-  const a = { experiment: 'x', hypothesis: 'h' }[n.k] || (n.k == 'proposal' && D.P.some(p => p.id == id) ? 'p' : ''), body = n.k == 'lesson' ? D.L.find(l => l.id == id)?.b : '';
-  return `<h4 style="margin:0">${KN[n.k][0]}</h4><h3>${n.k == 'lesson' ? n.t : esc(nodeName(n))}</h3>${body ? `<p data-ko>${body}</p>` : ''}${a ? `<button class="btn" data-${a}="${id}">상세 보기</button>` : ''}${Object.entries(g).map(([r, l]) => `<h4>${r} ${l.length}</h4><div class="rel">${l.map(i => `<button data-n="${i}" style="--c:var(--${KN[N[i].k][1]})"><i></i>${esc(nodeName(N[i]))}</button>`).join('')}</div>`).join('')}`;
+  const a = { experiment: 'x', hypothesis: 'h' }[n.k] || (n.k == 'proposal' && D.P.some(p => p.id == id) ? 'p' : ''), body = n.k == 'lesson' ? D.L.find(l => l.id == id)?.b : F(id)?.b || T(id)?.how;
+  return `<h4 style="margin:0">${KN[n.k][0]}</h4><h3>${n.k == 'lesson' ? n.t : esc(nodeName(n))}</h3>${body ? `<p data-ko>${body}</p>` : ''}${a || F(id) || T(id) ? `<button class="btn" data-${a || 'open'}="${id}">상세 보기</button>` : ''}${Object.entries(g).map(([r, l]) => `<h4>${r} ${l.length}</h4><div class="rel">${l.map(i => `<button data-n="${i}" style="--c:var(--${KN[N[i].k][1]})"><i></i>${esc(nodeName(N[i]))}</button>`).join('')}</div>`).join('')}`;
 }
 function pick(id) {
   V.sel = id; V.onto = 'net'; if (view != 'ontology') { view = 'ontology'; history.replaceState(null, '', '#ontology'); } if (dlg.open) shut();
@@ -537,31 +539,35 @@ document.addEventListener('focusin', ev => { if (ev.target.matches?.('.stage :fo
 
 /* 노드에 올리면 거기까지 온 길만 남긴다 */
 let lit = null;
-const trail = k => { const w = $('.world'); if (!w || k === lit) return; lit = k; $$('.lit').forEach(e => e.classList.remove('lit')); w.classList.toggle('dim', !!k); if (!k) return; const es = $$('.world path[data-t]'), todo = [k], seen = new Set(todo); while (todo.length) { const t = todo.pop(); es.filter(e => e.dataset.t == t).forEach(e => { e.classList.add('lit'); if (!seen.has(e.dataset.f)) { seen.add(e.dataset.f); todo.push(e.dataset.f); } }); } $$('.world [data-key]').forEach(e => e.classList.toggle('lit', seen.has(e.dataset.key))); };
-document.addEventListener('pointerover', ev => { if (ev.pointerType != 'touch' && !ptr.size) trail(ev.target.closest?.('[data-key]')?.dataset.key || null); });
+const trail = k => { const w = $('.world'); if (!w || k === lit) return; lit = k; $$('.lit').forEach(e => e.classList.remove('lit')); w.classList.toggle('dim', !!k); if (!k) return; const es = $$('.world path[data-t]'), todo = [k], seen = new Set(todo); while (todo.length) { const t = todo.pop(); es.filter(e => e.dataset.t == t).forEach(e => { e.classList.add('lit'); if (!seen.has(e.dataset.f)) { seen.add(e.dataset.f); todo.push(e.dataset.f); } }); }
+  if (view == 'data') for (const q = [k], on = new Set(q); q.length;) { const t = q.pop(); es.filter(e => e.dataset.f == t).forEach(e => { e.classList.add('lit'); seen.add(e.dataset.t); if (!on.has(e.dataset.t)) { on.add(e.dataset.t); q.push(e.dataset.t); } }); } // 데이터에서는 뒤로 이어진 것도 본다
+  $$('.world [data-key]').forEach(e => e.classList.toggle('lit', seen.has(e.dataset.key))); };
+document.addEventListener('pointerover', ev => { if (ev.pointerType != 'touch' && !ptr.size) trail(ev.target.closest?.('[data-key]')?.dataset.key || view == 'data' && V.dsel || null); });
 
 /* 이동 */
 let view = 'summary';
 const goto = h => { if (location.hash == '#' + h) route(); else location.hash = h; };
 function route() {
-  const h = location.hash.slice(1), v = h.split('-')[0], p = h.slice(v.length + 1); view = VIEWS[v] ? v : 'summary';
-  if (dlg.open) shut(); V.sel = null;
+  const h = location.hash.slice(1), v = h.split('-')[0], p = h.slice(v.length + 1), was = view; view = VIEWS[v] ? v : 'summary';
+  if (dlg.open) shut(); V.sel = V.dsel = null; if (was != view) V.pg = false;
+  if (view == 'data' && (F(p) || T(p))) { V.dt = (F(p) || T(p)).ds; V.data = 'list'; return show2(way(p)); }
   if (E[p]) V.dt = E[p].ds; else if (H[p]?.e.length && !inDs(H[p]).length) V.dt = H[p].e[0].ds;
   if (view == 'model' && E[p]) V.model = p;
   if (view == 'ontology' && N[p]) return pick(p);
   render(); if (view == 'know' && know().some(k => k.id == p)) open('k', p); if (view == 'runs' && E[p]) open('x', p); if (view == 'hypotheses' && H[p]) open('h', p);
 }
-const FREE = { know: 1, hypotheses: 1 }; // 실험이 없어도 볼 것이 있는 화면
+const FREE = { know: 1, hypotheses: 1, data: 1, get next() { return D.T.some(x => !x.ex.length); } }; // 실험이 없어도 볼 것이 있는 화면
 function render() {
-  document.documentElement.lang = U.lang; if (!D.DS.some(d => d.id == V.dt)) V.dt = D.DS.some(d => d.id == U.dt[V.pj]) ? U.dt[V.pj] : D.E.at(-1)?.ds ?? null;
+  document.documentElement.lang = U.lang; if (!D.DS.some(d => d.id == V.dt)) V.dt = D.DS.some(d => d.id == U.dt[V.pj]) ? U.dt[V.pj] : D.E.at(-1)?.ds ?? D.DS[0]?.id ?? null;
   const l = exps(), is = i => E[i]?.ds == V.dt, b = l.length ? best()[0] || l[0] : null;
   if (!is(V.model)) V.model = b?.id; if (!is(V.A)) V.A = b?.id; if (!is(V.B)) V.B = (l.find(e => e.id == b?.p && e.id != V.A) || l.find(e => e.id != V.A) || b)?.id;
-  const f = document.activeElement?.id, y = $('#app').scrollTop, same = V.at == view + V.pj + V.dt; V.at = view + V.pj + V.dt; pop.hidePopover?.();
+  const f = document.activeElement?.id, y = $('#app').scrollTop, same = V.at == view + V.pj + V.dt, wl = $('.wl')?.scrollTop, wa = $('.wa')?.scrollTop, page = V.page; V.at = view + V.pj + V.dt; pop.hidePopover?.();
   const dsel = $('#ds'), dt = $('#dt'); dsel.innerHTML = D.projects.map(p => `<option value="${p.id}">${p.n}</option>`).join('') || '<option>프로젝트 없음</option>'; if (V.pj) dsel.value = V.pj; dsel.disabled = !D.projects.length;
   dt.hidden = D.DS.length < 2; dt.innerHTML = D.DS.map(d => `<option value="${d.id}">${d.n}</option>`).join(''); dt.value = V.dt; document.title = V.pj ? `${raw(cur().n)} - MLGraph` : 'MLGraph';
   $('#set').innerHTML = I('gear') + '<span>설정</span>'; $('nav').innerHTML = Object.entries(VIEWS).map(([k, t]) => `<a href="#${k}" title="${t}" ${k == view ? 'aria-current="page"' : ''}>${I(NI[k])}<span>${t}</span></a>`).join('');
   if (innerWidth < 900) { const a = $('nav [aria-current]'), v = $('nav'); v.scrollLeft = a.offsetLeft - v.clientWidth / 2 + a.offsetWidth / 2; }
   lit = null; $('#app').innerHTML = !D.projects.length && view != 'know' ? none('아직 프로젝트가 없습니다', first()) : !l.length && !FREE[view] ? none('아직 실험이 없습니다', first()) : R[view]();
+  V.page = V.at + (view == 'data' ? V.dp : V.wp + V.wv); if (same && $('.wl')) { $('.wl').scrollTop = wl || 0; if (page == V.page && $('.wa')) $('.wa').scrollTop = wa || 0; }
   fit(); draw(); if (same) $('#app').scrollTop = y; if (f && f != document.activeElement?.id) document.getElementById(f)?.focus({ preventScroll: true });
 }
 const root = document.documentElement;
@@ -586,9 +592,9 @@ async function post(what, d, done) { // 저장하고 다시 읽는다. 됐으면
   try { await api('/api/do', { project: V.pj, do: what, ...d }); await load(); } catch (e) { toast(e.message, 5000); return false; }
   if (done) done(); else again(); return true;
 }
-async function swap(pj, then) { try { await load(pj); } catch (e) { return toast(e.message, 5000); } V.dt = V.wp = null; V.sel = null; V.cam = {}; if (dlg.open) shut(); keep(); then ? then() : goto('summary'); }
+async function swap(pj, then) { try { await load(pj); } catch (e) { return toast(e.message, 5000); } V.dt = V.wp = V.dp = null; V.tx = {}; V.sel = V.dsel = null; V.cam = {}; if (dlg.open) shut(); keep(); then ? then() : goto('summary'); }
 let lost = false;
-const typing = () => { const t = document.activeElement; return !!dlg.querySelector('form') && [...dlg.querySelectorAll('textarea,input:not([type=radio])')].some(i => i.value != i.defaultValue) || t?.matches?.('input,textarea') && t.value; };
+const typing = () => { const t = document.activeElement; return !!dlg.querySelector('form') && [...dlg.querySelectorAll('textarea,input:not([type=radio])')].some(i => i.value != i.defaultValue) || [...$$('#app textarea')].some(i => i.value != i.defaultValue) || t?.matches?.('input,textarea') && t.value; };
 async function watch() { // 다른 곳에서 기록이 늘면 화면도 따라간다. 글을 쓰는 중이면 기다린다
   if (!document.hidden && !typing() && !ptr.size) try { const s = await api('/api/stamp' + (V.pj ? '?project=' + V.pj : '')); lost = false; if (s.stamp != D.stamp && !typing()) { await load(); const p = pop.matches(':popover-open'); if (!p) again(); else render(); } } catch (e) { if (!lost) toast(e.message, 6000); lost = true; }
   setTimeout(watch, 4000);
@@ -606,6 +612,17 @@ document.addEventListener('click', ev => {
   if (b = q('[data-b]')) return blockPop(b);
   if (b = q('[data-cmp]')) { [V.A, V.B] = b.dataset.cmp.split(','); return goto('compare'); }
   if (b = q('[data-go]')) return goto(b.dataset.go);
+  if (b = q('[data-open]')) return goto('data-' + b.dataset.open);
+  if (b = q('[data-tg]')) { const k = V.dt + b.dataset.tg; V.tx[k] = !V.tx[k]; return render(); }
+  if (q('[data-bk]')) { V.pg = false; return render(); }
+  if (b = q('[data-big]')) return open('x', b.dataset.big);
+  if (view == 'data' && V.data == 'list' && !dlg.open && (b = q('.da [data-x]')) && usedBy(b.dataset.x).length) return show2(way(b.dataset.x));
+  if (b = q('[data-d]')) {
+    const k = b.dataset.d; if (!b.closest('.stage')) return show2(k.includes('/') || kindOf(k) == 'f' ? k : way(k));
+    if (kindOf(k) == 'e') return open('x', k); V.dsel = k; lit = null; trail(k); const c = cam(), v = V.cam[c.k], big = c.s.clientWidth > 900; if (big) { v.x = Math.max(16, Math.min(v.x, c.s.clientWidth - 412 - c.s.dataset.w * v.k)); place(); } popup(b, peek(k), big); return draw();
+  }
+  if (q('#dno')) { V.dno = !V.dno; V.dsel = null; return render(); }
+  if (view == 'data' && q('.stage') && V.dsel) { V.dsel = null; return trail(null); }
   if (b = q('[data-n]')) return pick(b.dataset.n);
   if (b = q('[data-px]')) { const [p, x] = b.dataset.px.split(' '); return swap(p, () => { view = 'runs'; history.pushState(null, '', '#runs'); if (E[x]) V.dt = E[x].ds; render(); E[x] ? open('x', x) : toast('지운 실험입니다'); }); }
   if (b = q('[data-x]')) return b.dataset.x && open('x', b.dataset.x);
@@ -616,9 +633,9 @@ document.addEventListener('click', ev => {
   if (b = q('[data-sort]')) { V.sort = b.dataset.sort; return render(); }
   if (b = q('[data-k]')) { const k = b.dataset.k; V.kinds = V.kinds.includes(k) ? V.kinds.filter(x => x != k) : [...V.kinds, k]; if (!V.kinds.length) V.kinds = [k]; V.sel = null; return render(); }
   if (q('#eff')) { V.eff = !V.eff; return again(); }
-  if (b = q('[data-pr]')) { const p = D.P.find(p => p.id == b.dataset.pr); return post('choose', { id: p.id, value: p.v == b.dataset.v ? '' : b.dataset.v, note: raw(p.c) }); }
+  if (b = q('[data-pr]')) { const p = D.P.find(p => p.id == b.dataset.pr) || T(b.dataset.pr); return post('choose', { id: p.id, value: p.v == b.dataset.v ? '' : b.dataset.v, note: raw(p.c) }); }
   if (b = q('[data-del]')) return sure() && post('remove', { id: b.dataset.del });
-  if (b = q('[data-w]:not(.stage)')) { V.wp = b.dataset.w; V.wv = null; V.know = 'list'; if (dlg.open) shut(); if (view != 'know') return goto('know'); render(); $('#app').scrollTop = 0; if (innerWidth < 900) $('.wa').scrollIntoView(); return; }
+  if (b = q('[data-w]:not(.stage)')) { V.wp = b.dataset.w; V.wv = null; V.know = 'list'; if (dlg.open) shut(); if (view != 'know') { goto('know'); V.pg = true; } else V.pg = true; return render(); }
   if (b = q('[data-ver]')) { V.wv = +b.dataset.ver || null; render(); $('#app').scrollTop = 0; return; }
   if (b = q('[data-back]')) return post('restore', { id: V.wp || docs()[0].id, version: +b.dataset.back }, () => { V.wv = null; render(); $('#app').scrollTop = 0; toast('되돌렸습니다. 이전 판도 남아 있습니다'); });
   if (b = q('[data-kk]')) return open('k', b.dataset.kk);
