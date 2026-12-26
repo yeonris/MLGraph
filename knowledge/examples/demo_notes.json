@@ -1,6 +1,12 @@
 {
  "en": {
   "author": "Claude (experiment design)",
+  "user": "User (example)",
+  "rules": [["Only use models with a license that allows commercial use", "The project will be public"], ["Ignore differences below 0.01 macro F1 or 0.02 R²", "They make no difference in use"], ["A prediction must finish within 10 ms", "The model runs behind a live screen"]],
+  "decisions": {
+   "bc-05": {"text": "2 dimensions are too few. Let's try again with 5.", "next": "Latent size 2 → 5", "run": "bc-06"},
+   "bc-08": {"text": "20 dimensions are not clearly better than 10, so stay with 10."}
+  },
   "names": {"breast_cancer": "Breast Cancer", "diabetes": "Diabetes"},
   "baseline": "{name} baseline: linear model, no scaling",
   "change": "{name}: {param} {before} → {after}",
@@ -70,13 +76,19 @@
   ],
   "proposals": [
    {"title": "Average the predictions of the linear model and the RBF SVM", "why": "They are the two strongest model types so far and may make different mistakes. Averaging helps only if they do.", "evidence": ["bc-02", "bc-18"], "combines": ["bc-02", "bc-18"], "priority": 1},
-   {"title": "Try regularization 0.1 and 10", "why": "100 was clearly too strong and 0.01 was unclear. The best value may sit between them.", "evidence": ["bc-03", "bc-04"], "priority": 2},
-   {"title": "Tune gradient boosting before ruling it out", "why": "Only the default setting was tried, and it scored 1.0000 on the training rows.", "evidence": ["bc-15"], "priority": 3},
-   {"title": "Try random forest depth 5 and 8", "why": "Depth 3 cut the training score from 0.9231 to 0.5873 and the test mean rose by 0.0209, but the gain is not confirmed.", "evidence": ["db-04", "db-09"], "priority": 2}
+   {"title": "Try regularization 0.1 and 10", "why": "100 was clearly too strong and 0.01 was unclear. The best value may sit between them.", "evidence": ["bc-03", "bc-04"], "priority": 2, "direction": "tuning"},
+   {"title": "Tune gradient boosting before ruling it out", "why": "Only the default setting was tried, and it scored 1.0000 on the training rows.", "evidence": ["bc-15"], "priority": 3, "direction": "tuning"},
+   {"title": "Try random forest depth 5 and 8", "why": "Depth 3 cut the training score from 0.9231 to 0.5873 and the test mean rose by 0.0209, but the gain is not confirmed.", "evidence": ["db-04", "db-09"], "priority": 2, "direction": "tuning"}
   ]
  },
  "ko": {
   "author": "Claude (실험 설계)",
+  "user": "사용자 (예시)",
+  "rules": [["상업용으로 쓸 수 있는 모델만 쓴다", "공개할 프로젝트라서"], ["macro F1은 0.01, R²는 0.02보다 작은 차이를 무시한다", "실제로 쓸 때 차이가 없어서"], ["예측은 10ms 안에 끝나야 한다", "실시간 화면에 쓸 모델이라서"]],
+  "decisions": {
+   "bc-05": {"text": "2차원은 너무 적다. 5차원으로 늘려서 다시 해 보자.", "next": "잠재 차원 2 → 5", "run": "bc-06"},
+   "bc-08": {"text": "20차원이 10차원보다 낫다고 확인되지 않았으니 10차원으로 둔다."}
+  },
   "summaries": {
    "breast_cancer": {
     "helped": "표준화의 효과가 가장 컸습니다. 선형 모델은 0.9512에서 0.9782로({bc-02}), kNN은 0.9351에서 0.9704로 올랐습니다({bc-17}).",
@@ -116,9 +128,9 @@
   ],
   "proposals": [
    {"title": "선형 모델과 RBF SVM의 예측을 평균 내기", "why": "지금까지 가장 좋은 두 종류의 모델이고 서로 다른 곳에서 틀릴 수 있다. 틀리는 곳이 달라야만 효과가 있다.", "evidence": ["bc-02", "bc-18"], "combines": ["bc-02", "bc-18"], "priority": 1},
-   {"title": "규제 강도 0.1과 10 시험하기", "why": "100은 분명히 너무 강했고 0.01은 불분명했다. 가장 좋은 값이 그 사이에 있을 수 있다.", "evidence": ["bc-03", "bc-04"], "priority": 2},
-   {"title": "그래디언트 부스팅의 설정을 조정해 보기", "why": "기본 설정만 시험했고 학습 점수가 1.0000이었다.", "evidence": ["bc-15"], "priority": 3},
-   {"title": "랜덤 포레스트 깊이 5와 8 시험하기", "why": "깊이 3에서 학습 점수는 0.9231에서 0.5873으로 줄고 시험 평균은 0.0209 올랐지만, 개선이 확인되지는 않았다.", "evidence": ["db-04", "db-09"], "priority": 2}
+   {"title": "규제 강도 0.1과 10 시험하기", "why": "100은 분명히 너무 강했고 0.01은 불분명했다. 가장 좋은 값이 그 사이에 있을 수 있다.", "evidence": ["bc-03", "bc-04"], "priority": 2, "direction": "tuning"},
+   {"title": "그래디언트 부스팅의 설정을 조정해 보기", "why": "기본 설정만 시험했고 학습 점수가 1.0000이었다.", "evidence": ["bc-15"], "priority": 3, "direction": "tuning"},
+   {"title": "랜덤 포레스트 깊이 5와 8 시험하기", "why": "깊이 3에서 학습 점수는 0.9231에서 0.5873으로 줄고 시험 평균은 0.0209 올랐지만, 개선이 확인되지는 않았다.", "evidence": ["db-04", "db-09"], "priority": 2, "direction": "tuning"}
   ]
  }
 }

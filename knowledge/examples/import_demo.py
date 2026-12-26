@@ -6,6 +6,7 @@
 Scores are real runs stored in output/records.json. Each model is refitted once with seed 0 to read its layers.
 The findings about the data in demo_findings.py are computed from the datasets while importing.
 The hypotheses, readings, conclusions and proposals in demo_notes.json were written by an AI from those scores.
+The project rules and the user's decisions are made up to show where they go.
 """
 
 from __future__ import annotations
@@ -21,7 +22,8 @@ from sklearn.model_selection import train_test_split
 
 from mlgraph import describe_model
 from mlgraph.project import open_store
-from mlgraph.record import add_hypothesis, add_interpretation, add_lesson, add_proposal, add_summary, record_experiment
+from mlgraph.record import add_decision, add_hypothesis, add_interpretation, add_lesson, add_proposal, add_summary, record_experiment
+from mlgraph.rules import add_rule
 from mlgraph_knowledge.experiments import ASSUMPTIONS, DATASETS, HYPOTHESES, SPECS, TEST_SIZE, _build
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -53,11 +55,13 @@ def title_of(spec, notes) -> str:
 
 def import_demo(project: Path, with_structure: bool = True, lang: str = "en") -> dict[str, str]:
     """{original experiment id: new id}."""
-    runs, ids, hyps = json.loads(RECORDS.read_text(encoding="utf-8"))["runs"], {}, {}
+    runs, ids, hyps, planned = json.loads(RECORDS.read_text(encoding="utf-8"))["runs"], {}, {}, {}
     notes = json.loads(NOTES.read_text(encoding="utf-8"))[lang]
     with open_store(project, create=True) as store:
         if store.nodes("experiment"):
             raise SystemExit(f"{project} already has records. Give an empty folder.")
+        for text, why in notes["rules"]:
+            add_rule(store, text, why, author=notes["user"])
         for h in HYPOTHESES:
             title, why = notes.get("hypotheses", {}).get(h.id, (h.title, h.why))
             hyps[h.id] = add_hypothesis(store, title, h.expect, why, [notes.get("assumptions", ASSUMPTIONS)[a] for a in h.assumes], "llm", notes["author"])[0]
@@ -69,8 +73,10 @@ def import_demo(project: Path, with_structure: bool = True, lang: str = "en") ->
                 "n_train": rows[0]["n_train"], "n_test": rows[0]["n_test"]}
             ids[spec.id] = record_experiment(
                 store, dataset=spec.dataset, metric=ds["metric"], margin=ds["margin"], config=spec.config, title=title_of(spec, notes),
-                parent=ids.get(spec.parent), hypothesis=hyps.get(spec.hypothesis), recorder="examples/import_demo.py",
+                parent=ids.get(spec.parent), hypothesis=hyps.get(spec.hypothesis), proposal=planned.get(spec.id), recorder="examples/import_demo.py",
                 structure=structure(spec) if with_structure and not failed else None, **score)["id"]
+            if x := notes["decisions"].get(spec.id):
+                planned[x.get("run")] = add_decision(store, ids[spec.id], x["text"], x.get("next", ""), author=notes["user"])[1]
 
         named = lambda text: re.sub(r"\{([a-z]+-\d+)\}", lambda m: ids[m[1]], text)
         real = lambda keys: [ids[k] for k in keys]
@@ -79,7 +85,7 @@ def import_demo(project: Path, with_structure: bool = True, lang: str = "en") ->
         for x in notes["lessons"]:
             add_lesson(store, x["text"], real(x["evidence"]), hyps[x["about"]], x["detail"], author=AUTHOR)
         for x in notes["proposals"]:
-            add_proposal(store, x["title"], x["why"], real(x["evidence"]), priority=x["priority"], author=AUTHOR, combines=real(x.get("combines", [])) or None)
+            add_proposal(store, x["title"], x["why"], real(x["evidence"]), priority=x["priority"], author=AUTHOR, combines=real(x.get("combines", [])) or None, direction=x.get("direction"))
         for dataset, parts in notes["summaries"].items():
             add_summary(store, dataset, {k: named(v) for k, v in parts.items()}, author=AUTHOR)
         add_findings(store, ids, lang, AUTHOR)
