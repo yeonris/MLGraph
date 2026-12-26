@@ -1,75 +1,81 @@
-# MLGraph 기록, 화면, MCP 서버
+# MLGraph user guide
 
-학습 코드가 실험을 기록하고, Claude Code, Claude Desktop, Codex가 그 기록을 읽고 해석을 덧붙인다. 사람은 `mlgraph ui`로 본다.
+**English** · [한국어](README.ko.md)
+
+Your training code records experiments. Claude Code, Claude Desktop and Codex read the record and add interpretations. You view it with `mlgraph ui`.
 
 ```
-학습 코드 ── mlgraph.run ──▶ .mlgraph/ontology.db ◀── mlgraph serve (MCP) ──▶ Claude Code, Claude Desktop, Codex
-                                   ▲
-                                   └──── mlgraph ui (브라우저 화면) ──▶ 사람
+training code ── mlgraph.run ──▶ .mlgraph/ontology.db ◀── mlgraph serve (MCP) ──▶ Claude Code, Claude Desktop, Codex
+                                          ▲
+                                          └──── mlgraph ui (browser screen) ──▶ you
 ```
 
-기록은 프로젝트 폴더의 `.mlgraph/ontology.db` 파일 하나다. 따로 켜 둘 서버는 없다. AI 앱이 필요할 때 `mlgraph serve`를 직접 켜고 끈다.
+The record is a single file in the project folder, `.mlgraph/ontology.db`. There is no server to keep running. The AI app starts and stops `mlgraph serve` when it needs it.
 
-## 설치와 연결
+Command line messages and tool messages are in Korean for now. The screen is available in English and Korean.
 
-Python 3.11 이상이 필요하다. 학습에 쓰는 환경에 `knowledge/` 폴더를 설치한다.
+## Install and connect
+
+You need Python 3.11 or later. Install the `knowledge/` folder into the environment you train in.
 
 ```bash
-python -m pip install -e "<MLGraph 폴더>/knowledge[mcp]"
+python -m pip install -e "<MLGraph folder>/knowledge[mcp]"
 ```
 
-그다음 아무 폴더에서나 한 번 실행한다.
+Then run this once, from any folder.
 
 ```bash
 mlgraph connect
 ```
 
-이 컴퓨터에서 써 본 Claude Code와 Codex의 사용자 설정에 MLGraph를 넣는다. **컴퓨터마다 한 번이면 되고, 프로젝트마다 다시 연결하지 않는다.** `--dry-run`을 붙이면 파일을 고치지 않고 넣을 내용만 보여준다.
+It adds MLGraph to the user settings of Claude Code and Codex, if you have used them on this computer. **Once per computer is enough. You do not connect each project.** Add `--dry-run` to see what would be written without changing any file.
 
-| 앱 | 고치는 파일 | 하나만 연결할 때 |
+| App | File it edits | To connect only this one |
 |---|---|---|
-| Claude Code, Claude Desktop의 Code 탭 | `~/.claude.json` | `mlgraph connect claude-code` |
+| Claude Code, and the Code tab in Claude Desktop | `~/.claude.json` | `mlgraph connect claude-code` |
 | Codex | `~/.codex/config.toml` | `mlgraph connect codex` |
-| Claude Desktop의 채팅 | `claude_desktop_config.json` | `mlgraph connect claude-desktop` |
+| Chat in Claude Desktop | `claude_desktop_config.json` | `mlgraph connect claude-desktop` |
 
-채팅 연결은 직접 골라야 한다. Code 탭이 두 설정을 모두 읽으므로, 채팅까지 연결하면 Code 탭에도 같은 서버가 두 번 적힌다. 다른 설정은 그대로 두고, 고치기 전 파일을 `.bak`으로 남긴다. 한 프로젝트에서만 쓰려면 그 폴더에서 `--here`를 붙인다.
+You have to choose the chat connection yourself. The Code tab reads both settings, so connecting chat as well lists the same server twice there. Other settings are left alone, and the previous file is kept as `.bak`. To use MLGraph in one project only, add `--here` in that folder.
 
-## 프로젝트
+## Projects
 
-**따로 추가하지 않는다.** AI 앱에서 폴더를 열고 첫 실험을 기록하면 그 폴더가 프로젝트가 된다. 학습 코드에서 `mlgraph.run`으로 기록해도 같다. 기록하기 전에는 폴더에 아무것도 만들지 않는다.
+**There is nothing to add by hand.** Open a folder in your AI app and record the first experiment, and that folder becomes a project. Recording from training code with `mlgraph.run` does the same. Nothing is created in the folder before that.
 
-서버는 켜질 때 앱이 연 폴더를 찾는다. Claude Code는 연 폴더를 알려 준다. git worktree에서 열면 원래 저장소에 기록한다. Codex는 문서에 이 내용이 없어, 서버가 켜진 폴더가 git 저장소이거나 이미 기록이 있을 때만 그 폴더를 쓴다. 폴더를 알 수 없으면 짐작해서 기록하지 않고 AI에게 `open_project`로 정하게 한다. Claude Desktop의 채팅에서는 프로젝트 이름을 말하면 된다.
+When the server starts, it looks for the folder the app has open. Claude Code tells it which one. In a git worktree, records go to the original repository. Codex does not document this, so there the folder is used only if it is a git repository or already has records. If the folder is unknown, MLGraph does not guess; it asks the AI to choose with `open_project`. In Claude Desktop chat, just say the project name.
 
-| 명령 | 하는 일 |
+| Command | What it does |
 |---|---|
-| `mlgraph projects` | 프로젝트와 앱마다 마지막으로 쓴 때 |
-| `mlgraph check` | 앱 설정을 읽고 서버를 실제로 켜서 답하는지 확인한다 |
-| `mlgraph init --name "고객 이탈"` | 지금 폴더의 프로젝트 이름을 바꾼다 |
+| `mlgraph projects` | Lists projects and when each app last used them |
+| `mlgraph check` | Reads the app settings and starts the server to see whether it answers |
+| `mlgraph init --name "Customer churn"` | Renames the project in this folder |
 
-`check`는 설정 파일과 서버를 본다. 앱이 서버 사용을 허락했는지는 마지막으로 쓴 때로만 알 수 있다. 모델은 연결한 앱에서 고른 것을 쓰므로 MLGraph에 넣을 모델 키는 없다.
+`check` looks at the settings file and the server. Whether the app allowed the server can only be seen from the last-used time. The model is the one you picked in the connected app, so MLGraph needs no model key.
 
-## 화면
+## Screen
 
 ```bash
 mlgraph ui
 ```
 
-브라우저에서 기록을 본다. 어느 폴더에서 켜도 모든 프로젝트를 볼 수 있고, 프로젝트 폴더에서 켜면 그 프로젝트가 먼저 나온다. 학습 코드나 AI가 새로 기록하면 몇 초 안에 화면도 바뀐다. 포트는 7878이고, 쓰는 중이면 다음 번호를 쓴다(`--port`로 바꾼다).
+This opens the record in your browser. You can see every project from any folder, and starting it in a project folder shows that project first. When your code or AI records something new, the screen follows within a few seconds. The port is 7878, or the next free one. Change it with `--port`.
 
-화면에서 한 일은 같은 기록에 저장되어 AI도 읽는다.
+The screen follows your browser's language. You can switch language and theme in Settings.
 
-| 화면에서 | AI에게는 |
+What you do on the screen is saved to the same record, so your AI can read it.
+
+| On the screen | What your AI sees |
 |---|---|
-| 가설 판정에 동의하는지와 의견 | `overview`의 사용자 의견 |
-| 제안 실행, 보류, AI에게 전할 말 | 먼저 할 제안, 다시 권하지 않을 제안 |
-| 직접 추가한 다음 실험, 두 실험 합치기 | 사용자가 고른 제안 |
-| Wiki 근거 추가, 문서 되돌리기, Wiki에 쓰기 끄기 | Wiki에 바로 반영 |
+| Agree or disagree with a verdict, with a comment | Your opinion in `overview` |
+| Run or hold a proposal, with a note | Proposals to do first, and ones not to suggest again |
+| Add your own next experiment, or combine two runs | A proposal you chose |
+| Add wiki evidence, restore a page, turn wiki writing off | Applied to the wiki right away |
 
-화면에서는 사용자가 남긴 글만 지울 수 있다. 실험은 `mlgraph remove <id>`로 지운다. 요약, 해석, 결론은 AI가 쓴 글이고 그렇게 표시한다. 점수, 차이, 판정, "한 일"과 "결과" 문장은 기록에서 만든다.
+You can delete only text you wrote yourself. Remove an experiment with `mlgraph remove <id>`. Summaries, readings and conclusions are written by the AI and marked that way. Scores, differences, verdicts and the "What was done" and "Result" texts are generated from the record.
 
-이 컴퓨터에서만 열린다(127.0.0.1). 다른 웹사이트가 이 주소를 부르면 거절한다.
+The screen opens only on this computer (127.0.0.1). Requests from other websites are refused.
 
-## 학습 코드에서 기록하기
+## Record from training code
 
 ```python
 import mlgraph
@@ -78,106 +84,106 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
                  n_train=len(X_train), n_test=len(X_test), margin=0.005) as run:
     for seed in range(5):
         run.score(seed, test=..., train=...)
-    run.model(model, sample=x[:2])   # sample은 PyTorch에서만 쓴다
+    run.model(model, sample=x[:2])   # sample is used for PyTorch only
 ```
 
-- **바꾼 설정은 자동으로 찾는다.** `parent`의 설정과 비교한다. 한 번에 하나만 바꿔야 무엇 때문인지 알 수 있다.
-- **여러 실험을 합쳤으면 `parent` 대신 `combines`를 준다.** `combines=["exp-002", "exp-005"]`처럼 둘 이상 넣고, 다수결이나 평균 같은 방법은 `config`에 적는다. 모든 재료와 비교하고, 평균이 가장 좋은 재료를 기준으로 개선 여부와 가설을 판정한다.
-- **안에서 오류가 나면 실패한 실험으로 남는다.** Ctrl+C로 멈춘 것은 남기지 않는다.
-- **저장이 거부돼도 점수를 잃지 않는다.** 넣은 값을 `.mlgraph/unsaved/`에 두고 이유를 알려준다.
-- 이미 점수가 있으면 `mlgraph.log(scores=[...], seeds=[...], ...)`로 한 번에 남긴다.
+- **Changed settings are found for you**, by comparing with the `parent` config. Change one thing at a time, or you cannot tell what caused the difference.
+- **If you combined several experiments, pass `combines` instead of `parent`.** Give two or more, such as `combines=["exp-002", "exp-005"]`, and put the method, such as voting or averaging, in `config`. The result is compared with every part, and the part with the best mean decides whether it is a gain.
+- **An error inside the block is recorded as a failed experiment.** Stopping with Ctrl+C is not recorded.
+- **Scores are not lost if saving is refused.** The values go to `.mlgraph/unsaved/` with the reason.
+- If you already have the scores, record them in one call with `mlgraph.log(scores=[...], seeds=[...], ...)`.
 
-| 값 | 뜻 |
+| Value | Meaning |
 |---|---|
-| `n_train`, `n_test` | 반복마다의 행 수. 신뢰구간을 계산할 때 필요하다 |
-| `split` | 시드마다 데이터를 다시 나누면 `resampled`(기본값), 시험 데이터를 고정하고 초기값만 바꾸면 `fixed` |
-| `margin` | 이보다 작은 차이는 의미 없다고 보는 크기. 한 번 정하면 다음 실험이 물려받는다 |
-| `higher_is_better` | 점수 이름으로 방향을 알 수 없을 때만 준다 |
-| `hypothesis`, `proposal` | 확인하는 가설과 따르는 제안의 id |
+| `n_train`, `n_test` | Rows per repeat. Needed for the confidence interval |
+| `split` | `resampled` (default) if each seed splits the data again, `fixed` if the test data stays the same and only the initial values change |
+| `margin` | Differences smaller than this do not matter. Later experiments inherit it |
+| `higher_is_better` | Only needed when the metric name does not tell |
+| `hypothesis`, `proposal` | The id of the hypothesis being tested and the proposal being followed |
 
-`fixed`의 구간은 초기값에 따른 흔들림만 담는다. 시험 데이터를 바꿨을 때의 흔들림은 들어 있지 않다.
+With `fixed`, the interval covers only the variation from initial values. It does not include the variation you would see with different test data.
 
-짝지을 수 있는 시드가 2개보다 적거나 행 수를 모르면 **구간을 만들지 않고 이유를 적는다.** 이때 가설은 판단 불가로 남는다.
+If fewer than two seeds can be paired, or the row counts are unknown, **no interval is made and the reason is written down.** The hypothesis then stays undecided.
 
-### 층 구조
+### Layers
 
-| 모델 | 읽는 것 |
+| Model | What is read |
 |---|---|
-| scikit-learn, 같은 방식의 LightGBM 등 | 파이프라인 단계, 기본값에서 바꾼 설정, 열 개수, 신경망의 층, 트리 수와 깊이 |
-| PyTorch | 모든 층의 종류와 크기. `sample`을 주면 입출력 크기와, 같은 층을 몇 번 반복해 썼는지까지 |
-| 그 밖의 모델 | `structure=[{"name": "enc", "type": "Dense", "in": 30, "out": 16}]`처럼 직접 준다 |
+| scikit-learn, and LightGBM or others with the same interface | Pipeline steps, settings changed from their defaults, column counts, neural network layers, tree count and depth |
+| PyTorch | Type and size of every layer. With `sample`, also input and output sizes and how many times a layer is reused |
+| Anything else | Pass it yourself, such as `structure=[{"name": "enc", "type": "Dense", "in": 30, "out": 16}]` |
 
-`sample`을 주면 모델을 한 번 실행한다. 기울기와 드롭아웃을 끄고 실행하며, 끝나면 학습 상태를 되돌린다. 똑같은 층이 이어지면 하나로 묶고 개수를 적는다. Keras는 아직 자동으로 읽지 못한다.
+With `sample`, the model runs once. Gradients and dropout are off during that run, and the training state is restored afterwards. Identical layers in a row are grouped with a count. Keras models are not read automatically yet.
 
-## AI가 쓰는 도구
+## Tools your AI uses
 
-| 도구 | 하는 일 |
+| Tool | What it does |
 |---|---|
-| `open_project` | 다른 프로젝트로 바꾸기. 연 폴더를 모를 때도 쓴다 |
-| `overview` | 데이터별 최고 점수, 써 본 설정, 가설 상태, 결론, 사용자 의견, 남은 제안, 빈틈 |
-| `search_experiments` | 바꾼 설정, 쓴 설정, 점수 기준, 판정, 과적합 순 등으로 찾기 |
-| `get_experiment` | 시드별 점수, 해석, 층 구조, 이 실험을 근거로 든 글 |
-| `compare_experiments` | 아무 두 실험의 점수, 설정, 층 구조 비교 |
-| `record_experiment` | 이미 끝난 실험을 옮겨 적기 |
-| `add_interpretation` | 실험 하나의 해석. 한 줄과 자세한 글로 남긴다 |
-| `write_summary` | 데이터 하나의 실험 전체를 오른 것, 떨어진 것, 효과 없던 것, 아직 모르는 것으로 요약. 화면의 첫 글이다 |
-| `add_hypothesis`, `add_lesson`, `add_proposal` | 가설, 결론, 다음 제안 |
-| `add_user_opinion` | 사용자가 대화에서 한 말 |
-| `search_wiki`, `read_wiki_page` | Wiki 문서 찾기, 읽기 |
-| `save_wiki_evidence` | 다른 프로젝트에서도 쓸 만한 것을 근거로 저장 |
-| `write_wiki_page` | 근거를 주제별 문서에 합쳐 쓰기 |
-| `check_wiki_evidence` | 다른 프로젝트에서 온 근거가 여기서도 맞았는지 남기기 |
+| `open_project` | Switches project, or sets it when the open folder is unknown |
+| `overview` | Best score per dataset, settings tried, hypotheses, conclusions, your opinions, open proposals and gaps |
+| `search_experiments` | Finds runs by changed setting, used setting, score, verdict, overfitting and more |
+| `get_experiment` | Scores by seed, reading, layers, and texts that cite this run |
+| `compare_experiments` | Compares scores, settings and layers of any two runs |
+| `record_experiment` | Copies in an experiment that already finished |
+| `add_interpretation` | One run's reading: one line and a longer text |
+| `write_summary` | Sums up one dataset: what helped, what hurt, what had no effect, what is still unknown. Shown first on the screen |
+| `add_hypothesis`, `add_lesson`, `add_proposal` | Hypotheses, conclusions and next steps |
+| `add_user_opinion` | Something you said in the conversation |
+| `search_wiki`, `read_wiki_page` | Finds and reads wiki pages |
+| `save_wiki_evidence` | Saves something useful to other projects as evidence |
+| `write_wiki_page` | Merges evidence into a topic page |
+| `check_wiki_evidence` | Records whether evidence from another project also held here |
 
-사실과 해석이 섞이지 않게 다음을 지킨다.
+These rules keep facts and interpretation apart.
 
-- 학습 코드가 남긴 점수와 AI가 옮겨 적은 점수를 구분해 표시한다. 옮겨 적은 점수가 맞는지는 확인하지 못한다.
-- 차이, 구간, 가설 판정은 서버가 계산한다. AI가 판정을 써 넣을 수 없다.
-- 결론과 제안은 결과가 있는 실험을 근거로 대야 저장된다. 가설에 대한 결론은 그 가설을 확인한 실험을 모두 근거에 넣어야 한다.
-- 해석에는 AI가 썼다고 표시한다. 다시 쓰면 새 해석이 이전 것을 대신하고, 이전 것은 이력으로 남는다. 실험을 지우면 그 실험의 해석도 지워진다.
-- 해석이 없는 실험은 `overview`의 빈틈에 나온다. 내용이 맞는지는 서버가 확인하지 못한다.
-- AI에게는 고치거나 지우는 도구를 주지 않는다. 잘못된 기록은 사람이 `mlgraph remove <id>`로 지운다.
+- Scores from training code and scores copied in by an AI are marked differently. MLGraph cannot tell whether a copied score is correct.
+- The server computes differences, intervals and verdicts. An AI cannot write a verdict.
+- Conclusions and proposals are saved only with an experiment that has a result. A conclusion about a hypothesis must cite every experiment that tested it.
+- Readings are marked as AI-written. A new reading replaces the old one, which stays in the history. Deleting an experiment deletes its readings too.
+- Experiments without a reading appear as gaps in `overview`. The server cannot tell whether a reading is correct.
+- The AI gets no tool to edit or delete. Remove a wrong record yourself with `mlgraph remove <id>`.
 
-`add_user_opinion`에 실제로 사용자가 한 말만 넣는지는 AI가 지침을 따르는 데 달려 있다. 쓰기 도구는 앱에서 매번 확인하고 허락하는 편이 안전하다.
+Whether `add_user_opinion` holds only what you really said depends on the AI following its instructions. It is safer to have the app ask you before each write.
 
 ## Wiki
 
-실험 기록은 프로젝트마다 따로 있다. 그중 다른 프로젝트에서도 쓸 만한 것은 Wiki로 모은다. [Karpathy의 LLM Wiki 패턴](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)을 따라, 연결된 AI가 "표준화", "모델 합치기" 같은 주제별 문서를 쓰고 새 근거가 생길 때마다 고친다. 따로 넣을 모델 키는 없다.
+Each project has its own experiment record. What is useful beyond one project goes into the wiki. It follows [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): the connected AI writes pages by topic, such as "Scaling" or "Combining models", and updates them as new evidence arrives. It needs no extra model key.
 
-| 층 | 내용 |
+| Layer | Contents |
 |---|---|
-| 근거 (`K-1`, `K-2` …) | 인사이트, 방법론, 정보. 나온 프로젝트, 실험 id와 결과, 맞는 조건, 다른 프로젝트에서 시험한 결과가 붙는다 |
-| 문서 | 근거를 합쳐 쓴 마크다운. 문장 끝에 `[K-1]`로 근거를, `[[규제]]`로 다른 문서를 잇는다 |
+| Evidence (`K-1`, `K-2` …) | An insight, a method or a fact, with its project, experiment ids and results, the conditions it holds under, and results from other projects |
+| Page | Markdown written from the evidence. Sentences cite evidence with `[K-1]` and link to other pages with `[[Regularization]]` |
 
-모두 사용자 폴더의 `~/.mlgraph/shared.db`에 있고, 연결된 모든 프로젝트에서 함께 쓴다. 위치는 환경 변수 `MLGRAPH_HOME`으로 바꾼다.
+Everything is in `~/.mlgraph/shared.db` in your user folder and shared by all connected projects. Change the location with the `MLGRAPH_HOME` environment variable.
 
-- **근거가 없는 문장은 저장되지 않는다.** 아직 확인하지 않은 말은 `>`로 시작하는 줄에만 쓸 수 있다. 근거의 내용과 문장의 뜻이 같은지는 서버가 확인하지 못한다.
-- **모르고 덮어쓰지 못한다.** 읽은 판이 지금 판과 다르면 거절한다. 이전 판의 근거가 빠져도 거절하고, 일부러 뺐다면 따로 밝히게 한다.
-- **판마다 남는다.** 누가, 어느 프로젝트에서, 무엇을 바꿨는지 볼 수 있고 되돌릴 수 있다.
-- **손볼 곳을 알려 준다.** 근거가 바뀌거나 지워진 문서, 새 확인 결과가 반영되지 않은 문서, 없는 문서로 이어진 링크, 아직 문서에 없는 근거를 찾는다.
-- 다른 프로젝트에서 시험한 결과는 맞음, 맞지 않음, 판단 불가 가운데 하나로 남긴다. 다른 프로젝트나 사용자가 남긴 근거는 AI가 바꿀 수 없다.
+- **A sentence without evidence is not saved.** Unchecked statements may only go on lines starting with `>`. The server cannot tell whether a sentence means the same as its evidence.
+- **Nothing is overwritten unseen.** A write is refused if the page changed since it was read. It is also refused if earlier evidence goes missing, unless that is stated as intended.
+- **Every version is kept.** You can see who changed what, from which project, and restore it.
+- **It points out what needs work:** pages whose evidence changed or was deleted, pages missing a new check result, links to pages that do not exist, and evidence not yet on any page.
+- A test in another project is recorded as holds, fails or unclear. An AI cannot change evidence left by another project or by you.
 
-문서는 저절로 고쳐지지 않는다. AI가 작업하면서 위 도구를 부를 때만 바뀐다. 사용자가 "Wiki를 정리해 줘"라고 말해도 된다.
+Pages do not update by themselves. They change only when your AI calls these tools while working. You can also just say "Tidy up the wiki."
 
-| 명령 | 하는 일 |
+| Command | What it does |
 |---|---|
-| `mlgraph wiki [찾을 말]` | 문서를 찾는다. 찾을 말이 없으면 색인과 손볼 곳을 보여준다 |
-| `mlgraph wiki --read 표준화` | 문서, 근거, 변경 기록을 읽는다. `--version 2`를 붙이면 이전 판을 읽는다 |
-| `mlgraph wiki --restore 표준화 --version 2` | 2판의 내용으로 되돌린다. 지금 판도 남는다 |
-| `mlgraph wiki --export 폴더` | 마크다운 파일로 내보낸다. 내보낸 파일을 고쳐도 Wiki에는 반영되지 않는다 |
-| `mlgraph wiki --remove K-3` | 근거나 문서를 지운다. 되돌릴 수 없다 |
-| `mlgraph share off` | 이 프로젝트에서 Wiki에 쓰지 않는다. 이미 쓴 것은 남는다 |
+| `mlgraph wiki [text]` | Finds pages. Without text, shows the index and what needs work |
+| `mlgraph wiki --read Scaling` | Reads a page with its evidence and history. Add `--version 2` for an older version |
+| `mlgraph wiki --restore Scaling --version 2` | Goes back to version 2. The current version is kept too |
+| `mlgraph wiki --export folder` | Writes Markdown files. Editing them does not change the wiki |
+| `mlgraph wiki --remove K-3` | Deletes evidence or a page. This cannot be undone |
+| `mlgraph share off` | Stops this project from writing to the wiki. What is already there stays |
 
-고객 이름이나 원본 데이터를 넣지 말라고 AI에게 안내하지만, 서버가 내용을 검사하지는 못한다. 비밀이 있는 프로젝트는 `share off`로 두는 편이 안전하다. 찾기는 글자가 얼마나 겹치는지로 하므로, 뜻만 비슷하고 말이 다르면 찾지 못할 수 있다. 그래서 AI에게는 전체 색인도 보여준다.
+The AI is told not to include customer names or raw data, but the server cannot check the contents. For a confidential project, `share off` is safer. Search works on overlapping characters, so it may miss text that means the same in different words. That is why the AI also sees the full index.
 
-## 바로 해 보기
+## Try it
 
-시험 실험 29개가 든 폴더를 만든다.
+This creates a folder with 29 demo experiments. Add `--ko` for Korean notes.
 
 ```bash
 python examples/import_demo.py path/to/mlgraph-demo
-mlgraph status --project path/to/mlgraph-demo
+mlgraph ui --project path/to/mlgraph-demo
 ```
 
-이 폴더를 AI 앱에서 열면 기록을 바로 물어볼 수 있다.
+Open the folder in your AI app and you can ask about the record right away.
 
-PyTorch 예는 [examples/quickstart_torch.py](../examples/quickstart_torch.py)에 있다.
+There is a PyTorch example in [examples/quickstart_torch.py](../examples/quickstart_torch.py).

@@ -1,57 +1,59 @@
-# MLGraph 실험 지식 계층 (시험 구현)
+# Ontology, LLM wiki or GraphRAG?
 
-> 실제로 기록하고 AI 앱에 연결하는 방법은 [mlgraph/README.md](mlgraph/README.md)에 있다. 이 문서는 어떤 기록 방식을 쓸지 정하려고 한 비교 시험을 다룬다.
+**English** · [한국어](README.ko.md)
 
-같은 실험 기록에 온톨로지, LLM Wiki, GraphRAG를 각각 적용하고 어떤 질문에 무엇이 강한지 비교한다. 세 방식은 따로 켜고 끌 수 있고 결과도 따로 기록한다.
+> To record experiments and connect your AI app, see the [user guide](mlgraph/README.md). This page is about the study that decided how MLGraph stores its records.
 
-## 결론
+We applied an ontology, an LLM wiki and GraphRAG to the same experiment records and compared which questions each one answers well. Each can be switched on or off, and results are recorded separately.
 
-| 구성 | 권고 | 이유 |
+## Conclusion
+
+| Option | Recommendation | Reason |
 |---|---|---|
-| 온톨로지 | 원본이자 기본 질의 방식 | 필요한 실험만 가장 짧게 돌려줬고, 근거 없는 주장을 저장 단계에서 막는다 |
-| LLM Wiki | 온톨로지에서 만드는 읽기용 글 | LLM이 페이지를 고르면 잘 찾지만, 읽는 양이 온톨로지 질의의 약 10배다(조건을 고를 때 읽는 말 목록까지 더하면 약 3배) |
-| GraphRAG | 우선 꺼 둔다 | 온톨로지 질의를 보완하는 효과가 이 시험에서는 나타나지 않았다 |
+| Ontology | Source of truth and default way to query | Returned only the experiments needed, in the least text, and blocks unsupported claims when saving |
+| LLM wiki | Readable text generated from the ontology | Finds things well when an LLM picks the pages, but takes about 10 times as much reading as an ontology query (about 3 times when the vocabulary list for choosing conditions is counted) |
+| GraphRAG | Off for now | Did not add anything to ontology queries in this test |
 
-처음 제안한 역할 분담(온톨로지는 원본, 위키는 읽는 문서, GraphRAG는 검색) 가운데 앞의 둘은 유지할 만하다. 검색은 GraphRAG보다 **LLM이 질문을 온톨로지 조건으로 바꾸는 방식**을 먼저 쓰는 편이 낫다. 회의 메모나 논문처럼 스키마에 담기 어려운 긴 글이 쌓이면 GraphRAG를 다시 비교한다.
+Of the roles we first proposed (ontology as the source, wiki for reading, GraphRAG for search), the first two are worth keeping. For search, **letting an LLM turn the question into ontology conditions** is a better first choice than GraphRAG. If long texts that do not fit the schema pile up, such as meeting notes or papers, GraphRAG should be compared again.
 
-실험이 30개 안팎이면 기록 전체(약 6,300자)를 LLM에 그대로 주는 것도 충분히 좋은 방법이다. 검색 계층의 가치는 기록이 이보다 훨씬 많아진 뒤에야 제대로 드러난다.
+With around 30 experiments, giving the LLM the whole record (about 6,300 characters) also works well. A search layer only pays off once there is much more.
 
-## 비교 결과
+## Results
 
-실험 29개, 질문 20개(답이 기록에 없는 질문 2개 포함). 정답 근거는 실험 id로 미리 정했다.
+29 experiments and 20 questions, including 2 whose answer is not in the record. The correct evidence was fixed in advance as experiment ids.
 
-| 방식 | 고르는 주체 | 근거 재현율 (95% 구간) | 정밀도 | 문맥 크기(글자) | 없는 질문에 답하지 않음 |
+| Method | Chosen by | Evidence recall (95% interval) | Precision | Context size (characters) | Declined when there was no answer |
 |---|---|---|---|---|---|
-| 온톨로지 질의 | 규칙 | 0.92 (0.78~1.00) | 0.86 | 676 | 2/2 |
-| LLM Wiki | 규칙 | 0.59 (0.39~0.78) | 0.44 | 6,020 | 1/2 |
-| GraphRAG | 규칙 | 0.79 (0.60~0.94) | 0.50 | 1,329 | 1/2 |
-| 온톨로지 질의 | LLM | 0.93 (0.82~1.00) | 0.98 | 610 | 2/2 |
-| LLM Wiki | LLM | 0.99 (0.96~1.00) | 0.73 | 5,927 | 2/2 |
-| GraphRAG | LLM | 0.96 (0.89~1.00) | 0.57 | 1,450 | 2/2 |
-| 참고: 텍스트 검색만 | 규칙 | 0.72 (0.53~0.89) | 0.53 | 657 | 1/2 |
-| 참고: 전체 기록을 그대로 | 없음 | 1.00 | 0.09 | 6,255 | 0/2 |
+| Ontology query | Rules | 0.92 (0.78–1.00) | 0.86 | 676 | 2/2 |
+| LLM wiki | Rules | 0.59 (0.39–0.78) | 0.44 | 6,020 | 1/2 |
+| GraphRAG | Rules | 0.79 (0.60–0.94) | 0.50 | 1,329 | 1/2 |
+| Ontology query | LLM | 0.93 (0.82–1.00) | 0.98 | 610 | 2/2 |
+| LLM wiki | LLM | 0.99 (0.96–1.00) | 0.73 | 5,927 | 2/2 |
+| GraphRAG | LLM | 0.96 (0.89–1.00) | 0.57 | 1,450 | 2/2 |
+| Reference: text search only | Rules | 0.72 (0.53–0.89) | 0.53 | 657 | 1/2 |
+| Reference: the whole record | None | 1.00 | 0.09 | 6,255 | 0/2 |
 
-- **LLM이 고르면 재현율 차이는 확인되지 않는다.** 세 방식의 차이는 모두 95% 구간이 0을 포함하거나 0에 닿는다. 남는 차이는 정밀도와 문맥 크기다.
-- **위키는 고르는 주체에 크게 좌우된다.** 색인의 제목과 한 줄 요약만으로는 낱말 검색이 페이지를 잘 고르지 못했다.
-- **온톨로지는 스키마에 없는 조건에 약하다.** "R² 0.45 넘은 실험"(기준값)과 "오토인코더를 쓴 실험"(바꾼 설정이 아니라 쓰고 있는 설정)을 표현할 수 없어 놓쳤다. 비교를 마친 뒤라 고치지 않고 남겨 두었다.
-- **그래프가 텍스트 검색보다 낫다는 증거는 약하다.** 재현율 차이는 +0.07(-0.17~+0.31)이다. 가정에서 실험으로 따라가는 질문에서는 도움이 됐지만 해당 질문이 2개뿐이다.
-- **GraphRAG를 온톨로지의 대비책으로 붙여도 나아진 질문은 없었다**(18개 중 0개).
-- **파생물은 낡는다.** 새 실험 9개를 넣고 갱신하지 않으면 재현율이 위키는 0.59에서 0.43으로, GraphRAG는 0.79에서 0.55로 떨어졌다. 위키 점검은 이때 문제 33건을 찾았고, 갱신한 뒤에는 0건이었다.
+- **When an LLM chooses, no difference in recall is confirmed.** Every 95% interval between the three methods includes or touches 0. What remains is precision and context size.
+- **The wiki depends heavily on who picks the pages.** Word search could not choose well from titles and one-line summaries.
+- **The ontology is weak on conditions outside its schema.** It could not express "runs above R² 0.45" (a threshold) or "runs that used an autoencoder" (a setting in use, not a changed one). This was left as it was, because the comparison was already done.
+- **There is little evidence that the graph beats text search.** The recall difference is +0.07 (-0.17 to +0.31). It helped on questions that go from an assumption to experiments, but there were only 2 of those.
+- **Adding GraphRAG as a fallback for the ontology improved no question** (0 of 18).
+- **Derived data goes stale.** After adding 9 new experiments without a refresh, recall fell from 0.59 to 0.43 for the wiki and from 0.79 to 0.55 for GraphRAG. The wiki check found 33 problems at that point and 0 after a refresh.
 
-질문 유형별, 질문별 결과는 [output/comparison.md](output/comparison.md)에 있다.
+Results by question type and by question are in [output/comparison.md](output/comparison.md) (Korean).
 
-### 비교를 믿을 수 있는 범위
+### How far to trust this
 
-- 질문은 검색 코드를 보지 않은 별도 에이전트가 실험 사실만 보고 만들었다. 사람이 실제로 던진 질문은 아니다.
-- 최종 평가는 2차다. 1차에서는 위키 0.00, GraphRAG 0.11이 나왔는데, 긴 질문의 문서를 거의 다 걸러내는 구현 결함 때문이었다. 고친 뒤 새 질문으로 다시 평가했고, [1차 결과](docs/round1-first-run.md)는 고치지 않고 남겼다. 검색기를 확정한 커밋은 두 번 모두 질문을 넣은 커밋보다 앞선다.
-- "LLM이 고른" 결과는 Claude Opus 하위 에이전트가 한 번 고른 선택을 [파일](mlgraph_knowledge/questions/round2_llm.json)로 저장해 재생한 것이다. 이 에이전트는 온톨로지 조건과 검색어를 정할 때도 위키 색인을 이미 본 상태였으므로, 두 방식의 점수가 조금 높게 나왔을 수 있다.
-- LLM은 온톨로지 조건이나 GraphRAG 검색어를 고를 때 설명과 말 목록 1,406자를 더 읽는다. 표의 문맥 크기에는 넣지 않았다. 이 목록은 실험이 늘어도 커지지 않지만 위키 색인은 커진다.
-- 답의 품질이 아니라 근거를 찾는 능력만 쟀다. 위키 글과 교훈은 규칙으로 썼으므로 LLM이 쓴 위키가 더 읽기 좋은지는 확인하지 못했다.
-- 질문이 20개, 데이터셋이 2개뿐이다. 유형별 수치는 경향으로만 본다.
+- A separate agent wrote the questions from the experiment facts alone, without seeing the search code. They are not questions real people asked.
+- The final evaluation is the second round. The first gave the wiki 0.00 and GraphRAG 0.11, because a bug filtered out nearly every document for long questions. We fixed it and evaluated again with new questions. The [first results](docs/round1-first-run.md) (Korean) are kept unchanged. Both times, the commit that fixed the search method comes before the commit that added the questions.
+- "Chosen by LLM" replays choices that a Claude Opus subagent made once, saved in a [file](mlgraph_knowledge/questions/round2_llm.json). The agent had already seen the wiki index when it chose ontology conditions and search terms, so those two scores may be slightly high.
+- To choose ontology conditions or GraphRAG terms, the LLM reads another 1,406 characters of instructions and vocabulary. The table leaves this out. That list does not grow with more experiments, but the wiki index does.
+- Only the ability to find evidence was measured, not answer quality. The wiki text and lessons were written by rules, so whether an LLM-written wiki reads better is not known.
+- There are only 20 questions and 2 datasets. Treat results by type as a tendency.
 
-## 실행
+## Run it
 
-Python 3.11 이상이 필요하다. `knowledge/` 폴더에서 실행한다.
+You need Python 3.11 or later. Run these in the `knowledge/` folder.
 
 ```bash
 python -m venv .venv
@@ -61,62 +63,64 @@ python -m mlgraph_knowledge all
 python -m pytest
 ```
 
-`all`은 실험 실행, 온톨로지 저장, 위키와 색인 생성, 비교까지 한 번에 한다. 12코어 PC에서 약 15초 걸렸다.
+`all` runs the experiments, stores the ontology, builds the wiki and index, and compares them. It took about 15 seconds on a 12-core PC.
+
+The study's search rules and questions are in Korean, so ask in Korean.
 
 ```bash
-python -m mlgraph_knowledge ask "잠재 차원을 늘려 효과가 있었나?" --layers ontology,graphrag
-python -m mlgraph_knowledge note "표준화는 기본으로 켜 두자" --evidence bc-02 db-02 --about h-scale-linear
+python -m mlgraph_knowledge ask "잠재 차원을 늘려 효과가 있었나?" --layers ontology,graphrag    # Did more latent dimensions help?
+python -m mlgraph_knowledge note "표준화는 기본으로 켜 두자" --evidence bc-02 db-02 --about h-scale-linear    # Keep scaling on by default
 python -m mlgraph_knowledge refresh
 python -m mlgraph_knowledge lint
 python -m mlgraph_knowledge history --layer wiki
 ```
 
-사람이 남긴 의견이나 손으로 고친 위키 페이지가 있으면 `all`은 멈춘다. 지우고 새로 만들려면 `all --force`를 쓴다.
+`all` stops if there are human opinions or hand-edited wiki pages. Use `all --force` to delete them and start over.
 
-## 실험 기록
+## Experiment records
 
-scikit-learn 내장 데이터 두 개로 실제 실험 29개를 시드 20개씩 돌렸다. 각 실험은 부모 실험에서 설정 하나를 바꾸고 가설 하나를 검증한다. 판정은 지지 6개, 반박 12개, 판단 불가 9개이고 기준 실험이 2개다. 잠재 차원 40처럼 실행이 멈춘 실험도 오류와 함께 남긴다. 점수는 [output/records.json](output/records.json)에 시드별로 있다.
+29 real experiments ran on two datasets built into scikit-learn, with 20 seeds each. Each one changes one setting from its parent and tests one hypothesis. The verdicts are 6 supported, 12 refuted and 9 undecided, plus 2 baselines. Runs that stopped with an error, such as latent dimension 40, are kept with the error. Scores by seed are in [output/records.json](output/records.json).
 
-판정에는 반복 분할에서 겹치는 학습 데이터를 보정한 95% 신뢰구간(Nadeau와 Bengio의 방법)을 쓴다. 차이가 Macro F1 0.01, R² 0.02보다 작으면 의미 없는 크기로 본다. 따라서 "반박"은 해롭다는 뜻이 아니라 **의미 있는 크기의 예상 효과가 없었다**는 뜻이다. 여러 가설을 함께 검증한 것에 대한 보정은 하지 않았다.
+Verdicts use a 95% confidence interval corrected for training data that overlaps between repeated splits (Nadeau and Bengio's method). Differences below 0.01 macro F1 or 0.02 R² count as too small to matter. So "refuted" does not mean harmful. It means **the expected effect did not appear at a meaningful size**. There is no correction for testing several hypotheses at once.
 
-## 스키마
+## Schema
 
-SQLite 하나에 노드 7종과 관계 12종을 둔다. 정의는 [schema.py](mlgraph_knowledge/schema.py), 규칙은 [store.py](mlgraph_knowledge/store.py)에 있다.
+One SQLite file holds 7 node types and 12 relations. The definitions are in [schema.py](mlgraph_knowledge/schema.py) and the rules in [store.py](mlgraph_knowledge/store.py).
 
-| 노드 | 뜻 | 출처 |
+| Node | Meaning | Source |
 |---|---|---|
-| experiment, change, result | 실험, 설정 변경, 결과 | 측정된 사실(measured)만 |
-| hypothesis, assumption | 가설, 가정. 검증 전 진술이라 근거 없이 둘 수 있다 | rule, llm, human |
-| lesson, proposal | 교훈, 다음 제안. 근거 실험이 반드시 있어야 한다 | rule, llm, human |
+| experiment, change, result | An experiment, a setting change, a result | Measured facts only (measured) |
+| hypothesis, assumption | A hypothesis or assumption. Not yet tested, so it may stand without evidence | rule, llm, human |
+| lesson, proposal | A conclusion or a next step. Must have a supporting experiment | rule, llm, human |
 
-| 관계 | 방향 |
+| Relation | Direction |
 |---|---|
-| tests, applies, produced, compared_to | 실험 → 가설, 설정 변경, 결과, 비교 대상 실험 |
-| supports, refutes, inconclusive | 결과 → 가설 (지지함, 반박함, 판단 불가) |
-| assumes | 가설 → 가정 |
-| evidence | 교훈, 제안 → 근거 실험 |
-| about, supersedes | 교훈 → 대상 가설, 이전 교훈 |
-| leads_to | 교훈 → 제안 → 실험 (다음으로 이어짐) |
+| tests, applies, produced, compared_to | Experiment → hypothesis, change, result, compared experiment |
+| supports, refutes, inconclusive | Result → hypothesis |
+| assumes | Hypothesis → assumption |
+| evidence | Lesson, proposal → supporting experiment |
+| about, supersedes | Lesson → its hypothesis, the earlier lesson |
+| leads_to | Lesson → proposal → experiment |
 
-다음 규칙은 DB 트리거와 제약으로 지키므로 SQL로 직접 써도 어길 수 없다.
+Database triggers and constraints enforce these rules, so writing SQL directly cannot break them.
 
-- 결과가 있는 실험을 근거로 대지 않은 교훈과 제안은 저장하지 않는다. 마지막 근거도 지울 수 없다.
-- 지지와 반박은 그 가설을 검증하고 정상으로 끝난 실험의 결과에서만 나온다.
-- LLM이나 사람의 글을 측정된 사실로 저장할 수 없다.
-- 저장한 노드는 고치지 않는다. 새 교훈이 이전 교훈을 대체하고 이전 것은 이력으로 남는다.
+- A lesson or proposal that does not cite an experiment with a result is not saved. The last piece of evidence cannot be deleted.
+- Supports and refutes come only from the result of an experiment that tested the hypothesis and finished normally.
+- Text from an LLM or a person cannot be stored as a measured fact.
+- Saved nodes are not edited. A new lesson replaces the old one, which stays in the history.
 
-## 세 방식
+## The three methods
 
-| 방식 | 만드는 것 | 질문에 답하는 법 |
+| Method | What it builds | How it answers |
 |---|---|---|
-| 온톨로지 | `ontology.db` (원본) | 질문을 설정, 모델, 판정 같은 조건으로 바꿔 조회한다 |
-| LLM Wiki | `wiki/` 마크다운 | 색인을 읽고 최대 3개 페이지를 골라 통째로 읽는다 |
-| GraphRAG | `graphrag.db` | 텍스트 검색으로 찾은 노드에서 관계를 따라 이웃을 모은다 |
+| Ontology | `ontology.db` (the source) | Turns the question into conditions such as setting, model or verdict, and looks them up |
+| LLM wiki | `wiki/` Markdown | Reads the index, picks up to 3 pages and reads them whole |
+| GraphRAG | `graphrag.db` | Starts from nodes found by text search and collects neighbors along relations |
 
-온톨로지 질의를 꺼도 원본 파일은 남는다. 위키와 GraphRAG는 자기 파일만 읽어 답하므로 다른 방식의 파일이 없어도 동작한다. 별도 그래프 DB는 쓰지 않았고, 이 규모에서는 필요하지 않았다. 위키는 [Karpathy의 LLM Wiki 패턴](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)을 따라 모든 문장 끝에 근거 실험 링크를 단다. GraphRAG는 이웃 탐색까지만 구현했고 커뮤니티 요약과 임베딩 검색은 넣지 않았다.
+Turning ontology queries off keeps the source file. The wiki and GraphRAG answer from their own files only, so they work without the others. No separate graph database is used, and none was needed at this size. The wiki follows [Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) and ends every sentence with a link to its experiment. GraphRAG covers neighbor search only, without community summaries or embedding search.
 
-## LLM 사용
+## Using an LLM
 
-기본값은 키 없이 돌아가는 규칙 기반(`rule:v1`)이며, 모든 교훈과 페이지에 누가 썼는지 표시한다. 제공자는 [llm.py](mlgraph_knowledge/llm.py)의 `run(task, payload)` 하나만 구현하면 바꿀 수 있다.
+The default is rule-based (`rule:v1`) and needs no key. Every lesson and page shows who wrote it. To change the provider, implement one method, `run(task, payload)`, in [llm.py](mlgraph_knowledge/llm.py).
 
-Claude로 바꾸려면 `pip install -e ".[claude]"`로 SDK를 설치하고 `ANTHROPIC_API_KEY` 환경 변수를 설정한 뒤 `--llm claude --allow-paid`를 명령 이름 앞에 붙인다. 호출마다 비용이 든다. 요청 모양은 가짜 응답으로만 시험했고 **실제 API 호출은 아직 해 보지 않았다.**
+To use Claude, install the SDK with `pip install -e ".[claude]"`, set the `ANTHROPIC_API_KEY` environment variable, and put `--llm claude --allow-paid` before the command name. Every call costs money. The request format was tested only with fake responses, and **the real API has not been called yet.**
