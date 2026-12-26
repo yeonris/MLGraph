@@ -55,10 +55,10 @@
 </tr>
 <tr>
 <td><img src="docs/images/ko/hypotheses.png" alt="가설과 판정"><br><b>가설</b><br>맞은 것, 틀린 것, 아직 모르는 것입니다.</td>
-<td><img src="docs/images/ko/ontology.png" alt="온톨로지 연결망"><br><b>온톨로지</b><br>가정, 가설, 실험, 결론이 이어진 모습입니다.</td>
+<td><img src="docs/images/ko/ontology.png" alt="온톨로지 연결망"><br><b>온톨로지</b><br>발견, 피처, 가설, 실험, 결론이 이어진 모습입니다.</td>
 </tr>
 <tr>
-<td><img src="docs/images/ko/next.png" alt="다음 실험 제안"><br><b>다음 실험</b><br>근거가 붙은 제안을 실행하거나 보류하고, 직접 추가합니다.</td>
+<td><img src="docs/images/ko/next.png" alt="다음 실험 제안"><br><b>다음 실험</b><br>근거가 붙은 제안과 실험 전인 피처를 실행하거나 보류하고, 직접 추가합니다.</td>
 <td><img src="docs/images/ko/wiki.png" alt="출처가 달린 Wiki 문서"><br><b>Wiki</b><br>배운 것을 주제별로 모으고 출처와 변경 기록을 남깁니다.</td>
 </tr>
 </table>
@@ -77,7 +77,7 @@ source .venv/bin/activate    # Windows: .venv\Scripts\activate
 python -m pip install -e ".[mcp]"
 ```
 
-**1. 예시로 둘러보기.** 새 폴더에 실험 29개를 기록합니다. `--ko`를 붙이면 해석이 한국어로 들어갑니다.
+**1. 예시로 둘러보기.** 실험 29개, 데이터에서 알게 된 것 10개, 피처 12개가 든 폴더를 만듭니다. `--ko`를 붙이면 해석이 한국어로 들어갑니다.
 
 ```bash
 python examples/import_demo.py path/to/mlgraph-demo --ko
@@ -104,13 +104,15 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
     run.model(model)
 ```
 
+데이터를 분석해 알게 된 것과 피처는 `mlgraph.finding`과 `mlgraph.feature`로 기록합니다.
+
 자세한 사용법은 [사용 설명서](knowledge/mlgraph/README.ko.md)에 있습니다.
 
 ## 동작 방식
 
 ```mermaid
 flowchart LR
-    T["학습 코드"] -- "점수, 설정, 층 구조" --> O[("프로젝트 기록<br/>.mlgraph/ontology.db")]
+    T["학습 코드, 분석 코드"] -- "점수, 설정, 층 구조, 발견" --> O[("프로젝트 기록<br/>.mlgraph/ontology.db")]
     A["AI 앱<br/>Claude Code, Claude Desktop, Codex"] <-- "MCP" --> O
     A <-- "MCP" --> W[("함께 쓰는 Wiki<br/>~/.mlgraph/shared.db")]
     O --> U["브라우저 화면<br/>mlgraph ui"]

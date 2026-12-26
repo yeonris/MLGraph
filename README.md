@@ -55,10 +55,10 @@ You keep working where you already work: your own training scripts, and Claude C
 </tr>
 <tr>
 <td><img src="docs/images/en/hypotheses.png" alt="Hypotheses and their verdicts"><br><b>Hypotheses</b><br>What held up, what did not, and what is still open.</td>
-<td><img src="docs/images/en/ontology.png" alt="Ontology network"><br><b>Ontology</b><br>How assumptions, hypotheses, runs and conclusions connect.</td>
+<td><img src="docs/images/en/ontology.png" alt="Ontology network"><br><b>Ontology</b><br>How findings, features, hypotheses, runs and conclusions connect.</td>
 </tr>
 <tr>
-<td><img src="docs/images/en/next.png" alt="Proposed next experiments"><br><b>Next experiments</b><br>Proposals with their evidence. Run, hold, or add your own.</td>
+<td><img src="docs/images/en/next.png" alt="Proposed next experiments"><br><b>Next experiments</b><br>Proposals with their evidence, and features not tried yet. Run, hold, or add your own.</td>
 <td><img src="docs/images/en/wiki.png" alt="A wiki page with cited sources"><br><b>Wiki</b><br>What was learned, by topic, with sources and history.</td>
 </tr>
 </table>
@@ -77,7 +77,7 @@ source .venv/bin/activate    # Windows: .venv\Scripts\activate
 python -m pip install -e ".[mcp]"
 ```
 
-**1. Look around with the demo.** It records 29 experiments into a new folder.
+**1. Look around with the demo.** It creates a folder with 29 experiments, 10 findings about the data and 12 features.
 
 ```bash
 python examples/import_demo.py path/to/mlgraph-demo
@@ -104,13 +104,15 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
     run.model(model)
 ```
 
+Findings and features from your data analysis are recorded with `mlgraph.finding` and `mlgraph.feature`.
+
 The [user guide](knowledge/mlgraph/README.md) covers everything else.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    T["Training code"] -- "scores, settings, layers" --> O[("Project record<br/>.mlgraph/ontology.db")]
+    T["Training and analysis code"] -- "scores, settings, layers, findings" --> O[("Project record<br/>.mlgraph/ontology.db")]
     A["AI app<br/>Claude Code, Claude Desktop, Codex"] <-- "MCP" --> O
     A <-- "MCP" --> W[("Shared wiki<br/>~/.mlgraph/shared.db")]
     O --> U["Browser screen<br/>mlgraph ui"]

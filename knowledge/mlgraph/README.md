@@ -226,7 +226,7 @@ The AI is told not to include customer names or raw data, but the server cannot 
 
 ## Try it
 
-This creates a folder with 29 demo experiments. Add `--ko` for Korean notes.
+This creates a folder with 29 demo experiments, 10 findings and 12 features. Add `--ko` for Korean notes.
 
 ```bash
 python examples/import_demo.py path/to/mlgraph-demo

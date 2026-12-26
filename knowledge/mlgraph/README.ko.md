@@ -224,7 +224,7 @@ with mlgraph.run(..., parent="exp-001", adds=[x]) as run:
 
 ## 바로 해 보기
 
-시험 실험 29개가 든 폴더를 만든다. `--ko`를 빼면 해석이 영어로 들어간다.
+예시 실험 29개, 발견 10개, 피처 12개가 든 폴더를 만든다. `--ko`를 빼면 해석이 영어로 들어간다.
 
 ```bash
 python examples/import_demo.py path/to/mlgraph-demo --ko
