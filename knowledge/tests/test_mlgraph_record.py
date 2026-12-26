@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 import mlgraph
-from mlgraph import query
+from mlgraph import data, query
 from mlgraph.project import find_project, open_store
 from mlgraph.record import add_hypothesis, add_interpretation, add_lesson, add_link, add_proposal, contrast, flatten, record_experiment, remove, remove_link
 from mlgraph_knowledge.ingest import ingest
@@ -59,6 +59,9 @@ def test_same_verdicts_as_the_original_29_experiments(tmp_path, lang):
             assert b.result["ci"] == pytest.approx(a["result"]["ci"], abs=6e-5)
             assert b.result["diff"] == pytest.approx(a["result"]["diff"], abs=6e-5)
     assert compared == 26
+    with open_store(tmp_path) as new:
+        effect = [x.effect for x in data.features(new)]
+        assert len(new.nodes("finding")) == 10 and [effect.count(k) for k in ("helped", "hurt", "unclear", "new")] == [2, 2, 2, 6]
 
 
 def test_change_and_verdict_are_computed(db):

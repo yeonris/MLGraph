@@ -4,6 +4,7 @@
     python examples/import_demo.py path/to/mlgraph-demo --ko     # notes in Korean
 
 Scores are real runs stored in output/records.json. Each model is refitted once with seed 0 to read its layers.
+The findings about the data in demo_findings.py are computed from the datasets while importing.
 The hypotheses, readings, conclusions and proposals in demo_notes.json were written by an AI from those scores.
 """
 
@@ -22,6 +23,9 @@ from mlgraph import describe_model
 from mlgraph.project import open_store
 from mlgraph.record import add_hypothesis, add_interpretation, add_lesson, add_proposal, add_summary, record_experiment
 from mlgraph_knowledge.experiments import ASSUMPTIONS, DATASETS, HYPOTHESES, SPECS, TEST_SIZE, _build
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from demo_findings import add_findings  # noqa: E402
 
 RECORDS = Path(__file__).resolve().parent.parent / "output" / "records.json"
 NOTES = Path(__file__).resolve().parent / "demo_notes.json"
@@ -78,6 +82,7 @@ def import_demo(project: Path, with_structure: bool = True, lang: str = "en") ->
             add_proposal(store, x["title"], x["why"], real(x["evidence"]), priority=x["priority"], author=AUTHOR, combines=real(x.get("combines", [])) or None)
         for dataset, parts in notes["summaries"].items():
             add_summary(store, dataset, {k: named(v) for k, v in parts.items()}, author=AUTHOR)
+        add_findings(store, ids, lang, AUTHOR)
     return ids
 
 
