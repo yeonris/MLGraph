@@ -9,6 +9,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from mlgraph_knowledge.schema import LINKS
 from mlgraph_knowledge.store import OntologyError
 
 from . import query, record, shared, wiki
@@ -58,6 +59,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("id")
     p = command("remove", "잘못 넣은 실험, 가설, 해석, 결론, 제안을 지운다")
     p.add_argument("id")
+    p = command("unlink", "잘못 이은 연결을 지운다. 예: mlgraph unlink exp-005 motivated_by exp-001")
+    p.add_argument("id")
+    p.add_argument("kind", choices=LINKS)
+    p.add_argument("target")
     args = parser.parse_args(argv)
 
     if args.command != "serve":  # serve의 입출력은 MCP가 쓴다
@@ -140,6 +145,9 @@ def main(argv: list[str] | None = None) -> int:
                     print(query.overview(store))
                 elif args.command == "show":
                     print(query.experiment(store, args.id))
+                elif args.command == "unlink":
+                    record.remove_link(store, args.id, args.kind, args.target)
+                    print(f"연결을 지웠습니다: {args.id} {LINKS[args.kind]} {args.target}")
                 else:
                     print(f"지웠습니다: {', '.join(record.remove(store, args.id))}")
     except (ConnectError, OntologyError, sqlite3.Error) as exc:

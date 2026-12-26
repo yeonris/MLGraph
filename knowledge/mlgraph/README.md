@@ -89,6 +89,8 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 
 - **Changed settings are found for you**, by comparing with the `parent` config. Change one thing at a time, or you cannot tell what caused the difference.
 - **If you combined several experiments, pass `combines` instead of `parent`.** Give two or more, such as `combines=["exp-002", "exp-005"]`, and put the method, such as voting or averaging, in `config`. The result is compared with every part, and the part with the best mean decides whether it is a gain.
+- **For an experiment without a score, call `run.finding("what you learned")` instead of `run.score`.** Data analysis and audits belong here. It is marked "no score" and left out of comparisons and best scores. You can omit `metric`.
+- **Connect an earlier experiment that is not the baseline with `links`**, such as `links={"motivated_by": ["exp-001"]}`. The table below lists the kinds.
 - **An error inside the block is recorded as a failed experiment.** Stopping with Ctrl+C is not recorded.
 - **Scores are not lost if saving is refused.** The values go to `.mlgraph/unsaved/` with the reason.
 - If you already have the scores, record them in one call with `mlgraph.log(scores=[...], seeds=[...], ...)`.
@@ -100,6 +102,16 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 | `margin` | Differences smaller than this do not matter. Later experiments inherit it |
 | `higher_is_better` | Only needed when the metric name does not tell |
 | `hypothesis`, `proposal` | The id of the hypothesis being tested and the proposal being followed |
+
+| Kind of `links` | Meaning |
+|---|---|
+| `builds_on` | Uses code, a model or predictions from the earlier experiment. Drawn as a dashed line in the experiment graph |
+| `motivated_by` | Started because of the earlier result |
+| `borrows_from` | Takes only the method |
+| `audits` | Checks whether the earlier experiment is right |
+| `refers_to` | Any other reference |
+
+`parent` is the baseline for the score, so its dataset and metric must match. `links` play no part in comparisons or verdicts, so those may differ.
 
 With `fixed`, the interval covers only the variation from initial values. It does not include the variation you would see with different test data.
 
@@ -124,7 +136,8 @@ With `sample`, the model runs once. Gradients and dropout are off during that ru
 | `search_experiments` | Finds runs by changed setting, used setting, score, verdict, overfitting and more |
 | `get_experiment` | Scores by seed, reading, layers, and texts that cite this run |
 | `compare_experiments` | Compares scores, settings and layers of any two runs |
-| `record_experiment` | Copies in an experiment that already finished |
+| `record_experiment` | Copies in an experiment that already finished, with or without a score |
+| `link_experiments` | Connects two recorded experiments by something other than a score comparison, such as motivation or a borrowed method |
 | `add_interpretation` | One run's reading: one line and a longer text |
 | `write_summary` | Sums up one dataset: what helped, what hurt, what had no effect, what is still unknown. Shown first on the screen |
 | `add_hypothesis`, `add_lesson`, `add_proposal` | Hypotheses, conclusions and next steps |
@@ -140,8 +153,8 @@ These rules keep facts and interpretation apart.
 - The server computes differences, intervals and verdicts. An AI cannot write a verdict.
 - Conclusions and proposals are saved only with an experiment that has a result. A conclusion about a hypothesis must cite every experiment that tested it.
 - Readings are marked as AI-written. A new reading replaces the old one, which stays in the history. Deleting an experiment deletes its readings too.
-- Experiments without a reading appear as gaps in `overview`. The server cannot tell whether a reading is correct.
-- The AI gets no tool to edit or delete. Remove a wrong record yourself with `mlgraph remove <id>`.
+- Experiments without a reading appear as gaps in `overview`, except those without a score, whose finding is already a text. The server cannot tell whether a reading is correct.
+- The AI gets no tool to edit or delete. Remove a wrong record yourself with `mlgraph remove <id>`, and a wrong link with `mlgraph unlink <id> <kind> <earlier id>`.
 
 Whether `add_user_opinion` holds only what you really said depends on the AI following its instructions. It is safer to have the app ask you before each write.
 

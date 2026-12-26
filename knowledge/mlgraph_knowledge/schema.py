@@ -1,4 +1,4 @@
-"""온톨로지 스키마. 노드 7종, 관계 12종으로 고정한다.
+"""온톨로지 스키마. 노드 7종, 관계 17종으로 고정한다.
 
 여기에 없는 종류나 관계는 SQLite가 저장을 거부한다(store.py의 트리거).
 """
@@ -40,6 +40,15 @@ VERDICTS = {
     "inconclusive": "판단 불가",
 }
 
+# 점수 비교가 아닌 실험 사이의 연결. 앞쪽이 나중 실험이고, 판정에는 쓰지 않는다.
+LINKS = {
+    "builds_on": "이어받음",        # 코드, 모델, 예측처럼 앞 실험이 만든 것을 썼다
+    "motivated_by": "동기",         # 앞 실험의 결과를 보고 시작했다
+    "borrows_from": "기법 차용",    # 앞 실험의 방법만 가져왔다
+    "audits": "점검",               # 앞 실험이 맞는지 다시 확인했다
+    "refers_to": "참고",            # 위의 어느 것도 아니다
+}
+
 # 관계 이름 -> (한국어 이름, 허용되는 (출발 종류, 도착 종류))
 RELATIONS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
     "tests": ("검증함", (("experiment", "hypothesis"),)),
@@ -54,6 +63,7 @@ RELATIONS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
     "about": ("대상", (("lesson", "hypothesis"),)),
     "leads_to": ("다음으로 이어짐", (("lesson", "proposal"), ("proposal", "experiment"))),
     "supersedes": ("대체함", (("lesson", "lesson"),)),
+    **{rel: (name, (("experiment", "experiment"),)) for rel, name in LINKS.items()},
 }
 
 OUTCOMES = {
@@ -63,6 +73,7 @@ OUTCOMES = {
     "equivalent": "차이 없음",
     "unclear": "차이 불분명",
     "failed": "실행 실패",
+    "unscored": "점수 없음",
 }
 
 

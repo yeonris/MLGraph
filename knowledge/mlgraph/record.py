@@ -10,7 +10,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
-from mlgraph_knowledge.schema import OUTCOMES, VERDICTS, Edge, Node
+from mlgraph_knowledge.schema import LINKS, OUTCOMES, VERDICTS, Edge, Node
 from mlgraph_knowledge.stats import Comparison, compare, outcome, verdict
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
@@ -95,7 +95,8 @@ class Contrast:
 def contrast(new: Mapping[str, Any], old: Mapping[str, Any]) -> Contrast:
     """결과 두 개의 차이. 같은 시드끼리 짝지을 수 없으면 구간을 만들지 않고 이유를 남긴다."""
     if new.get("status") != "completed" or old.get("status") != "completed":
-        return Contrast(why_no_ci="실행에 실패한 실험이 있어 비교할 수 없습니다")
+        failed = "failed" in (new.get("status"), old.get("status"))
+        return Contrast(why_no_ci="실행에 실패한 실험이 있어 비교할 수 없습니다" if failed else "점수가 없는 실험이 있어 비교할 수 없습니다")
     if new["metric"] != old["metric"]:
         return Contrast(why_no_ci="지표가 다릅니다")
     diff = new["mean"] - old["mean"]
@@ -171,15 +172,16 @@ def _floats(name: str, values: Any) -> list[float]:
 
 
 def _parts(combines: Sequence[str], parent: str | None, load: Callable[[str], tuple[Node, Node]]) -> list[tuple[Node, Node]]:
-    """합칠 실험을 읽는다. 평균이 가장 좋은 것이 맨 앞에 온다. 실패한 실험은 뒤로 간다."""
+    """합칠 실험을 읽는다. 평균이 가장 좋은 것이 맨 앞에 온다. 점수가 없는 실험은 뒤로 간다."""
     if parent:
         raise OntologyError("parent와 combines는 함께 쓸 수 없습니다. 합친 실험은 combines만 주세요. 기준은 가장 좋은 재료로 정해집니다")
     if isinstance(combines, str) or len(ids := list(dict.fromkeys(combines))) < 2:
         raise OntologyError("combines에는 서로 다른 실험 id를 둘 이상 넣어야 합니다. 하나에서 이어진 실험이면 parent를 쓰세요")
     parts = [load(i) for i in ids]
-    if len({(r.data["metric"], r.data["higher_is_better"]) for _, r in parts}) > 1:
-        raise OntologyError("합칠 실험들의 지표가 다릅니다: " + ", ".join(f"{e.id} {r.data['metric']}" for e, r in parts))
-    sign = 1 if parts[0][1].data["higher_is_better"] else -1
+    kinds = {(r.data["metric"], r.data["higher_is_better"]) for _, r in parts if r.data.get("metric")}
+    if len(kinds) > 1:
+        raise OntologyError("합칠 실험들의 지표가 다릅니다: " + ", ".join(f"{e.id} {r.data.get('metric', '없음')}" for e, r in parts))
+    sign = -1 if any(not higher for _, higher in kinds) else 1
     return sorted(parts, key=lambda p: -sign * p[1].data["mean"] if p[1].data["status"] == "completed" else math.inf)
 
 
@@ -213,8 +215,10 @@ def record_experiment(
     train_scores: float | Sequence[float] | None = None,
     other_metrics: Mapping[str, float] | None = None,
     error: str | None = None,
+    finding: str | None = None,
     parent: str | None = None,
     combines: Sequence[str] | None = None,
+    links: Mapping[str, Sequence[str]] | None = None,
     hypothesis: str | None = None,
     proposal: str | None = None,
     title: str | None = None,
@@ -232,14 +236,21 @@ def record_experiment(
     """실험을 저장하고 {id, text, warnings, duplicate}를 돌려준다. 무엇이든 틀리면 아무것도 남지 않는다.
 
     combines에 실험을 둘 이상 주면 그 결과를 합친 실험이다. 모두와 비교하고, 평균이 가장 좋은 재료를 앞 실험으로 삼아 판정한다.
+    finding은 데이터 분석이나 점검처럼 점수를 내지 않은 실험에서 알게 된 것이다. scores 대신 준다.
+    links는 {"motivated_by": ["exp-001"]}처럼 점수를 비교하지 않는 연결이다. 종류는 LINKS에 있다.
     """
     dataset = str(dataset).strip()
     if not dataset:
         raise OntologyError("dataset 이름이 필요합니다")
     if not isinstance(config, Mapping):
         raise OntologyError("config는 설정 이름과 값의 dict여야 합니다")
-    if (scores is None) == (error is None):
-        raise OntologyError("scores와 error 중 하나만 주세요. 실패한 실험은 error에 이유를 적습니다")
+    if sum(x is not None for x in (scores, error, finding)) != 1:
+        raise OntologyError("scores, error, finding 중 하나만 주세요. 실패한 실험은 error에 이유를, 점수를 내지 않은 실험은 finding에 알게 된 것을 적습니다")
+    if finding is not None:
+        if not (finding := str(finding).strip()):
+            raise OntologyError("finding에 이 실험에서 알게 된 것을 적어 주세요")
+        if seeds is not None or train_scores is not None:
+            raise OntologyError("점수가 없는 실험에는 seeds나 train_scores를 줄 수 없습니다")
     if source not in SOURCES:
         raise OntologyError(f"모르는 기록 방식: {source}")
     config, warnings = flatten(config), []
@@ -258,9 +269,9 @@ def record_experiment(
         parents = [e.id for e, _ in parts] or ([parent] if parent else [])
         old = base[1].data if base else {}
         metric = str(metric or old.get("metric") or "").strip()
-        if not metric:
+        if not metric and finding is None:
             raise OntologyError("metric(점수 이름)이 필요합니다")
-        if old.get("metric") not in (None, metric):
+        if metric and old.get("metric") not in (None, metric):
             raise OntologyError(f"앞 실험의 지표는 {old['metric']}입니다. 같은 지표로 기록해야 비교할 수 있습니다")
         if hypothesis:
             hyp = _get(store, hypothesis, "hypothesis", "가설")
@@ -270,8 +281,8 @@ def record_experiment(
         def inherit(name: str, given: Any, default: Any = None) -> Any:
             return given if given is not None else old.get(name, default)
 
-        higher = _direction(metric, inherit("higher_is_better", higher_is_better))
-        if "higher_is_better" in old and higher != old["higher_is_better"]:
+        higher = _direction(metric, inherit("higher_is_better", higher_is_better)) if metric else None
+        if metric and "higher_is_better" in old and higher != old["higher_is_better"]:
             raise OntologyError(f"앞 실험에서는 {metric}이(가) {'클' if not higher else '작을'}수록 좋다고 기록했습니다")
         margin = float(inherit("margin", margin, 0.0))
         if not (math.isfinite(margin) and margin >= 0):
@@ -280,13 +291,13 @@ def record_experiment(
         if split not in ("resampled", "fixed"):
             raise OntologyError("split은 resampled(시드마다 다시 나눔)나 fixed(시험 데이터 고정)여야 합니다")
         result: dict[str, Any] = {
-            "metric": metric, "higher_is_better": higher, "margin": margin, "split": split,
+            **({"metric": metric, "higher_is_better": higher} if metric else {}), "margin": margin, "split": split,
             "n_train": _positive("n_train", inherit("n_train", n_train)),
             "n_test": _positive("n_test", inherit("n_test", n_test)),
         }
 
-        values = _floats("scores", scores) if error is None else []
-        if error is None:
+        values = _floats("scores", scores) if scores is not None else []
+        if scores is not None:
             if not values:
                 raise OntologyError("scores가 비어 있습니다")
             if seeds is not None:
@@ -296,8 +307,16 @@ def record_experiment(
             if bad := [i for i, v in enumerate(values) if not math.isfinite(v)]:
                 error = f"점수가 숫자가 아닙니다: {seeds[bad[0]] if seeds else bad[0] + 1}번 {'시드' if seeds else '점수'}에서 {values[bad[0]]}"
 
+        if other_metrics and error is None:
+            result["other_metrics"] = {str(k): _floats(str(k), v)[0] for k, v in other_metrics.items()}
+            if not all(map(math.isfinite, result["other_metrics"].values())):
+                raise OntologyError("other_metrics에 숫자가 아닌 값이 있습니다")
+
         gap = Contrast()
-        if error is not None:
+        if finding is not None:
+            result |= {"status": "unscored", "outcome": "unscored", "finding": finding}
+            text = f"{OUTCOMES['unscored']}. 알게 된 것: {finding}"
+        elif error is not None:
             error = str(error).strip()[:2000] or "이유를 적지 않은 실패"
             result |= {"status": "failed", "outcome": "failed", "error": error}
             text = f"{OUTCOMES['failed']}. 점수가 없다. 오류: {error}"
@@ -311,10 +330,6 @@ def record_experiment(
                 train = _floats("train_scores", train_scores)
                 if train and all(map(math.isfinite, train)):
                     result["train_mean"] = tidy(float(np.mean(train)))
-            if other_metrics:
-                result["other_metrics"] = {str(k): _floats(str(k), v)[0] for k, v in other_metrics.items()}
-                if not all(map(math.isfinite, result["other_metrics"].values())):
-                    raise OntologyError("other_metrics에 숫자가 아닌 값이 있습니다")
             text = f"{metric} {num(result['mean'])}"
             text += f" ± {num(result['std'])} ({len(values)}회 반복)" if len(values) > 1 else " (1회)"
             text += f", 학습 점수 {num(result['train_mean'])}." if "train_mean" in result else "."
@@ -323,7 +338,7 @@ def record_experiment(
                 result["outcome"] = outcome(gap.better, margin) if gap.better else "unclear"
                 if gap.diff is None:
                     result["outcome"] = "baseline"
-                    text += f" 앞 실험 {parent}이(가) 실패해서 비교할 점수가 없다."
+                    text += f" 앞 실험 {parent}" + ("이(가) 실패해서 비교할 점수가 없다." if old["status"] == "failed" else "에 점수가 없어 비교하지 못했다.")
                 else:
                     result["diff"] = tidy(gap.diff)
                     text += f" {parent}보다 {num(gap.diff, True)}"
@@ -345,18 +360,19 @@ def record_experiment(
             changes = [{"param": COMBINES, "before": None, "after": parents}]
             if any(e.data["config"] == config for e, _ in parts):
                 warnings.append("재료 실험 하나와 설정이 같습니다. 다수결이나 평균처럼 합친 방법을 config에 적어야 다음에 다시 만들 수 있습니다")
-            if failed := [e.id for e, r in parts if r.data["status"] != "completed"]:
-                warnings.append(f"{', '.join(failed)}은(는) 실패한 실험이라 비교에서 뺐습니다")
+            for status, why in (("failed", "실패한"), ("unscored", "점수가 없는")):
+                if out := [e.id for e, r in parts if r.data["status"] == status]:
+                    warnings.append(f"{', '.join(out)}은(는) {why} 실험이라 비교에서 뺐습니다")
         else:
             changes = config_changes(base[0].data["config"], config) if base else []
         if base and not changes:
             warnings.append("앞 실험과 설정이 같습니다. 데이터나 코드를 바꿨다면 config에 적어야 무엇을 바꿨는지 남습니다")
         if len(changes) > 1:
             warnings.append(f"설정 {len(changes)}개를 한꺼번에 바꿨습니다. 어느 것 때문인지는 이 실험만으로 알 수 없습니다")
-        if not parent and store.db.execute("SELECT 1 FROM nodes WHERE kind = 'experiment' AND json_extract(data, '$.dataset') = ?",
+        if not parent and finding is None and store.db.execute("SELECT 1 FROM nodes WHERE kind = 'experiment' AND json_extract(data, '$.dataset') = ?",
                                            (dataset,)).fetchone():
             warnings.append("앞 실험(parent)을 정하지 않아 비교 없이 저장했습니다")
-        if margin == 0 and not base and error is None:
+        if margin == 0 and not base and values and error is None:
             warnings.append("의미 있는 차이의 크기(margin)가 0입니다. 정해 두면 작은 차이를 '차이 없음'으로 가릅니다")
 
         # 같은 기록을 두 번 보내면 새로 만들지 않는다.
@@ -365,12 +381,12 @@ def record_experiment(
                 " JOIN nodes r ON r.id = p.dst WHERE json_extract(e.data, '$.dataset') = ?", (dataset,)):
             exp, res = json.loads(row["exp"]), json.loads(row["res"])
             if exp["config"] == config and exp.get("source") == source and set(store.out(row["id"], "compared_to")) == set(parents) and \
-                    store.one(row["id"], "tests") == hypothesis and all(res.get(k) == result.get(k) for k in ("metric", "scores", "seeds", "error")):
+                    store.one(row["id"], "tests") == hypothesis and all(res.get(k) == result.get(k) for k in ("metric", "scores", "seeds", "error", "finding")):
                 return {"id": row["id"], "text": text, "warnings": ["이미 같은 기록이 있어 새로 만들지 않았습니다"], "duplicate": True}
 
         exp_id = next_id(store, "exp", 3)
         if not title:
-            title = f"{dataset}: " + (", ".join(change_title(c) for c in changes[:3]) or ("설정 그대로" if base else "기준"))
+            title = f"{dataset}: " + (", ".join(change_title(c) for c in changes[:3]) or ("설정 그대로" if base else finding.splitlines()[0][:60] if finding else "기준"))
             title += f" 외 {len(changes) - 3}개" if len(changes) > 3 else ""
         data = {"dataset": dataset, "config": config, "source": source}
         data |= {k: v for k, v in (("structure", layers), ("code", dict(code) if code else None)) if v}
@@ -390,7 +406,39 @@ def record_experiment(
             text += f" 가설 '{hyp.title}': {VERDICTS[judged]}."
         if proposal:
             store.add_edge(Edge(proposal, "leads_to", exp_id, "measured", recorder))
+        for kind, targets in (links or {}).items():
+            for target in [targets] if isinstance(targets, str) else targets:
+                add_link(store, exp_id, kind, target, "", "measured" if source == "code" else "llm", recorder)
     return {"id": exp_id, "text": text, "warnings": warnings, "duplicate": False}
+
+
+def _link_kind(kind: str) -> str:
+    if kind not in LINKS:
+        raise OntologyError(f"연결 종류 '{kind}'이(가) 없습니다. 있는 것: {', '.join(f'{k}({v})' for k, v in LINKS.items())}")
+    return kind
+
+
+def add_link(store: OntologyStore, experiment: str, kind: str, target: str, note: str = "",
+             provenance: str = "llm", author: str = "AI") -> bool:
+    """experiment가 앞선 target과 어떻게 이어지는지 남긴다. 점수를 비교하지 않으므로 데이터가 달라도 된다. 이미 있으면 False."""
+    _link_kind(kind)
+    if experiment == target:
+        raise OntologyError("실험을 자기 자신과 이을 수 없습니다")
+    with store.transaction():
+        for i in (experiment, target):
+            _get(store, i, "experiment", "실험")
+        if store.edges(experiment, kind, target):
+            return False
+        store.add_edge(Edge(experiment, kind, target, provenance, author, {"note": note.strip()} if note.strip() else {}))
+    return True
+
+
+def remove_link(store: OntologyStore, experiment: str, kind: str, target: str) -> None:
+    """잘못 이은 연결을 지운다. 비교에 쓴 앞 실험은 결과의 일부라 지울 수 없다. 사람이 명령줄에서만 쓴다."""
+    with store.transaction():
+        if not store.edges(experiment, _link_kind(kind), target):
+            raise OntologyError(f"{experiment}에서 {target}(으)로 가는 {LINKS[kind]} 연결이 없습니다")
+        store.db.execute("DELETE FROM edges WHERE src = ? AND rel = ? AND dst = ?", (experiment, kind, target))
 
 
 def add_hypothesis(store: OntologyStore, title: str, expect: str, why: str = "", assumptions: Sequence[str] = (),

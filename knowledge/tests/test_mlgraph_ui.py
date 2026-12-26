@@ -51,6 +51,15 @@ def test_board_shows_what_was_recorded(project, tmp_path):
     assert empty["cur"] == ui.key(project)  # 기록이 없는 폴더에서 열면 최근 프로젝트를 보여준다
 
 
+def test_board_shows_unscored_experiments_and_links(tmp_path):
+    with open_store(tmp_path, True) as s:
+        record.record_experiment(s, dataset="d", config={}, finding="행 <절반>이 겹친다")
+        exp(s, A, links={"motivated_by": ["exp-001"]})
+    a, b = ui.board(None, tmp_path)["E"]
+    assert a["o"] == "unscored" and a["fd"] == "행 <절반>이 겹친다" and a["m"] is None and a["met"] is None and a["err"] is None
+    assert [list(x) for x in b["ln"]] == [["motivated_by", "exp-001", ""]]
+
+
 def test_board_without_projects(tmp_path):
     b = ui.board(None, tmp_path)
     assert b["projects"] == [] and b["cur"] is None and b["E"] == []

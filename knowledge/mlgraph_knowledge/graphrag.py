@@ -10,7 +10,7 @@ import sqlite3
 from pathlib import Path
 
 from .bundle import Bundle, Item
-from .schema import NODE_KINDS, RELATIONS
+from .schema import LINKS, NODE_KINDS, RELATIONS
 from .store import OntologyStore
 from .textindex import TextIndex
 
@@ -18,6 +18,7 @@ from .textindex import TextIndex
 WEIGHTS = {
     "produced": 0.95, "applies": 0.95, "about": 0.8, "tests": 0.7, "supports": 0.7, "refutes": 0.7,
     "inconclusive": 0.7, "evidence": 0.7, "leads_to": 0.8, "assumes": 0.6, "compared_to": 0.3,
+    **dict.fromkeys(LINKS, 0.3),
 }
 SEEDS = 8        # 출발점 수
 CUTOFF = 0.45    # 최고 점수의 이 비율보다 낮은 노드는 버린다

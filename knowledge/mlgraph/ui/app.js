@@ -26,10 +26,11 @@ function name(e) {
 const no = id => id.replace(/^\D+0*/, '');
 
 /* 결과 표시 */
-const OC = { improved: ['개선', 'ok', 'up'], worsened: ['악화', 'no', 'down'], equivalent: ['차이 없음', 'un', 'eq'], unclear: ['불분명', 'un', 'q'], failed: ['실패', 'no', 'x'], baseline: ['기준', 'trunk', 'dot'], rebase: ['새 기준', 'trunk', 'split'] };
+const OC = { improved: ['개선', 'ok', 'up'], worsened: ['악화', 'no', 'down'], equivalent: ['차이 없음', 'un', 'eq'], unclear: ['불분명', 'un', 'q'], failed: ['실패', 'no', 'x'], unscored: ['점수 없음', 'un', 'base'], baseline: ['기준', 'trunk', 'dot'], rebase: ['새 기준', 'trunk', 'split'] };
 const HS = { ok: ['지지', 'ok', 'ck'], no: ['반박', 'no', 'x'], un: ['판단 불가', 'un', 'q'], new: ['실험 전', 'un', 'dot'] };
 const VC = { supports: 'ok', refutes: 'no', inconclusive: 'un' };
 const status = es => { const v = new Set(es.map(e => VC[e.v])); return !v.size ? 'new' : v.size > 1 ? 'un' : [...v][0]; };
+const nil = e => OC[e.o][0]; // 점수가 없는 까닭: 실패 또는 점수 없음
 const inDs = h => h.e.filter(e => e.ds == V.dt);
 
 const I = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
@@ -54,7 +55,7 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(U)); } catch
 const par = e => e.ps || (e.p ? [e.p] : []);
 const good = e => e.hi ? e.m : -e.m;
 function stat(a, b) { // b - a. 짝지을 수 없으면 why에 이유를 준다
-  if (a.m == null || b.m == null) return { why: '실행에 실패한 실험이 있어 비교할 수 없습니다' };
+  if (a.m == null || b.m == null) return { why: [a, b].some(e => e.o == 'failed') ? '실행에 실패한 실험이 있어 비교할 수 없습니다' : '점수가 없는 실험이 있어 비교할 수 없습니다' };
   if (a.ds != b.ds) return { why: '데이터가 다릅니다' };
   if (a.met != b.met) return { why: '지표가 다릅니다' };
   const m = b.m - a.m, stop = why => ({ m, why });
@@ -133,10 +134,10 @@ function flow(e, ref) {
     ends = tips.flatMap(({ g, t }) => { if (t.length == 1) return t; const q = put(blocks(g.x).at(-1), mean(t.map(z => z.p.x)), low + G + 10, ref ? t[0].c : c0, g.x.id, W); t.forEach(z => link(z.p, q, z.c)); return [{ p: q, c: ref ? t[0].c : c0 }]; });
     y = Math.max(...ends.map(z => z.p.y1)) + G + 6;
   }
-  const W2 = ref ? 330 : W; let t = e.m == null ? '실행 실패' : `${e.met} ${fx(e.m)}`, sub = e.m == null ? '점수 없음' : `${reps(e)} 평균`, c = e.m == null ? 'no' : c0;
+  const W2 = ref ? 330 : W; let t = e.m == null ? (e.o == 'failed' ? '실행 실패' : '점수 없음') : `${e.met} ${fx(e.m)}`, sub = e.m != null ? `${reps(e)} 평균` : e.o == 'failed' ? '점수 없음' : '', c = e.m == null ? OC[e.o][1] : c0;
   if (ref && e.m != null && ref.m != null) { const v = stat(ref, e); t = `<span style="color:var(--a)">${fx(e.m)}</span>  /  <span style="color:var(--b)">${fx(ref.m)}</span>`; sub = v.why ? (v.m == null ? '직접 비교 불가' : v.apart ? '시험 데이터가 달라 직접 비교 불가' : `차이 ${sg(v.m, e.m)}, 우연인지 확인 못 함`) : `차이 ${sg(v.m, e.m)}, ${OC[verdict(v, e)][0]}`; }
   const f = { x: cx, y0: y }; ends.forEach(z => link(z.p, f, z.c));
-  out.push(box({ x: cx - W2 / 2, y, w: W2, h: 62, c, icon: e.m == null ? 'x' : 'score', t, s: sub, flat: 1 }));
+  out.push(box({ x: cx - W2 / 2, y, w: W2, h: 62, c, icon: e.m == null ? OC[e.o][2] : 'score', t, s: sub, flat: 1 }));
   return { w: Math.max(tot, W2), h: y + 70, html: `<svg width="1" height="1">${L.join('')}</svg>${out.join('')}${T.join('')}` };
 }
 
@@ -150,16 +151,18 @@ function lay(ids, from) {
 const todo = () => D.P.filter(p => !p.run.length && (!p.ev.length || p.ev.some(i => E[i]?.ds == V.dt)));
 const roots = p => (p.ps || p.ev.slice(0, 1)).filter(i => E[i]?.ds == V.dt);
 const bent = (a, b, x, y, W, H0, PX) => `M${a + W} ${b + H0 / 2}H${x - PX + W}` + side(x - PX + W, b + H0 / 2, x, y + H0 / 2).replace(/^M[^C]*/, '');
+const kin = e => (e.ln || []).filter(l => l[0] == 'builds_on' && E[l[1]]?.ds == e.ds).map(l => l[1]); // 점수를 비교하지 않고 이어받은 앞 실험
 function tree() {
   const W = 188, H0 = 54, PX = 216, PY = 69, B = [], L = [], pr = (V.pro ? todo() : todo().filter(p => p.ps && p.human)).filter(p => roots(p).length && p.v != 'drop').map(p => ({ id: 'zz' + p.id, q: p }));
-  const all = [...exps(), ...pr], by = Object.fromEntries(all.map(e => [e.id, e])), from = e => e.q ? roots(e.q) : par(e), g = lay(all.map(e => e.id), id => from(by[id]));
+  const all = [...exps(), ...pr], by = Object.fromEntries(all.map(e => [e.id, e])), from = e => e.q ? roots(e.q) : par(e).length ? par(e) : kin(e), g = lay(all.map(e => e.id), id => from(by[id]));
   const road = new Set(); for (let e = best()[0]; e && !road.has(e.id); e = E[e.p]) road.add(e.id);
   const xy = id => [g.pos[id][0] * PX + 6, g.pos[id][1] * PY + 6];
   for (const e of all) {
-    const [x, y] = xy(e.id), o = e.q ? ['제안', 'b', 'next'] : OC[e.o], many = from(e).length > 1;
-    for (const p of from(e)) if (g.pos[p]) { const [a, b] = xy(p); L.push(line(bent(a, b, x, y, W, H0, PX), many && !e.q ? 'k2' : o[1], e.q ? 'd' : road.has(e.id) && road.has(p) ? 'w' : '', ft(p, e.id))); }
+    const [x, y] = xy(e.id), o = e.q ? ['제안', 'b', 'next'] : OC[e.o], many = (e.q ? from(e) : par(e)).length > 1;
+    if (!e.q) for (const [k, p] of e.ln || []) if (g.pos[p] && !par(e).includes(p) && (k == 'builds_on' || V.ln)) { const [a, b] = xy(p); L.push(line(side(a + W, b + H0 / 2, x, y + H0 / 2), k == 'builds_on' ? 'un' : 'k4', 'd', ft(p, e.id))); }
+    for (const p of e.q ? from(e) : par(e)) if (g.pos[p]) { const [a, b] = xy(p); L.push(line(bent(a, b, x, y, W, H0, PX), many && !e.q ? 'k2' : o[1], e.q ? 'd' : road.has(e.id) && road.has(p) ? 'w' : '', ft(p, e.id))); }
     B.push(e.q ? box({ x, y, w: W, h: H0, c: 'b', icon: many ? 'merge' : 'next', t: own(e.q.t), cls: 'dash two', attr: `data-p="${e.q.id}" data-key="${e.id}"` })
-      : box({ x, y, w: W, h: H0, c: many ? 'k2' : o[1], icon: many ? 'merge' : o[2], t: name(e), s: e.m == null ? '실패' : `${fx(e.m)} ${e.d == null ? (e.o == 'rebase' ? o[0] : '') : `<em>${sg(e.d, e.m)}</em>`}`, cls: e.o == 'failed' ? 'dash' : '', attr: `data-x="${e.id}" data-key="${e.id}" title="${e.id} ${name(e)}" aria-label="${e.id} ${name(e)} ${o[0]}"` }));
+      : box({ x, y, w: W, h: H0, c: many ? 'k2' : o[1], icon: many ? 'merge' : o[2], t: name(e), s: e.m == null ? nil(e) : `${fx(e.m)} ${e.d == null ? (e.o == 'rebase' ? o[0] : '') : `<em>${sg(e.d, e.m)}</em>`}`, cls: e.o == 'failed' ? 'dash' : '', attr: `data-x="${e.id}" data-key="${e.id}" title="${e.id} ${name(e)}" aria-label="${e.id} ${name(e)} ${o[0]}"` }));
   }
   return { w: (g.cols - 1) * PX + W + 12, h: g.rows * PY, html: `<svg width="1" height="1">${L.join('')}</svg>${B.join('')}` };
 }
@@ -177,7 +180,7 @@ function hypMap() {
     if (H[s] && inDs(H[s]).length > 1) T.push(tag(x - (PX - W) / 2, y + H0 / 2 - 14, p));
   }
   const B = hs.map(h => { const [x, y] = xy(h.id), es = inDs(h), s = HS[status(es)]; return box({ x, y, w: W, h: H0, c: s[1], icon: s[2], t: own(h.t), s: !es.length ? s[0] : es.length > 1 ? `실험 ${es.length}개, ${s[0]}` : `${es[0].id} <em>${es[0].d == null ? OC[es[0].o][0] : sg(es[0].d, es[0].m)}</em>`, cls: 'two' + (es.length ? '' : ' dash'), attr: `data-h="${h.id}" data-key="${h.id}" title="${h.t}"` }); });
-  for (const p of bases) { const [x, y] = xy(p); B.push(box({ x, y, w: W, h: H0, c: 'trunk', icon: 'base', t: name(E[p]), s: `${p} ${E[p].m == null ? '실패' : fx(E[p].m)}`, attr: `data-x="${p}" data-key="${p}"` })); }
+  for (const p of bases) { const [x, y] = xy(p); B.push(box({ x, y, w: W, h: H0, c: 'trunk', icon: 'base', t: name(E[p]), s: `${p} ${E[p].m == null ? nil(E[p]) : fx(E[p].m)}`, attr: `data-x="${p}" data-key="${p}"` })); }
   return { w: (g.cols - 1) * PX + W + 12, h: g.rows * PY, html: `<svg width="1" height="1">${L.join('')}</svg>${B.join('')}${T.join('')}` };
 }
 
@@ -192,18 +195,21 @@ function repeat(e) {
 }
 function did(e) {
   if (U.lang == 'en') return didEn(e);
+  if (e.o == 'unscored' && !e.p) return '';
   if (e.ps) return `${e.ps.join(', ')}의 결과를 합쳤습니다. ${repeat(e)}`;
   if (!e.p) return `${recipe(e)} 모델을 학습했습니다. ${repeat(e)}`;
   const one = c => c.a === false && c.b === true ? `${jo(c.k, '을', '를')} 켰습니다` : c.a === true && c.b === false ? `${jo(c.k, '을', '를')} 껐습니다` : c.b == null ? `${jo(`${c.k}(${show(c.a)})`, '을', '를')} 뺐습니다` : c.a == null ? `${jo(c.k, '을', '를')} ${ro(show(c.b))} 정했습니다` : `${jo(c.k, '을', '를')} ${show(c.a)}에서 ${ro(show(c.b))} 바꿨습니다`;
   const t = !e.ch.length ? '설정을 그대로 두고 다시 돌렸습니다.' : e.ch.length == 1 ? `${one(e.ch[0])}. 다른 설정은 그대로입니다.` : `설정 ${e.ch.length}개를 함께 바꿨습니다: ${e.ch.slice(0, 6).map(c => `${c.k} ${show(c.a)} → ${show(c.b)}`).join(', ')}${e.ch.length > 6 ? ' 외' : ''}.`;
   return `${e.p}(${name(E[e.p])})에서 ${t} ${repeat(e)}`;
 }
+const found = (e, t) => `${t}<br><span data-ko style="white-space:pre-line">${e.fd}</span>`;
 function got(e) {
   if (U.lang == 'en') return gotEn(e);
   const p = E[e.p];
+  if (e.o == 'unscored') return found(e, '점수를 내지 않은 실험입니다.');
   if (e.m == null) return '실행이 멈춰 점수가 없습니다.';
   const at = `${e.met} 평균은 ${fx(e.m)}입니다.${e.hi ? '' : ' 작을수록 좋은 점수입니다.'}`;
-  if (!p) return at; if (p.m == null) return `${at} 앞 실험 ${jo(p.id, '이', '가')} 실패해서 비교할 점수가 없습니다.`;
+  if (!p) return at; if (p.m == null) return p.o == 'failed' ? `${at} 앞 실험 ${jo(p.id, '이', '가')} 실패해서 비교할 점수가 없습니다.` : `${at} 앞 실험 ${p.id}에 점수가 없어 비교하지 못했습니다.`;
   if (e.o == 'rebase') return `${at} ${e.why.replace('다릅니다', '달라')} ${jo(p.id, '과', '와')} 바로 비교할 수 없습니다. 여기서부터 새 기준으로 씁니다.`;
   const r = stat(p, e), move = `${e.met} 평균이 ${fx(p.m)}에서 ${ro(fx(e.m))} ${e.d ? `${fx(Math.abs(e.d), e.m)} ${e.d > 0 ? '올랐습니다' : '내렸습니다'}` : '같습니다'}.${e.hi ? '' : ' 작을수록 좋은 점수입니다.'} `, lead = e.ps ? `재료 중 평균이 가장 좋은 ${jo(p.id, '과', '와')} 비교했습니다. ` : '';
   if (r.why) return `${lead}${move}${r.why}. 그래서 우연인지 가릴 수 없습니다.`;
@@ -215,7 +221,8 @@ const idl = s => s.replace(/\bexp-\d+\b/g, i => E[i] ? `<button class="id" data-
 const say = l => `<dl class="say">${l.filter(x => x[1]).map(([t, b, own]) => `<dt>${t}</dt><dd ${own ? 'data-ko' : ''}>${idl(b)}</dd>`).join('')}</dl>`;
 const ai = o => `<small class="by">${o?.human ? '사용자' : 'AI 해석'}</small>`;
 const ask = (t, id) => `<div class="ask"><span class="m">AI 앱에 이렇게 말하세요</span>${cmd(t, id)}</div>`;
-const story = e => { const k = D.E.filter(x => par(x).includes(e.id)).map(x => x.id); return say([['한 일', did(e)], ['가설', e.h && `<button class="hy" data-h="${e.h}" data-ko>${H[e.h].t}</button> ${e.v ? pill(HS[VC[e.v]]) : ''}${H[e.h].why ? `<br><span data-ko>${H[e.h].why}</span>` : ''}`], ['결과', got(e)], ['해석' + (e.rd ? ai(e.rd) : ''), e.rd ? `<span data-ko>${e.rd.b}</span>` : '<span class="m">아직 없습니다. AI가 다음에 기록을 볼 때 채웁니다.</span>'], ['메모', e.note, 1], ['이어진 실험', k.join(', ')]]).replaceAll(`<button class="id" data-x="${e.id}">${e.id}</button>`, e.id); };
+const ties = e => Object.keys(LN).flatMap(k => [[RN[k][0], (e.ln || []).filter(l => l[0] == k).map(l => [l[1], l[2]])], [RN[k][1], D.E.flatMap(x => (x.ln || []).filter(l => l[0] == k && l[1] == e.id).map(l => [x.id, l[2]]))]]).filter(x => x[1].length).map(([t, l]) => [t, l.map(([i, n]) => i + (n ? ` <span class="m" data-ko>${n}</span>` : '')).join(', ')]);
+const story = e => { const k = D.E.filter(x => par(x).includes(e.id)).map(x => x.id); return say([['한 일', did(e)], ['가설', e.h && `<button class="hy" data-h="${e.h}" data-ko>${H[e.h].t}</button> ${e.v ? pill(HS[VC[e.v]]) : ''}${H[e.h].why ? `<br><span data-ko>${H[e.h].why}</span>` : ''}`], ['결과', got(e)], ['해석' + (e.rd ? ai(e.rd) : ''), e.rd ? `<span data-ko>${e.rd.b}</span>` : e.o == 'unscored' ? '' : '<span class="m">아직 없습니다. AI가 다음에 기록을 볼 때 채웁니다.</span>'], ['메모', e.note, 1], ['이어진 실험', k.join(', ')], ...ties(e)]).replaceAll(`<button class="id" data-x="${e.id}">${e.id}</button>`, e.id); };
 const one = e => e.rd?.t || '';
 
 /* 점수 차이 목록. 기본은 확실한 차이만, 많으면 양쪽 끝 6개씩. 하나도 없으면 모두 */
@@ -274,8 +281,9 @@ const cmd = (t, id) => `<div class="cmd"><pre id="${id}" tabindex="0">${esc(t)}<
 
 /* 온톨로지 */
 const KN = { assumption: ['전제', 'k1'], hypothesis: ['가설', 'k2'], experiment: ['실험', 'k3'], change: ['변경', 'k4'], result: ['결과', 'k5'], lesson: ['결론', 'k7'], proposal: ['제안', 'k6'] };
-const RN = { tests: ['검증하는 가설', '검증한 실험'], assumes: ['전제', '이 전제를 쓰는 가설'], applies: ['바꾼 설정', '적용한 실험'], compared_to: ['앞 실험', '이어진 실험'], produced: ['결과', '실험'], supports: ['지지하는 가설', '지지하는 결과'], refutes: ['반박하는 가설', '반박하는 결과'], inconclusive: ['판단 불가 가설', '판단 불가 결과'], evidence: ['근거 실험', '근거로 쓴 글'], about: ['대상 가설', '결론'], leads_to: ['다음', '나온 곳'], supersedes: ['대체한 이전 결론', '새 결론'] };
-const nodeName = n => tr(raw(nodeKo(n))), nodeKo = n => { const e = E[n.k == 'result' ? n.id.slice(2) : n.id]; return n.k == 'experiment' ? `${n.id} ${name(e)}` : n.k == 'result' ? `${e.id} ${e.m == null ? '실패' : fx(e.m)}` : n.k == 'lesson' ? '결론: ' + n.t + (D.L.find(l => l.id == n.id)?.cur === false ? ' (이전 판)' : '') : n.t; };
+const RN = { tests: ['검증하는 가설', '검증한 실험'], assumes: ['전제', '이 전제를 쓰는 가설'], applies: ['바꾼 설정', '적용한 실험'], compared_to: ['앞 실험', '이어진 실험'], produced: ['결과', '실험'], supports: ['지지하는 가설', '지지하는 결과'], refutes: ['반박하는 가설', '반박하는 결과'], inconclusive: ['판단 불가 가설', '판단 불가 결과'], evidence: ['근거 실험', '근거로 쓴 글'], about: ['대상 가설', '결론'], leads_to: ['다음', '나온 곳'], supersedes: ['대체한 이전 결론', '새 결론'], builds_on: ['이어받은 실험', '이 실험을 이어받은 실험'], motivated_by: ['동기가 된 실험', '이 실험이 동기가 된 실험'], borrows_from: ['기법을 가져온 실험', '이 기법을 쓴 실험'], audits: ['점검한 실험', '이 실험을 점검한 실험'], refers_to: ['참고한 실험', '이 실험을 참고한 실험'] };
+const LN = { builds_on: 1, motivated_by: 1, borrows_from: 1, audits: 1, refers_to: 1 }; // 점수 비교가 아닌 연결
+const nodeName = n => tr(raw(nodeKo(n))), nodeKo = n => { const e = E[n.k == 'result' ? n.id.slice(2) : n.id]; return n.k == 'experiment' ? `${n.id} ${name(e)}` : n.k == 'result' ? `${e.id} ${e.m == null ? nil(e) : fx(e.m)}` : n.k == 'lesson' ? '결론: ' + n.t + (D.L.find(l => l.id == n.id)?.cur === false ? ' (이전 판)' : '') : n.t; };
 function scope() { // 고른 데이터와 이어진 항목만
   const on = new Set(exps().map(e => e.id)), hop = (r, i, j) => { for (const x of D.X) if (x[1] == r && on.has(x[i])) on.add(x[j]); };
   hop('produced', 0, 2); hop('applies', 0, 2); hop('tests', 0, 2); hop('assumes', 0, 2); hop('evidence', 2, 0);
@@ -322,7 +330,7 @@ const stage = (id, g) => `<div class="stage" data-cam="${id}" data-w="${g.w}" da
 const zoom = `<div class="tools" role="group" aria-label="확대와 축소"><button data-z="-1" aria-label="축소">${I('minus')}</button><button data-z="0" id="zv" aria-label="전체 보기">100%</button><button data-z="1" aria-label="확대">${I('plus')}</button></div>`;
 const seg = (k, o) => `<div class="seg" role="group">${o.map(([v, t]) => `<button id="sg-${k}-${v}" data-set="${k}" data-v="${v}" aria-pressed="${V[k] == v}">${t}</button>`).join('')}</div>`;
 const key = l => `<div class="key">${l.map(([t, c]) => `<span><i style="--c:var(--${c})"></i>${t}</span>`).join('')}</div>`;
-const lead = e => e.ps ? '합치기' : e.ch[0]?.k || '기준'; // 바꾼 설정
+const lead = e => e.ps ? '합치기' : e.ch[0]?.k || (e.o == 'unscored' ? '점수 없음' : '기준'); // 바꾼 설정
 const leads = () => { const c = {}; for (const e of exps()) c[lead(e)] = (c[lead(e)] || 0) + 1; return Object.keys(c).sort((a, b) => (b == '기준') - (a == '기준') || c[b] - c[a]); };
 const opts = sel => leads().map(k => `<optgroup label="${k}">${exps().filter(e => lead(e) == k).map(e => `<option value="${e.id}" ${e.id == sel ? 'selected' : ''}>${e.id}  ${name(e)}</option>`).join('')}</optgroup>`).join('');
 const none = (t, more = '') => `<div class="page none"><h2>${t}</h2>${more}</div>`;
@@ -330,7 +338,7 @@ const first = () => `<p>AI 앱에서 프로젝트 폴더를 열고 실험을 기
 
 const R = {
   summary() {
-    const [b, t, why] = best(), l = exps(), m = main(), g = D.G[V.dt], out = l.filter(e => e.m != null).length - m.length, bad = l.filter(e => e.m == null).length, sure = effects(), rest = effects(true).length - sure.length, st = stairs();
+    const [b, t, why] = best(), l = exps(), m = main(), g = D.G[V.dt], out = l.filter(e => e.m != null).length - m.length, bad = l.filter(e => e.o == 'failed').length, bare0 = l.filter(e => e.o == 'unscored').length, sure = effects(), rest = effects(true).length - sure.length, st = stairs();
     const facts = D.L.filter(x => x.cur && !x.human && x.ev.some(i => E[i]?.ds == V.dt));
     const gist = g ? say([['오른 것', g.helped, 1], ['떨어진 것', g.hurt, 1], ['효과 없던 것', g.no_effect, 1], ['아직 모르는 것', g.unknown, 1]]) + (g.new.length ? `<p class="m">이 글을 쓴 뒤의 실험 ${g.new.length}개는 들어 있지 않습니다.</p>` : '')
       : (facts.length ? `<ul class="facts" data-ko>${facts.slice(-6).reverse().map(x => `<li>${idl(x.t)}</li>`).join('')}</ul>` : '<p class="m">아직 요약이 없습니다.</p>') + ask('MLGraph 기록을 보고 이 데이터의 요약을 써 줘', 'c1');
@@ -341,11 +349,11 @@ ${why ? `<div class="why"><p>${why == 'mean' ? '평균이 가장 좋은 실험�
 <section class="${V.eff ? 'top' : ''}"><h2>요약 ${g ? ai(g) : ''}</h2>${gist}</section>
 <section><h2>변경별 점수 차이<small>바로 앞 실험과 비교</small></h2>${sure.length ? `<div data-chart="effect" style="height:${effects(V.eff).length * 27 + 24}px;flex:none"></div>${rest ? `<button class="btn" id="eff" aria-expanded="${!!V.eff}">${V.eff ? '접기' : `나머지 ${rest}개 보기`}</button>` : ''}` : '<p class="m">앞 실험을 정해 기록한 실험이 생기면 나옵니다.</p>'}</section>
 ${m.length > 1 ? `<section class="wide"><h2>최고 점수가 바뀐 과정</h2><div data-chart="stairs" class="stairs"></div><ol class="steps">${st.map(x => `<li><button data-x="${x.r.id}"><b>${name(x.r)}</b> ${fx(x.r.m)}${x.d == null ? '' : ` <span class="m">${sg(x.d, x.r.m)} ${OC[x.v][0]}</span>`}</button></li>`).join('')}</ol>
-<div class="mark"><span><i class="big1 ok"></i>확실한 개선</span><span><i class="big1"></i>평균만 최고</span><span><i></i>최고를 넘지 못함</span>${out + bad ? `<span class="m">${[out && `조건이 다른 ${out}개`, bad && `실패한 ${bad}개`].filter(Boolean).join('와 ')}는 뺐습니다</span>` : ''}</div></section>` : ''}</div>`;
+<div class="mark"><span><i class="big1 ok"></i>확실한 개선</span><span><i class="big1"></i>평균만 최고</span><span><i></i>최고를 넘지 못함</span>${out + bad + bare0 ? `<span class="m">${[out && `조건이 다른 ${out}개`, bad && `실패한 ${bad}개`, bare0 && `점수 없는 ${bare0}개`].filter(Boolean).join(', ')}는 뺐습니다</span>` : ''}</div></section>` : ''}</div>`;
   },
   runs() {
-    const sw = `<div class="dock">${seg('runs', [['graph', '그래프'], ['table', '표']])}${V.runs == 'graph' && todo().length ? `<button class="btn" id="pro" aria-pressed="${!!V.pro}">다음 제안</button>` : ''}</div>`;
-    if (V.runs == 'graph') return stage('runs' + V.pj + V.dt + !!V.pro, tree()) + sw + zoom + key([['개선', 'ok'], ['악화, 실패', 'no'], ['불분명, 차이 없음', 'un'], ['기준', 'trunk'], ...(exps().some(e => e.ps) ? [['합친 실험', 'k2']] : [])]);
+    const sw = `<div class="dock">${seg('runs', [['graph', '그래프'], ['table', '표']])}${V.runs == 'graph' && todo().length ? `<button class="btn" id="pro" aria-pressed="${!!V.pro}">다음 제안</button>` : ''}${V.runs == 'graph' && exps().some(e => (e.ln || []).some(l => l[0] != 'builds_on' && E[l[1]]?.ds == e.ds)) ? `<button class="btn" id="lns" aria-pressed="${!!V.ln}">동기와 기법 연결</button>` : ''}</div>`;
+    if (V.runs == 'graph') return stage('runs' + V.pj + V.dt + !!V.pro, tree()) + sw + zoom + key([['개선', 'ok'], ['악화, 실패', 'no'], [exps().some(e => e.o == 'unscored') ? '불분명, 차이 없음, 점수 없음' : '불분명, 차이 없음', 'un'], ['기준', 'trunk'], ...(V.ln ? [['동기, 기법, 점검', 'k4']] : []), ...(exps().some(e => e.ps) ? [['합친 실험', 'k2']] : [])]);
     const l = exps(), v = e => V.sort == 'm' ? (e.m == null ? -1e99 : good(e)) : e.d == null ? -1e99 : e.hi ? e.d : -e.d, th = (k, t) => `<th class="r" ${V.sort == k ? 'aria-sort="descending"' : ''}><button data-sort="${k}">${t}</button></th>`; if (V.sort != 'id') l.sort((a, b) => v(b) - v(a));
     return `<div class="page" style="padding-top:72px"><div class="wrapx"><table><thead><tr><th><button data-sort="id">실험</button></th><th>변경</th><th>앞 실험</th>${th('m', main()[0]?.met || '점수')}${th('d', '차이')}<th>결과</th><th>한 줄 설명</th></tr></thead><tbody>${l.map(e => `<tr data-x="${e.id}"><td><button><b>${e.id}</b></button></td><td>${name(e)}</td><td>${par(e).join(', ')}</td><td class="r">${e.m == null ? '' : fx(e.m)}</td><td class="r ${OC[e.o][1]}">${e.d == null ? '' : sg(e.d, e.m)}</td><td>${pill(OC[e.o])}</td><td data-ko>${one(e)}</td></tr>`).join('')}</tbody></table></div></div>${sw}`;
   },
@@ -382,7 +390,7 @@ ${m.length > 1 ? `<section class="wide"><h2>최고 점수가 바뀐 과정</h2><
 };
 const NI = { know: 'book', summary: 'home', runs: 'tree', model: 'layers', compare: 'swap', hypotheses: 'idea', ontology: 'net', next: 'next' };
 const VIEWS = { summary: '요약', runs: '실험', model: '모델 구조', compare: '비교', hypotheses: '가설', ontology: '온톨로지', next: '다음 실험', know: 'Wiki' };
-const vs = (a, b, mid) => `<div class="vs"><div style="--c:var(--a)"><b>${a.id}</b><strong>${a.m == null ? '실패' : fx(a.m)}</strong></div>${mid}<div style="--c:var(--b)"><b>${b.id}</b><strong>${b.m == null ? '실패' : fx(b.m)}</strong></div></div>`;
+const vs = (a, b, mid) => `<div class="vs"><div style="--c:var(--a)"><b>${a.id}</b><strong>${a.m == null ? nil(a) : fx(a.m)}</strong></div>${mid}<div style="--c:var(--b)"><b>${b.id}</b><strong>${b.m == null ? nil(b) : fx(b.m)}</strong></div></div>`;
 const charts = (a, b, note = '') => `<div><h3>시드별 ${a.met}${note}</h3><div class="strip" data-chart="strip" data-a="${a.id}" data-r="${b.id}"></div></div><div><h3>차이 (A − B)의 95% 구간</h3>${a.mg ? `<span class="m">회색 띠 ±${show(a.mg)}: 의미 없는 차이</span>` : ''}<div class="ci" data-chart="ci" data-a="${a.id}" data-r="${b.id}"></div></div>`;
 const cfgTable = (a, b) => { const l = diff(a, b); return `<div><h3>다른 설정</h3>${l.length ? `<table><thead><tr><th></th><th style="color:var(--a)">${a.id}</th><th style="color:var(--b)">${b.id}</th></tr></thead><tbody>${l.map(k => `<tr><td class="m">${k}</td><td><b>${show(a.cfg[k])}</b></td><td><b>${show(b.cfg[k])}</b></td></tr>`).join('')}</tbody></table>` : '<p class="m">설정이 같습니다.</p>'}</div>`; };
 
@@ -430,7 +438,7 @@ const DLG = {
     const head = `<div><span class="big">${e.m == null ? '' : fx(e.m)}</span><br><span class="m">${e.met}${e.tr == null ? '' : `, 학습 점수 ${fx(e.tr)}`}</span></div>`;
     return [`<button class="ib" data-x="${l[i - 1]?.id || ''}" ${i ? '' : 'disabled'} aria-label="이전 실험">${I('prev')}</button><button class="ib" data-x="${l[i + 1]?.id || ''}" ${i < l.length - 1 ? '' : 'disabled'} aria-label="다음 실험">${I('next')}</button><h2>${e.id} ${name(e)}</h2>${pill(OC[e.o])}`,
     `<div class="db"><div class="l"><div class="fig" style="width:${g.w}px;height:${g.h}px">${g.html}</div></div><div class="d">
-${e.m == null ? `<div><h3>오류</h3><pre style="white-space:pre-wrap" data-ko>${e.err}</pre></div>` : e.ps ? `<div><span class="big">${fx(e.m)}</span><table><thead><tr><th>합친 실험</th><th class="r">${e.met}</th><th class="r">합친 뒤 차이</th><th></th></tr></thead><tbody>${e.ps.map(i => { const r = stat(E[i], e); return `<tr data-x="${i}"><td><button><b>${i}</b> ${name(E[i])}</button></td><td class="r">${E[i].m == null ? '실패' : fx(E[i].m)}</td><td class="r">${r.m == null ? '' : sg(r.m, e.m)}</td><td>${r.why ? '' : pill(OC[verdict(r, e)])}</td></tr>`; }).join('')}</tbody></table></div>` : p && p.m != null ? vs(e, p, r.apart || r.m == null ? '<b>직접 비교 불가</b>' : `<b class="${OC[e.o][1]}" style="font-size:20px">${sg(r.m, e.m)}</b>`) : head}${story(e)}${r && !r.why ? charts(e, p, e.ps ? `, 가장 좋은 ${jo(p.id, '과', '와')} 비교` : '') : ''}
+${e.o == 'unscored' ? '' : e.m == null ? `<div><h3>오류</h3><pre style="white-space:pre-wrap" data-ko>${e.err}</pre></div>` : e.ps ? `<div><span class="big">${fx(e.m)}</span><table><thead><tr><th>합친 실험</th><th class="r">${e.met}</th><th class="r">합친 뒤 차이</th><th></th></tr></thead><tbody>${e.ps.map(i => { const r = stat(E[i], e); return `<tr data-x="${i}"><td><button><b>${i}</b> ${name(E[i])}</button></td><td class="r">${E[i].m == null ? nil(E[i]) : fx(E[i].m)}</td><td class="r">${r.m == null ? '' : sg(r.m, e.m)}</td><td>${r.why ? '' : pill(OC[verdict(r, e)])}</td></tr>`; }).join('')}</tbody></table></div>` : p && p.m != null ? vs(e, p, r.apart || r.m == null ? '<b>직접 비교 불가</b>' : `<b class="${OC[e.o][1]}" style="font-size:20px">${sg(r.m, e.m)}</b>`) : head}${story(e)}${r && !r.why ? charts(e, p, e.ps ? `, 가장 좋은 ${jo(p.id, '과', '와')} 비교` : '') : ''}
 ${om.length ? `<div><h3>다른 지표</h3><dl class="kv">${om.map(([k, v]) => `<dt>${k}</dt><dd>${fx(v)}</dd>`).join('')}</dl></div>` : ''}
 <div class="acts2">${p ? `<button class="btn" data-cmp="${e.id},${p.id}">비교 화면</button>` : ''}<button class="btn" data-go="ontology-${e.id}">온톨로지에서 보기</button><button class="btn" data-kn="${e.id}">Wiki에 저장</button></div>
 <details><summary>설정과 코드</summary><dl class="kv">${Object.entries(e.cfg).map(([k, v]) => `<dt>${k}</dt><dd>${show(v)}</dd>`).join('')}${e.code?.script ? `<dt>파일</dt><dd>${e.code.script}</dd>` : ''}${e.code?.commit ? `<dt>커밋</dt><dd>${e.code.commit.slice(0, 10)}${e.code.uncommitted ? ' (커밋 안 된 변경 있음)' : ''}</dd>` : ''}<dt>기록</dt><dd>${e.src == 'reported' ? 'AI가 옮겨 적음' : '학습 코드가 직접 기록'}, ${day(e.at)}</dd></dl></details></div></div>`];
@@ -443,7 +451,7 @@ ${om.length ? `<div><h3>다른 지표</h3><dl class="kv">${om.map(([k, v]) => `<
     const fan = (n, out) => { n = innerWidth < 640 ? 1 : Math.min(n, 3); const w = n * 188 - 10, X = i => i * 188 + 89; return `<svg class="fan" width="${w}" height="36">${[...Array(n).keys()].map(i => line(out ? down(w / 2, 0, X(i), 36) : down(X(i), 0, w / 2, 36), 'trunk')).join('')}</svg>`; };
     const row = (l, b, last) => `<div class="ch"><div class="lb">${l}</div><div class="bd">${b}</div>${last ? `<div></div>${last}` : ''}</div>`, more = nextH.length + pr.length;
     return [`<h2 data-ko>${h.t}</h2>${pill(st)}`, `<div class="db one">
-${from.length ? row('출발점', from.map(p => n('w3', E[p].ps ? 'k2' : OC[E[p].o][1], E[p].ps ? 'merge' : OC[E[p].o][2], name(E[p]), `${p} ${E[p].m == null ? '실패' : fx(E[p].m)}`, `data-x="${p}"`)).join(''), fan(from.length)) : ''}
+${from.length ? row('출발점', from.map(p => n('w3', E[p].ps ? 'k2' : OC[E[p].o][1], E[p].ps ? 'merge' : OC[E[p].o][2], name(E[p]), `${p} ${E[p].m == null ? nil(E[p]) : fx(E[p].m)}`, `data-x="${p}"`)).join(''), fan(from.length)) : ''}
 ${row('가설', n('w1', 'k2', 'idea', own(h.t), h.why && own(h.why)) + `<div class="pre">${h.a.map(a => `<button data-go="ontology-${a}"><span>전제</span><b data-ko style="font-weight:400">${N[a].t}</b></button>`).join('')}</div>`, es.length ? fan(1) : '')}
 ${es.length ? row('실험', es.map(ex).join(''), fan(1)) + row('판정', n('w1', st[1], st[2], st[0], note ? own(note.t) : ''), more ? fan(more, more < 4) : '') : '<p class="m">아직 확인한 실험이 없습니다.</p>'}
 ${more ? row('다음', nextH.map(k => n('w3', HS[status(inDs(H[k]))][1], 'idea', own(H[k].t), '이어진 가설', `data-h="${k}"`)).join('') + pr.map(p => n('w3 dash', 'b', 'next', own(p.t), '제안', `data-p="${p.id}"`)).join(''), '') : ''}
@@ -627,6 +635,7 @@ document.addEventListener('click', ev => {
   if (b = q('[data-st]')) { const k = leads()[b.dataset.st], l = exps().filter(e => lead(e) == k); V.model = (l.find(e => e.m != null) || l[0]).id; return render(); }
   if (q('#mix')) { const ps = [V.A, V.B], go = () => { V.runs = 'graph'; goto('runs'); toast('실험 그래프에 합치기 제안을 넣었습니다'); }; return D.P.some(p => p.ps && !p.run.length && [...p.ps].sort().join() == [...ps].sort().join()) ? go() : post('propose', { title: ps.join(' + ') + ' 합치기', why: '', ev: ps, ps }, go); }
   if (q('#pro')) { V.pro = !V.pro; return render(); }
+  if (q('#lns')) { V.ln = !V.ln; return render(); }
   if (q('#ref')) { V.ref = !V.ref; return render(); }
   if (q('#swap')) { [V.A, V.B] = [V.B, V.A]; return render(); }
   if (q('#send')) return open('t');

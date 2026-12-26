@@ -87,6 +87,8 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 
 - **바꾼 설정은 자동으로 찾는다.** `parent`의 설정과 비교한다. 한 번에 하나만 바꿔야 무엇 때문인지 알 수 있다.
 - **여러 실험을 합쳤으면 `parent` 대신 `combines`를 준다.** `combines=["exp-002", "exp-005"]`처럼 둘 이상 넣고, 다수결이나 평균 같은 방법은 `config`에 적는다. 모든 재료와 비교하고, 평균이 가장 좋은 재료를 기준으로 개선 여부와 가설을 판정한다.
+- **점수를 내지 않는 실험은 `run.score` 대신 `run.finding("알게 된 것")`을 쓴다.** 데이터 분석이나 점검이 여기에 든다. "점수 없음"으로 표시하고 비교와 최고 점수에서 뺀다. `metric`은 생략할 수 있다.
+- **비교 기준이 아닌 앞 실험은 `links`로 잇는다.** `links={"motivated_by": ["exp-001"]}`처럼 쓴다. 종류는 아래 표에 있다.
 - **안에서 오류가 나면 실패한 실험으로 남는다.** Ctrl+C로 멈춘 것은 남기지 않는다.
 - **저장이 거부돼도 점수를 잃지 않는다.** 넣은 값을 `.mlgraph/unsaved/`에 두고 이유를 알려준다.
 - 이미 점수가 있으면 `mlgraph.log(scores=[...], seeds=[...], ...)`로 한 번에 남긴다.
@@ -98,6 +100,16 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 | `margin` | 이보다 작은 차이는 의미 없다고 보는 크기. 한 번 정하면 다음 실험이 물려받는다 |
 | `higher_is_better` | 점수 이름으로 방향을 알 수 없을 때만 준다 |
 | `hypothesis`, `proposal` | 확인하는 가설과 따르는 제안의 id |
+
+| `links`의 종류 | 뜻 |
+|---|---|
+| `builds_on` | 앞 실험이 만든 코드, 모델, 예측을 이어받음. 실험 그래프에 점선으로 나온다 |
+| `motivated_by` | 앞 실험의 결과를 보고 시작함 |
+| `borrows_from` | 앞 실험의 방법만 가져옴 |
+| `audits` | 앞 실험이 맞는지 점검함 |
+| `refers_to` | 그 밖의 참고 |
+
+`parent`는 점수를 비교할 기준이라 데이터와 지표가 같아야 한다. `links`는 비교와 판정에 쓰지 않으므로 달라도 된다.
 
 `fixed`의 구간은 초기값에 따른 흔들림만 담는다. 시험 데이터를 바꿨을 때의 흔들림은 들어 있지 않다.
 
@@ -122,7 +134,8 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 | `search_experiments` | 바꾼 설정, 쓴 설정, 점수 기준, 판정, 과적합 순 등으로 찾기 |
 | `get_experiment` | 시드별 점수, 해석, 층 구조, 이 실험을 근거로 든 글 |
 | `compare_experiments` | 아무 두 실험의 점수, 설정, 층 구조 비교 |
-| `record_experiment` | 이미 끝난 실험을 옮겨 적기 |
+| `record_experiment` | 이미 끝난 실험을 옮겨 적기. 점수가 없는 실험도 적을 수 있다 |
+| `link_experiments` | 이미 기록한 두 실험을 동기, 기법 차용처럼 점수 비교가 아닌 관계로 잇기 |
 | `add_interpretation` | 실험 하나의 해석. 한 줄과 자세한 글로 남긴다 |
 | `write_summary` | 데이터 하나의 실험 전체를 오른 것, 떨어진 것, 효과 없던 것, 아직 모르는 것으로 요약. 화면의 첫 글이다 |
 | `add_hypothesis`, `add_lesson`, `add_proposal` | 가설, 결론, 다음 제안 |
@@ -138,8 +151,8 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 - 차이, 구간, 가설 판정은 서버가 계산한다. AI가 판정을 써 넣을 수 없다.
 - 결론과 제안은 결과가 있는 실험을 근거로 대야 저장된다. 가설에 대한 결론은 그 가설을 확인한 실험을 모두 근거에 넣어야 한다.
 - 해석에는 AI가 썼다고 표시한다. 다시 쓰면 새 해석이 이전 것을 대신하고, 이전 것은 이력으로 남는다. 실험을 지우면 그 실험의 해석도 지워진다.
-- 해석이 없는 실험은 `overview`의 빈틈에 나온다. 내용이 맞는지는 서버가 확인하지 못한다.
-- AI에게는 고치거나 지우는 도구를 주지 않는다. 잘못된 기록은 사람이 `mlgraph remove <id>`로 지운다.
+- 해석이 없는 실험은 `overview`의 빈틈에 나온다. 점수 없는 실험은 알게 된 것이 이미 글이라 뺀다. 내용이 맞는지는 서버가 확인하지 못한다.
+- AI에게는 고치거나 지우는 도구를 주지 않는다. 잘못된 기록은 사람이 `mlgraph remove <id>`로, 잘못 이은 연결은 `mlgraph unlink <id> <종류> <앞선 id>`로 지운다.
 
 `add_user_opinion`에 실제로 사용자가 한 말만 넣는지는 AI가 지침을 따르는 데 달려 있다. 쓰기 도구는 앱에서 매번 확인하고 허락하는 편이 안전하다.
 

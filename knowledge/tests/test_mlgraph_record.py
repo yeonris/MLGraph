@@ -8,7 +8,7 @@ import pytest
 import mlgraph
 from mlgraph import query
 from mlgraph.project import find_project, open_store
-from mlgraph.record import add_hypothesis, add_interpretation, add_lesson, add_proposal, contrast, flatten, record_experiment, remove
+from mlgraph.record import add_hypothesis, add_interpretation, add_lesson, add_link, add_proposal, contrast, flatten, record_experiment, remove, remove_link
 from mlgraph_knowledge.ingest import ingest
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
@@ -383,3 +383,109 @@ def test_removing_an_experiment_removes_its_interpretations_only(db):
     assert query.rows(db)[1].reading.title == "남는 글" and not db.db.execute("PRAGMA foreign_key_check").fetchall()
     remove(db, "int-3")
     assert query.rows(db)[1].reading is None
+
+
+# 점수 없는 실험과 비교가 아닌 연결 ------------------------------------------
+
+
+def test_experiment_without_a_score_is_not_a_failure(db):
+    done = record_experiment(db, dataset="d", config={"what": "eda"}, finding="결측은 겨울에 몰려 있다\n자세한 글", other_metrics={"missing": 0.12})
+    r = query.rows(db)[0]
+    assert r.result["status"] == r.result["outcome"] == "unscored" and "mean" not in r.result and "metric" not in r.result
+    assert r.node.title == "d: 결측은 겨울에 몰려 있다" and "결측은 겨울" in done["text"] and not done["warnings"]
+    assert "다른 지표: missing 0.12" in query.experiment(db, "exp-001")
+    assert record_experiment(db, dataset="d", config={"what": "eda"}, finding="결측은 겨울에 몰려 있다\n자세한 글")["duplicate"]
+    assert not record_experiment(db, dataset="d", config={"what": "eda"}, finding="다른 결론")["duplicate"]
+    assert "조건에 맞는 실험 2개" in query.search(db, outcome="unscored") and "없습니다" in query.search(db, outcome="failed")
+    assert add_lesson(db, "겨울을 따로 본다", ["exp-001"])[0] == "les-1"
+    seen = query.overview(db)
+    assert "점수 없음 2" in seen and "평균 1위" not in seen and "해석이 없는" not in seen
+
+
+def test_score_after_an_unscored_parent_is_not_compared(db):
+    hyp, _ = add_hypothesis(db, "오른다", "improve")
+    record_experiment(db, dataset="d", config={"lr": 1}, finding="메모", hypothesis=hyp)
+    assert query.rows(db)[0].verdict == "inconclusive"
+    done = base(db, parent="exp-001")
+    r = query.rows(db)[-1]
+    assert r.result["outcome"] == "baseline" and "diff" not in r.result and "exp-001에 점수가 없어" in done["text"] and "실패" not in done["text"]
+    record_experiment(db, dataset="d", config={"lr": 2}, finding="차이만 적음", parent="exp-002")
+    kid = query.rows(db)[-1].result
+    assert kid["metric"] == "auc" and kid["margin"] == 0.01 and "diff" not in kid
+    assert "점수가 없는 실험이 있어" in query.compare(db, "exp-003", "exp-002")
+    mix = base(db, config={"lr": 3}, scores=scores(0.9, 3), combines=["exp-001", "exp-002"])
+    assert query.rows(db)[-1].parent == "exp-002" and any("exp-001은(는) 점수가 없는" in w for w in mix["warnings"])
+
+
+@pytest.mark.parametrize("bad", [
+    {"finding": " "}, {"finding": "a", "scores": [1.0]}, {"finding": "a", "error": "b"}, {"finding": "a", "seeds": [1]}, {"finding": "a", "train_scores": [1.0]}, {},
+    {"finding": "a", "links": {"likes": ["exp-001"]}}, {"finding": "a", "links": {"audits": ["exp-009"]}}, {"finding": "a", "links": {"audits": ["exp-002"]}},
+])
+def test_bad_unscored_input_leaves_nothing(db, bad):
+    base(db)
+    before = count(db)
+    with pytest.raises(OntologyError):
+        record_experiment(db, **{"dataset": "d", "metric": "auc", "config": {"x": 1}, **bad})
+    assert count(db) == before
+
+
+def test_links_do_not_touch_the_comparison(db):
+    base(db)
+    base(db, dataset="다른 데이터", metric="rmse", config={"m": 1})
+    base(db, config={"lr": 1}, scores=scores(0.9), parent="exp-001", links={"motivated_by": ["exp-002"], "builds_on": "exp-001"})
+    r = query.rows(db)[-1]
+    assert r.parents == ["exp-001"] and r.result["outcome"] == "improved"
+    assert r.links == [("builds_on", "exp-001", ""), ("motivated_by", "exp-002", "")]
+    assert add_link(db, "exp-003", "borrows_from", "exp-002", "손실 함수") and not add_link(db, "exp-003", "borrows_from", "exp-002")
+    assert "기법 차용 exp-002(손실 함수)" in query.experiment(db, "exp-003") and "이 실험을 가리키는 연결: 동기 exp-003; 기법 차용 exp-003" in query.experiment(db, "exp-002")
+    assert "점수 비교가 아닌 연결: 이어받음 1, 동기 1, 기법 차용 1" in query.overview(db)
+    for args, why in ((("exp-003", "compared_to", "exp-001"), "연결 종류"), (("exp-003", "audits", "exp-003"), "자기 자신"), (("exp-003", "audits", "hyp-1"), "기록에 없습니다")):
+        with pytest.raises(OntologyError, match=why):
+            add_link(db, *args)
+    with pytest.raises(OntologyError, match="exp-003"):
+        remove(db, "exp-002")
+    for kind in ("motivated_by", "borrows_from"):
+        remove_link(db, "exp-003", kind, "exp-002")
+    assert "exp-002" in remove(db, "exp-002")
+    with pytest.raises(OntologyError, match="연결이 없습니다"):
+        remove_link(db, "exp-003", "audits", "exp-001")
+    with pytest.raises(OntologyError, match="연결 종류"):
+        remove_link(db, "exp-003", "compared_to", "exp-001")
+
+
+def test_baseline_is_not_called_confirmed(db):
+    """앞 실험 없이 저장한 실험은 나아졌다고 확인된 것이 아니다."""
+    base(db, scores=[0.5], seeds=None)
+    base(db, scores=[0.7], seeds=None, config={"lr": 1})
+    base(db, scores=[0.9], seeds=None, config={"lr": 2}, parent="exp-001")
+    assert "평균 1위 exp-003" in query.overview(db) and "확인된 것" not in query.overview(db)
+    base(db, dataset="e", scores=scores(0.8))
+    base(db, dataset="e", scores=scores(0.9), config={"lr": 3}, parent="exp-004")
+    base(db, dataset="e", scores=[0.99], seeds=None, config={"lr": 4}, parent="exp-004")
+    assert "나아졌다고 확인된 것 중 1위 exp-005" in query.overview(db)
+
+
+def test_old_database_learns_the_new_links(tmp_path):
+    """이전 판이 만든 파일도 그대로 열어 쓴다."""
+    with open_store(tmp_path, create=True) as s:
+        base(s)
+        s.db.execute("DELETE FROM relation_rules WHERE rel IN ('builds_on', 'motivated_by', 'borrows_from', 'audits', 'refers_to')")
+    with open_store(tmp_path) as s:
+        record_experiment(s, dataset="d", config={}, finding="점검함", links={"audits": ["exp-001"]})
+        assert s.out("exp-002", "audits") == ["exp-001"]
+
+
+def test_run_records_a_finding(tmp_path):
+    with mlgraph.run(project=tmp_path, dataset="d", config={"what": "eda"}, quiet=True) as r:
+        r.finding("열 두 개가 같다")
+        with pytest.raises(ValueError):
+            r.score(0, 0.5)
+    with pytest.raises(RuntimeError), mlgraph.run(project=tmp_path, dataset="d", metric="auc", config={}, quiet=True) as r:
+        r.finding("절반만 봄")
+        raise RuntimeError("멈춤")
+    with pytest.raises(ValueError, match="run.finding"), mlgraph.run(project=tmp_path, dataset="d", metric="auc", config={}) as r:
+        pass
+    with open_store(tmp_path) as s:
+        a, b = query.rows(s)
+    assert a.result["finding"] == "열 두 개가 같다" and a.node.data["source"] == "code"
+    assert b.result["status"] == "failed" and "절반만 봄" in b.result["error"]

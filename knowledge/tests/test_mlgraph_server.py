@@ -45,7 +45,7 @@ def test_tools_are_labelled(project):
     _, tools, instructions = talk(project)
     hints = {t.name: t.annotations.read_only_hint for t in tools.tools}
     assert {n for n, ro in hints.items() if ro} == {"overview", "search_experiments", "get_experiment", "compare_experiments", "search_wiki", "read_wiki_page", "open_project"}
-    assert {n for n, ro in hints.items() if not ro} == {"record_experiment", "add_hypothesis", "add_interpretation", "add_lesson", "add_proposal", "add_user_opinion", "write_summary",
+    assert {n for n, ro in hints.items() if not ro} == {"record_experiment", "link_experiments", "add_hypothesis", "add_interpretation", "add_lesson", "add_proposal", "add_user_opinion", "write_summary",
                                                         "save_wiki_evidence", "check_wiki_evidence", "write_wiki_page"}
     assert "mlgraph.run" in instructions and all(t.description for t in tools.tools)
 
@@ -88,6 +88,27 @@ def test_combining_through_the_tool(project):
     assert [e for e, _ in out] == [False] * 5 + [True]
     assert "가장 좋은 exp-002보다 +0.05" in out[3][1] and "지지함" in out[3][1] and "합친 실험: exp-002, exp-001" in out[4][1]
     assert "combines" in instructions and "둘 이상" in out[5][1]
+
+
+def test_unscored_and_links_through_the_tool(project):
+    out, *_ = talk(
+        project,
+        ("record_experiment", dict(dataset="churn", config={"what": "eda"}, finding="행 절반이 겹친다")),
+        ("record_experiment", {**BASE, "links": {"motivated_by": ["exp-001"]}}),
+        ("link_experiments", {"id": "exp-002", "kind": "builds_on", "target": "exp-001", "note": "정리한 데이터"}),
+        ("link_experiments", {"id": "exp-002", "kind": "builds_on", "target": "exp-001"}),
+        ("get_experiment", {"id": "exp-002"}), ("search_experiments", {"outcome": "unscored"}),
+        ("link_experiments", {"id": "exp-002", "kind": "compared_to", "target": "exp-001"}),
+        ("record_experiment", dict(dataset="churn", config={})),
+    )
+    texts = [t for _, t in out]
+    assert [e for e, _ in out] == [False] * 6 + [True] * 2, out
+    assert "점수 없음" in texts[0] and "add_interpretation" not in texts[0] and "이미 있어" in texts[3]
+    assert "이어받음 exp-001(정리한 데이터); 동기 exp-001" in texts[4] and "행 절반이 겹친다" in texts[5] and "finding" in texts[7]
+    with open_store(project) as s:
+        assert {e.provenance for e in s.edges(rel="builds_on") + s.edges(rel="motivated_by")} == {"llm"}
+    assert main(["unlink", "exp-002", "builds_on", "exp-001", "--project", str(project)]) == 0
+    assert main(["unlink", "exp-002", "builds_on", "exp-001", "--project", str(project)]) == 2
 
 
 def test_interpretation_through_the_tool(project):

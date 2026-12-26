@@ -83,7 +83,7 @@ scikit-learn 내장 데이터 두 개로 실제 실험 29개를 시드 20개씩 
 
 ## 스키마
 
-SQLite 하나에 노드 7종과 관계 12종을 둔다. 정의는 [schema.py](mlgraph_knowledge/schema.py), 규칙은 [store.py](mlgraph_knowledge/store.py)에 있다.
+SQLite 하나에 노드 7종과 관계 17종을 둔다. 정의는 [schema.py](mlgraph_knowledge/schema.py), 규칙은 [store.py](mlgraph_knowledge/store.py)에 있다.
 
 | 노드 | 뜻 | 출처 |
 |---|---|---|
@@ -99,6 +99,7 @@ SQLite 하나에 노드 7종과 관계 12종을 둔다. 정의는 [schema.py](ml
 | evidence | 교훈, 제안 → 근거 실험 |
 | about, supersedes | 교훈 → 대상 가설, 이전 교훈 |
 | leads_to | 교훈 → 제안 → 실험 (다음으로 이어짐) |
+| builds_on, motivated_by, borrows_from, audits, refers_to | 실험 → 앞선 실험 (이어받음, 동기, 기법 차용, 점검, 참고). 점수를 비교하지 않으며 비교 시험의 기록에는 없다 |
 
 다음 규칙은 DB 트리거와 제약으로 지키므로 SQL로 직접 써도 어길 수 없다.
 

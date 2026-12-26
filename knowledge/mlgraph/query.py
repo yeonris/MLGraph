@@ -7,7 +7,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 
-from mlgraph_knowledge.schema import OUTCOMES, PROVENANCE, VERDICTS, Node
+from mlgraph_knowledge.schema import LINKS, OUTCOMES, PROVENANCE, VERDICTS, Node
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
 from .layers import outline
@@ -27,6 +27,7 @@ class Row:
     hypothesis: Node | None = None
     verdict: str | None = None
     reading: Node | None = None  # 이 실험의 해석
+    links: list[tuple[str, str, str]] = field(default_factory=list)  # (종류, 앞선 실험, 메모). 점수 비교가 아닌 연결
 
     @property
     def id(self) -> str:
@@ -61,13 +62,17 @@ class Row:
 
 def rows(store: OntologyStore) -> list[Row]:
     out, read = [], interpretations(store)
+    links: dict[str, list[tuple[str, str, str]]] = {}
+    for kind in LINKS:
+        for e in store.edges(rel=kind):
+            links.setdefault(e.src, []).append((kind, e.dst, e.data.get("note", "")))
     for n in store.nodes("experiment"):
         res = store.get(store.one(n.id, "produced"))
         hyp = store.one(n.id, "tests")
         out.append(Row(n, res.data, res.body, [store.get(c).data for c in store.out(n.id, "applies")],
                        store.out(n.id, "compared_to"), store.get(hyp) if hyp else None,
                        next((e.rel for e in store.edges(src=res.id, dst=hyp) if e.rel in VERDICTS), None) if hyp else None,
-                       next(iter(read.get(n.id, [])), None)))
+                       next(iter(read.get(n.id, [])), None), links.get(n.id, [])))
     return out
 
 
@@ -168,6 +173,14 @@ def experiment(store: OntologyStore, exp_id: str) -> str:
         out += [f"  {against_text(c)}" + (f", 95% 구간 {num(c['ci'][0], True)} ~ {num(c['ci'][1], True)}" if c.get("ci") else "") for c in res.get("combined", [])]
     elif r.parent:
         out.append(f"앞 실험: {r.parent}, 바꾼 것: {'; '.join(map(change_title, r.changes)) or '없음'}")
+    def linked(found: list[tuple[str, str, str]]) -> str:
+        return "; ".join(f"{LINKS[k]} " + ", ".join(i + (f"({note})" if note else "") for kind, i, note in found if kind == k)
+                         for k in LINKS if any(kind == k for kind, *_ in found))
+
+    if r.links:
+        out.append(f"이어진 앞선 실험(점수 비교 아님): {linked(r.links)}")
+    if back := [(k, x.id, note) for x in all_rows.values() for k, i, note in x.links if i == exp_id]:
+        out.append(f"이 실험을 가리키는 연결: {linked(back)}")
     if r.hypothesis:
         out.append(f"가설: {r.hypothesis.id} {r.hypothesis.title} → {VERDICTS[r.verdict]}")
     if n := r.reading:
@@ -233,11 +246,13 @@ def overview(store: OntologyStore) -> str:
         for metric in dict.fromkeys(r.result["metric"] for r in rs if "mean" in r.result):
             done = [r for r in rs if r.result.get("metric") == metric and r.goodness is not None]
             top = max(done, key=lambda r: r.goodness)
-            sure = max((r for r in done if r.result["outcome"] in ("baseline", "improved")), key=lambda r: r.goodness, default=None)
+            sure = max((r for r in done if r.result["outcome"] == "improved"), key=lambda r: r.goodness, default=None)
             out.append(f"  {metric} 평균 1위 {top.id} {num(top.result['mean'])}" + (
                 f", 앞 실험보다 나아졌다고 확인된 것 중 1위 {sure.id} {num(sure.result['mean'])}" if sure and sure is not top else ""))
             if not any(r.result.get("margin") for r in done):
                 gaps.append(f"{name}의 {metric}: 의미 있는 차이의 크기(margin)를 정하지 않음")
+        if ties := Counter(k for r in rs for k, *_ in r.links):
+            out.append("  점수 비교가 아닌 연결: " + ", ".join(f"{LINKS[k]} {ties[k]}" for k in LINKS if ties[k]))
         values: dict[str, list[str]] = {}
         for r in rs:
             for k, v in r.config.items():
@@ -279,7 +294,7 @@ def overview(store: OntologyStore) -> str:
         for value, head in (("go", "사용자가 화면에서 실행하기로 고른 제안"), ("", "아직 하지 않은 제안"), ("drop", "사용자가 보류한 제안. 다시 권하지 않는다")):
             if some := [p for p in todo if picked.get(p.id, ("",))[0] == value]:
                 out += [f"{head} {len(some)}개:", *("  " + c + (f" | 사용자의 말: {picked[p.id][1]}" if picked.get(p.id, ("", ""))[1] else "") for p, c in zip(some, _claims(store, some[:10])))]
-    if silent := [r.id for r in all_rows if not r.reading]:
+    if silent := [r.id for r in all_rows if not r.reading and "finding" not in r.result]:
         gaps.append(f"해석이 없는 실험 {len(silent)}개: {', '.join(silent[-10:])}" + (" (최근 10개만)" if len(silent) > 10 else ""))
     if untold:
         gaps.append(f"실험은 있는데 결론이 없는 가설: {', '.join(untold)}")

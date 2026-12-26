@@ -105,7 +105,7 @@ def _evidence(project: Path, ids: Sequence[str], completed: bool = False) -> lis
                 raise OntologyError(f"근거 실험 {i}이(가) 이 프로젝트의 기록에 없습니다")
             res = store.get(store.one(i, "produced"))
             if completed and res.data["status"] != "completed":
-                raise OntologyError(f"{i}은(는) 실패한 실험이라 맞는지 확인하는 근거가 될 수 없습니다")
+                raise OntologyError(f"{i}은(는) {'실패한' if res.data['status'] == 'failed' else '점수가 없는'} 실험이라 맞는지 확인하는 근거가 될 수 없습니다")
             size = ", ".join(f"{t} {res.data[k]}행" for t, k in (("학습", "n_train"), ("시험", "n_test")) if res.data.get(k))
             out.append({"id": i, "title": known[i].title, "text": res.body + (f" ({size})" if size else "")})
     return out

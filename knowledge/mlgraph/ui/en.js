@@ -198,6 +198,20 @@ Wiki에 저장|Save to wiki
 맞는 항목이 없습니다|Nothing matches
 다음 실험에 넣었습니다|Added to next experiments
 점수 없음|no score
+불분명, 차이 없음, 점수 없음|Unclear, no difference, no score
+동기와 기법 연결|Motivation and method links
+동기, 기법, 점검|Motivation, method, audit
+이어받은 실험|Builds on
+이 실험을 이어받은 실험|Built on by
+동기가 된 실험|Motivated by
+이 실험이 동기가 된 실험|Motivated
+기법을 가져온 실험|Borrows from
+이 기법을 쓴 실험|Method used in
+점검한 실험|Audits
+이 실험을 점검한 실험|Audited by
+참고한 실험|Refers to
+이 실험을 참고한 실험|Referred to by
+점수가 없는 실험이 있어 비교할 수 없습니다|One of the experiments has no score, so they cannot be compared
 표|Table
 차이|Difference
 실행|Run
@@ -292,11 +306,11 @@ MLGraph에 기록된 아래 제안을 실행하고 결과를 기록해 줘.|Run 
 . 점수 차이를 모델 차이로 볼 수 없습니다.|. The score gap cannot be read as a gap between models.
 빈칸을 채워 주세요|Fill in the empty fields
 아직 실험이 없는 가설에는 의견을 남길 수 없습니다|You can only comment on a hypothesis that has been tested`.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; }));
-const few = { 실험: 'Experiment', 가설: 'Hypothesis' }, EO = '개선|악화|차이 없음|불분명|실패|새 기준|기준|제안', low = s => tr(s).toLowerCase(), many = (n, w) => `${n} ${w}${n == 1 ? '' : 's'}`;
+const few = { 실험: 'Experiment', 가설: 'Hypothesis' }, EO = '개선|악화|차이 없음|불분명|실패|점수 없음|새 기준|기준|제안', low = s => tr(s).toLowerCase(), many = (n, w) => `${n} ${w}${n == 1 ? '' : 's'}`;
 const EP = [
   [/^앞 실험 (\S+)보다 (\S+), (.+)$/, (_, i, d, o) => `${d} against ${i}, ${low(o)}`], [/^AI 지시문 ?(\d*)건?$/, (_, n) => 'Instructions for the AI' + (n && ', ' + n)],
   [/^이 글을 쓴 뒤의 실험 (\d+)개는 들어 있지 않습니다\.$/, (_, n) => `${many(n, 'later experiment')} not included.`],
-  [/^(?:조건이 다른 (\d+)개)?(?:와 )?(?:실패한 (\d+)개)?는 뺐습니다$/, (_, a, b) => [a && `${a} under other conditions`, b && `${b} failed`].filter(Boolean).join(' and ') + ' left out'],
+  [/^(?:조건이 다른 (\d+)개)?(?:, )?(?:실패한 (\d+)개)?(?:, )?(?:점수 없는 (\d+)개)?는 뺐습니다$/, (_, a, b, c) => [a && `${a} under other conditions`, b && `${b} failed`, c && `${c} without a score`].filter(Boolean).join(', ') + ' left out'],
   [/^나머지 (\d+)개 보기$/, 'Show the other $1'],
   [/^평균은 (\S+) (.+)\((\S+)\)이 더 좋습니다\. 하지만 개선이 확인된 (\S+?)[을를] 골랐습니다\.$/, (_, i, n, m, b) => `${i} ${tr(n)} has a better mean (${m}), but ${b} with its confirmed gain is shown.`],
   [/^평균은 (\S+) (.+)\((\S+)\)이 더 좋습니다\. 하지만 확실히 나아진 실험이 없어 기준인 (\S+?)[을를] 골랐습니다\.$/, (_, i, n, m, b) => `${i} ${tr(n)} has a better mean (${m}), but no gain is confirmed, so the baseline ${b} is shown.`],
@@ -342,6 +356,7 @@ function repeatEn(e) {
   return e.split == 'fixed' ? `Trained ${t} on the same split${r ? ` of ${r}` : ''}.` : r ? `The data was split into ${r} ${t}.` : `Trained ${t}.`;
 }
 function didEn(e) {
+  if (e.o == 'unscored' && !e.p) return '';
   if (e.ps) return `Combined the results of ${e.ps.join(', ')}. ${repeatEn(e)}`;
   if (!e.p) return `Trained a ${tr(recipe(e))} model. ${repeatEn(e)}`;
   const v = x => tr(show(x)).toLowerCase(), one = c => c.a === false && c.b === true ? `turned ${c.k} on` : c.a === true && c.b === false ? `turned ${c.k} off` : c.b == null ? `removed ${c.k} (${show(c.a)})` : c.a == null ? `set ${c.k} to ${show(c.b)}` : `changed ${c.k} from ${show(c.a)} to ${show(c.b)}`;
@@ -349,9 +364,9 @@ function didEn(e) {
   return `Starting from ${e.p} (${tr(name(E[e.p]))}), ${t} ${repeatEn(e)}`;
 }
 function gotEn(e) {
-  const p = E[e.p]; if (e.m == null) return 'The run stopped, so there is no score.';
+  const p = E[e.p]; if (e.o == 'unscored') return found(e, 'This experiment has no score.'); if (e.m == null) return 'The run stopped, so there is no score.';
   const less = e.hi ? '' : ' Lower is better.', at = `Mean ${e.met} is ${fx(e.m)}.${less}`;
-  if (!p) return at; if (p.m == null) return `${at} ${p.id} before it failed, so there is no score to compare with.`;
+  if (!p) return at; if (p.m == null) return p.o == 'unscored' ? `${at} ${p.id} before it has no score, so they were not compared.` : `${at} ${p.id} before it failed, so there is no score to compare with.`;
   if (e.o == 'rebase') return `${at} ${tr(e.why)}, so it cannot be compared directly with ${p.id}. It becomes a new baseline.`;
   const r = stat(p, e), move = `${e.ps ? `Compared with ${p.id}, the part with the best mean. ` : ''}Mean ${e.met} ${e.d ? `${e.d > 0 ? 'rose' : 'fell'} by ${fx(Math.abs(e.d), e.m)}, from ${fx(p.m)} to ${fx(e.m)}` : `stayed at ${fx(e.m)}`}.${less} `;
   if (r.why) return `${move}${tr(r.why)}, so chance cannot be ruled out.`;

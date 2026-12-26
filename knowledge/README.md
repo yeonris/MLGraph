@@ -85,7 +85,7 @@ Verdicts use a 95% confidence interval corrected for training data that overlaps
 
 ## Schema
 
-One SQLite file holds 7 node types and 12 relations. The definitions are in [schema.py](mlgraph_knowledge/schema.py) and the rules in [store.py](mlgraph_knowledge/store.py).
+One SQLite file holds 7 node types and 17 relations. The definitions are in [schema.py](mlgraph_knowledge/schema.py) and the rules in [store.py](mlgraph_knowledge/store.py).
 
 | Node | Meaning | Source |
 |---|---|---|
@@ -101,6 +101,7 @@ One SQLite file holds 7 node types and 12 relations. The definitions are in [sch
 | evidence | Lesson, proposal → supporting experiment |
 | about, supersedes | Lesson → its hypothesis, the earlier lesson |
 | leads_to | Lesson → proposal → experiment |
+| builds_on, motivated_by, borrows_from, audits, refers_to | Experiment → earlier experiment. No scores are compared, and the comparison test records contain none |
 
 Database triggers and constraints enforce these rules, so writing SQL directly cannot break them.
 

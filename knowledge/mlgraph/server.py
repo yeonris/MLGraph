@@ -13,7 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from mlgraph_knowledge.schema import VERDICTS
+from mlgraph_knowledge.schema import LINKS, VERDICTS
 from mlgraph_knowledge.store import OntologyStore
 
 from . import query, record, shared, wiki
@@ -34,6 +34,8 @@ MLGraph는 이 프로젝트의 모델 실험 기록이다. 무엇을 왜 바꿨�
         run.model(model, sample=x[:2])   # sample은 PyTorch에서만 필요
   시드마다 데이터를 다시 나누면 그대로 두고, 시험 데이터를 고정하고 초기값만 바꾸면 split="fixed"를 준다.
 - record_experiment는 이미 끝난 실험의 점수를 옮겨 적을 때만 쓴다. 출력이나 파일에서 직접 본 점수만 적고, 추정하거나 지어내지 않는다. 같은 실험을 코드가 이미 기록했다면 부르지 않는다.
+- 데이터 분석, 점검, 차이만 남은 실험처럼 점수가 없는 것은 scores 대신 finding에 알게 된 것을 적는다. 실패가 아니면 error에 적지 않는다. 학습 코드에서는 run.score 대신 run.finding("...")을 쓴다.
+- parent는 점수를 비교할 기준 하나다. 비교 기준이 아닌데 이어진 실험은 links나 link_experiments로 남긴다. builds_on은 앞 실험이 만든 것을 이어받음, motivated_by는 그 결과를 보고 시작함, borrows_from은 방법만 가져옴, audits는 앞 실험을 점검함, refers_to는 그 밖의 참고다.
 - 한 번에 설정 하나만 바꾸고 parent를 정해야 무엇 때문인지 알 수 있다. 확인할 생각이 있으면 실험 전에 add_hypothesis로 남긴다.
 - 다수결, 평균, 스태킹처럼 여러 실험을 합친 실험은 parent 대신 combines=["exp-002", "exp-005"]를 주고, 합친 방법을 config에 적는다. 모든 재료와 비교하고, 평균이 가장 좋은 재료보다 나은지로 판정한다.
 - 합쳐 볼 만하다고 생각하면 add_proposal의 evidence에 재료 실험을 모두 넣는다. 사용자가 합치자고 했으면 add_hypothesis(from_user=true)로 남기고 실험과 잇는다.
@@ -58,6 +60,7 @@ READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 
 Ids = Annotated[list[str], Field(min_length=1, description="근거가 되는 실험 id. 예: ['exp-003']")]
+Link = Literal["builds_on", "motivated_by", "borrows_from", "audits", "refers_to"]
 Scalar = str | int | float | bool | None
 
 
@@ -139,8 +142,8 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         dataset: Annotated[str | None, Field(description="데이터 이름")] = None,
         changed: Annotated[str | None, Field(description="앞 실험에서 바꾼 설정 이름. 예: 'lr'. 여러 실험을 합친 실험은 'combines'")] = None,
         uses: Annotated[dict[str, Scalar] | None, Field(description="실험이 쓴 설정과 값. 예: {'model': 'lightgbm'}")] = None,
-        outcome: Annotated[Literal["baseline", "improved", "worsened", "equivalent", "unclear", "failed"] | None,
-                           Field(description="앞 실험과 비교한 결과")] = None,
+        outcome: Annotated[Literal["baseline", "improved", "worsened", "equivalent", "unclear", "failed", "unscored"] | None,
+                           Field(description="앞 실험과 비교한 결과. 점수를 내지 않은 실험은 unscored")] = None,
         verdict: Annotated[Literal["supports", "refutes", "inconclusive"] | None, Field(description="가설 판정")] = None,
         hypothesis: Annotated[str | None, Field(description="가설 id")] = None,
         text: Annotated[str | None, Field(description="제목, 메모, 결과, 설정, 해석에서 찾을 글자")] = None,
@@ -176,8 +179,10 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         train_scores: Annotated[list[float] | None, Field(description="반복마다의 학습 점수")] = None,
         other_metrics: Annotated[dict[str, float] | None, Field(description="함께 남길 다른 지표의 평균")] = None,
         error: Annotated[str | None, Field(description="실행이 실패했을 때의 오류. scores 대신 준다")] = None,
+        finding: Annotated[str | None, Field(description="데이터 분석이나 점검처럼 점수를 내지 않은 실험에서 알게 된 것. scores 대신 준다. 숫자가 있으면 other_metrics에도 적는다")] = None,
         parent: Annotated[str | None, Field(description="비교할 앞 실험 id")] = None,
         combines: Annotated[list[str] | None, Field(description="여러 실험의 결과를 합친 실험이면 재료가 된 실험 id를 둘 이상. parent 대신 준다")] = None,
+        links: Annotated[dict[Link, list[str]] | None, Field(description="점수 비교가 아닌 연결. 예: {'motivated_by': ['exp-001']}")] = None,
         hypothesis: Annotated[str | None, Field(description="확인하려던 가설 id")] = None,
         proposal: Annotated[str | None, Field(description="이 실험이 따른 제안 id")] = None,
         note: Annotated[str, Field(description="설정만으로 알 수 없는 것")] = "",
@@ -193,11 +198,23 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         with store(create=True) as s:
             done = record.record_experiment(
                 s, dataset=dataset, config=config, metric=metric, scores=scores, seeds=seeds, train_scores=train_scores,
-                other_metrics=other_metrics, error=error, parent=parent, combines=combines, hypothesis=hypothesis, proposal=proposal, note=note,
+                other_metrics=other_metrics, error=error, finding=finding, parent=parent, combines=combines, links=links, hypothesis=hypothesis, proposal=proposal, note=note,
                 higher_is_better=higher_is_better, margin=margin, n_train=n_train, n_test=n_test, split=split,
                 structure=structure, source="reported", recorder=client)
         return "\n".join([f"{done['id']}: {done['text']}", *(f"참고: {w}" for w in done["warnings"]),
-                          *([] if done["duplicate"] else [f"다음: add_interpretation(experiment='{done['id']}')으로 이 결과의 해석을 남기세요."])])
+                          *([] if done["duplicate"] or finding is not None else [f"다음: add_interpretation(experiment='{done['id']}')으로 이 결과의 해석을 남기세요."])])
+
+    @write("실험 잇기")
+    def link_experiments(
+        id: Annotated[str, Field(description="나중 실험")],
+        kind: Annotated[Link, Field(description="; ".join(f"{k}: {v}" for k, v in LINKS.items()))],
+        target: Annotated[str, Field(description="앞선 실험")],
+        note: Annotated[str, Field(max_length=300, description="왜 이었는지, 무엇을 가져왔는지. 짧게")] = "",
+    ) -> str:
+        """이미 기록한 두 실험이 점수 비교 말고 어떻게 이어지는지 남긴다. 데이터가 달라도 된다. 기록에서 확인한 연결만 남기고 짐작하지 않는다."""
+        with store() as s:
+            new = record.add_link(s, id, kind, target, note, "llm", client)
+        return f"{id} → {target} {LINKS[kind]} " + ("저장." if new else "연결이 이미 있어 그대로 두었습니다.")
 
     @write("가설 남기기")
     def add_hypothesis(

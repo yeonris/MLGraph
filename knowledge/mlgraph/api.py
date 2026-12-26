@@ -68,11 +68,20 @@ class run:
         self.id: str | None = None
         self._fields = {"dataset": dataset, "config": config, **fields}
         self._scores: dict[int, tuple[float, float | None]] = {}
+        self._finding: str | None = None
 
     def score(self, seed: int, test: float, train: float | None = None) -> None:
+        if self._finding is not None:
+            raise ValueError("run.finding을 쓴 실험에는 점수를 넣을 수 없습니다")
         if seed in self._scores:
             raise ValueError(f"시드 {seed}의 점수를 이미 넣었습니다")
         self._scores[int(seed)] = (float(test), None if train is None else float(train))
+
+    def finding(self, text: str) -> None:
+        """데이터 분석이나 점검처럼 점수를 내지 않는 실험에서 알게 된 것을 적는다."""
+        if self._scores:
+            raise ValueError("점수를 넣은 실험에는 run.finding을 쓸 수 없습니다. 덧붙일 말은 note에 적으세요")
+        self._finding = str(text)
 
     def model(self, model: Any, sample: Any = None) -> None:
         self._fields |= {"model": model, "sample": sample}
@@ -86,13 +95,18 @@ class run:
                 why = f"{type(exc).__name__}: {(str(exc).splitlines() or [''])[0]}"
                 if self._scores:
                     why += f" (점수 {len(self._scores)}개를 얻은 뒤 멈춤)"
+                if self._finding:
+                    why += f" (멈추기 전에 적은 것: {self._finding})"
                 try:
                     self.id = log(error=why, **self._fields)
                 except Exception as failed:
                     exc.add_note(f"MLGraph: 실패 기록도 저장하지 못했습니다. {failed}")
             return
+        if self._finding is not None:
+            self.id = log(finding=self._finding, **self._fields)
+            return
         if not self._scores:
-            raise ValueError("run.score로 넣은 점수가 없어 저장하지 않았습니다")
+            raise ValueError("run.score로 넣은 점수가 없어 저장하지 않았습니다. 점수를 내지 않는 실험이면 run.finding에 알게 된 것을 적으세요")
         train = [t for _, t in self._scores.values() if t is not None]
         self.id = log(scores=[s for s, _ in self._scores.values()], seeds=list(self._scores), train_scores=train or None, **self._fields)
 
