@@ -1,6 +1,51 @@
 /* 영어 화면. 화면이 만든 글만 옮기고, 사람이나 AI가 기록한 글은 쓴 언어 그대로 둔다 */
 const HAN = /[가-힣]/;
-const EN = Object.fromEntries(`요약|Summary
+const EN = Object.fromEntries(`한 방향에 머물러 있습니다|Stuck in one direction
+최고 기록을 확실히 넘은 실험은 없습니다.|None of them clearly beat the best score.
+해 본 방향|Directions tried
+안 해 본 방향|Directions not tried
+이름으로 방향을 알 수 없는 설정|Settings whose direction the name does not show
+MLGraph 기록을 보고 이 데이터에 맞는 다른 방향을 찾아서 다음 실험으로 제안해 줘|Look at the MLGraph record, find other directions that suit this data and propose them as next experiments
+피처와 입력|Features and input
+전처리|Preprocessing
+묶어서 낸 통계, 비율, 시차, 입력 길이|group statistics, ratios, lags, input length
+값 변환, 빠진 값과 이상값 처리, 범주 바꾸기|value transforms, missing values, outliers, category encoding
+차원 축소와 표현|Reduction and representation
+주성분, 임베딩, 미리 학습한 표현|principal components, embeddings, pretrained representations
+데이터 양과 균형|Data amount and balance
+증강, 다시 뽑기, 가중치, 외부 데이터|augmentation, resampling, weights, external data
+모델 종류|Model type
+계열이 다른 모델, 미리 학습한 모델|another model family, pretrained models
+모델 세부 설정|Model settings
+크기, 학습률, 규제|size, learning rate, regularization
+손실 함수와 목표|Loss and target
+평가 지표에 맞춘 손실, 목표값 변환|a loss that matches the metric, target transforms
+앙상블|Ensembles
+평균, 투표, 스태킹|averaging, voting, stacking
+후처리|Post-processing
+기준값 조정, 확률 보정|threshold tuning, probability calibration
+검증 방식|Validation
+묶음이나 시간 순서로 나누기, 겹수|splitting by group or time, number of folds
+프로젝트 규칙|Project rules
+규칙 추가|Add a rule
+규칙 고치기|Edit rule
+규칙 내리기|Retire this rule
+규칙|Rule
+앞으로 계속 지킬 것을 적어 두면 AI가 먼저 읽습니다. 예: 비상업용 모델은 쓰지 않는다|Write down what should always hold, and your AI reads it first. For example: no models with a non-commercial license
+예: 비상업용 모델은 쓰지 않는다|For example: no models with a non-commercial license
+없으면 비워 두세요|Leave empty if none
+고치거나 내려도 지난 규칙에 남습니다.|Edited and retired rules stay in the history.
+새 대화를 시작한 AI도 가장 먼저 읽습니다.|Your AI reads this first, even in a new conversation.
+규칙을 내렸습니다|Rule retired
+직접 적음|Added here
+내 결정|Your decisions
+결정|Decision
+결정 적기|Write a decision
+이 실험을 보고 정한 것|What you decided from this experiment
+다음에 할 실험|Next experiment to run
+이어서 한 실험|Led to
+보류함|On hold
+요약|Summary
 실험|Experiments
 모델 구조|Model structure
 비교|Compare
@@ -367,6 +412,8 @@ const EP = [
   [/^시드별 (.+), 가장 좋은 (\S+?)[과와] 비교$/, '$1 by seed, against the best part $2'], [/^시드별 (.+)$/, '$1 by seed'],
   [/^실험 (\d+)개, (.+)$/, (_, n, o) => `${many(n, 'experiment')}, ${low(o)}`], [/^실험 (\d+)개$/, (_, n) => many(n, 'experiment')], [/^([\d,]+)개$/, '$1'], [/^([\d,]+)번$/, '$1'], [/^([\d,]+)행$/, '$1 rows'],
   [/^(.+)에서 나옴$/, (_, p) => 'From ' + tr(p)], [/^(.+)에서도 맞음$/, (_, p) => 'Holds in ' + tr(p)], [/^(.+)에서는 판단 불가$/, (_, p) => 'Unclear in ' + tr(p)], [/^(.+)에서는 맞지 않음$/, (_, p) => 'Does not hold in ' + tr(p)], [/^(.+)에서 고침$/, (_, p) => 'Edited from ' + tr(p)], [/^(.+)에서 씀$/, (_, p) => 'Written from ' + tr(p)],
+  [/^최근 실험 (\d+)개가 모두 (.+)만 바꿨습니다\.$/, (_, n, t) => `The last ${n} experiments only changed: ${tr(t)}.`], [/^최근 실험 (\d+)개 중 (\d+)개가 (.+)만 바꿨습니다\.$/, (_, n, k, t) => `${k} of the last ${n} experiments only changed: ${tr(t)}.`], [/^다른 방향 제안 (\d+)개 보기$/, (_, n) => `See ${many(n, 'proposal')} in other directions`],
+  [/^지난 규칙 (\d+)개$/, (_, n) => many(n, 'past rule')], [/^(.+)가 적음$/, 'Noted by $1'], [/^(.+)에 (바꿈|내림)$/, (_, d, k) => `${k == '바꿈' ? 'Replaced' : 'Retired'} ${d}`],
   [/^(\d+)판$/, 'Version $1'], [/^근거 (\d+)개$/, (_, n) => many(n, 'source')], [/^근거 (\d+)$/, 'Source $1'], [/^(\d+)판을 보고 있습니다\. 지금은 (\d+)판입니다\.$/, 'You are reading version $1. The current one is version $2.'], [/^(\d+)판으로 되돌림$/, 'Restored version $1'], [/^지웠거나 새 근거로 바뀐 근거입니다 \((.+)\)$/, 'This evidence was deleted or replaced ($1)'],
   [/^(.+)에서 확인해 보기$/, (_, p) => 'Test it in ' + tr(p)], [/^(.+): (여기서.+)$/, (_, p, t) => `${tr(p)}: ${tr(t)}`], [/^앞 실험 (\S+) 겹쳐 보기$/, 'Overlay previous $1'],
   [/^((?:exp|hyp|prop|les)-\d+)\s+(.+)$/, (_, i, t) => `${i} ${tr(t)}`], [/^(K-\d+) (.+)$/, (_, i, t) => `${i} ${tr(t)}`],
@@ -375,7 +422,7 @@ const EP = [
   [/^(AI가 옮겨 적음|학습 코드가 직접 기록), (.+)$/, (_, a, d) => `${a[0] == 'A' ? 'Copied in by the AI' : 'By the training code'}, ${d}`], [/^(\S+) \(커밋 안 된 변경 있음\)$/, '$1 (with uncommitted changes)'], [/^(\d+)자까지 쓸 수 있습니다$/, 'Up to $1 characters'],
   [/^(\s*)(이유|합칠 실험|조건): (.+)$/, (_, p, k, t) => `${p}${tr(k)}: ${tr(t)}`], [/^(.+) \(이전 판\)$/, (_, t) => tr(t) + ' (older version)'],
   [RegExp(`^(\\S*\\d\\S*) (${EO})$`), (_, a, o) => `${a} ${low(o)}`], [RegExp(`^(.+?) (${EO})$`), (_, a, o) => !HAN.test(tr(a)) ? `${tr(a)}, ${low(o)}` : null],
-  [/^(전제|가설|실험|변경|결과|결론|제안|발견|피처):? (?!\d+$)(.+)$/, (_, k, t) => `${few[k] || EN[k]}: ${tr(t)}`], [/^(\D+) (\d+)$/, (_, k, n) => EN[k] ? `${EN[k]} ${n}` : null], [/^(\s*)(\d+)층: (.+)$/, '$1Layer $2: $3'],
+  [/^(전제|가설|실험|변경|결과|결론|결정|제안|발견|피처):? (?!\d+$)(.+)$/, (_, k, t) => `${few[k] || EN[k]}: ${tr(t)}`], [/^(\D+) (\d+)$/, (_, k, n) => EN[k] ? `${EN[k]} ${n}` : null], [/^(\s*)(\d+)층: (.+)$/, '$1Layer $2: $3'],
   [/^([^\s가-힣]+ (?:켬|끔|없음|\S+)), ([^\s가-힣]+ (?:켬|끔|없음|[^가-힣]+))$/, (_, a, b) => `${tr(a)}, ${tr(b)}`], [/^([^\s가-힣]+) (켬|끔|없음)$/, (_, k, v) => `${k} ${low(v)}`],
 ];
 function tr(s) {

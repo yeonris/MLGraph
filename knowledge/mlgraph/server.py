@@ -16,7 +16,7 @@ from pydantic import Field
 from mlgraph_knowledge.schema import LINKS, VERDICTS
 from mlgraph_knowledge.store import OntologyStore
 
-from . import data, query, record, shared, wiki
+from . import data, directions, query, record, rules, shared, wiki
 from .charts import HELP
 from .project import FOLDER, find_project, open_store
 
@@ -45,7 +45,14 @@ MLGraph는 이 프로젝트의 모델 실험 기록이다. 무엇을 왜 바꿨�
 - 다수결, 평균, 스태킹처럼 여러 실험을 합친 실험은 parent 대신 combines=["exp-002", "exp-005"]를 주고, 합친 방법을 config에 적는다. 모든 재료와 비교하고, 평균이 가장 좋은 재료보다 나은지로 판정한다.
 - 합쳐 볼 만하다고 생각하면 add_proposal의 evidence에 재료 실험을 모두 넣는다. 사용자가 합치자고 했으면 add_hypothesis(from_user=true)로 남기고 실험과 잇는다.
 - 실험 하나가 기록될 때마다 get_experiment로 결과를 읽고 add_interpretation으로 해석을 남긴다. 사용자가 화면에서 그대로 읽는 글이다. 점수를 되풀이하지 말고 왜 이런 결과가 나왔는지, 무엇은 아직 알 수 없는지를 쉬운 말로 쓴다. 확인하지 않은 이유는 추측이라고 드러나게 쓴다. 학습 코드가 직접 기록한 실험도 overview의 빈틈에서 찾아 채운다.
-- 사용자가 화면에서 실행하기로 고른 제안이 overview에 나오면 그것부터 한다. 실험을 기록할 때 proposal에 그 id를 준다.
+- overview 맨 위의 프로젝트 규칙은 사용자가 정한 것이다. 규칙에 어긋나는 모델이나 실험은 권하지 않는다. 규칙과 사용자의 새 말이 어긋나면 어느 쪽인지 묻는다.
+- 사용자가 앞으로 계속 지킬 것을 말하면('비상업용 모델은 빼자', '예측은 10ms 안에') add_rule로 남긴다. 실험이 하나도 없어도 된다. 바꾸면 replaces를 주고, 그만두자고 하면 end_rule을 부른다.
+- 사용자가 실험 하나를 보고 어떻게 하자고 하면('2차원은 너무 적다, 5차원으로 해 보자') add_decision으로 그 실험에 남긴다. 이어서 할 실험이 있으면 next에 적는다. 이번 실험에만 해당하는 말을 규칙으로 만들지 않는다.
+- 규칙과 결정에는 사용자가 실제로 정한 것만 적는다. 네 제안에 사용자가 분명히 그러자고 했을 때도 적을 수 있지만, 대답이 없었으면 적지 않는다.
+- 사용자가 '알아서 해', '네가 골라'처럼 맡기면 네가 고른 일은 사용자의 결정이 아니다. add_decision이나 add_rule에 적지 않는다. 실험하기 전에 무엇을 왜 할지 add_proposal로 남기고, 그 실험을 기록할 때 proposal에 id를 준다. 확인할 생각이 있으면 add_hypothesis도 남긴다. 근거로 댈 실험이 아직 없으면 add_hypothesis만 남긴다. 맡긴 동안에도 프로젝트 규칙은 지킨다.
+- 사용자가 실행하기로 고른 제안이 overview에 나오면 그것부터 한다. 실험을 기록할 때 proposal에 그 id를 준다.
+- 바로 앞 실험의 숫자만 조금씩 바꾸며 한 방향으로 파고들지 않는다. 다음 실험을 정할 때는 지금 방향을 이어 가는 안과 아예 다른 방향의 안을 함께 생각한다.
+- '최근 실험 N개가 모두 …만 바꿨고'라는 말이 나오면 멈추고 다른 방향을 찾는다. 바꿔 본 기록이 없는 방향은 출발점일 뿐이다. 이 데이터에 맞는 구체적인 방법을 골라 add_proposal에 direction과 함께 남긴다. 웹을 찾아볼 수 있으면 비슷한 문제를 다른 사람들이 어떻게 풀었는지 먼저 찾고, 어디서 봤는지 why에 적는다. 근거에는 머물러 있던 실험의 id를 넣는다. 그런 다음 사용자에게 알리고 무엇을 할지 묻는다. 사용자가 하던 것을 계속하자고 하면 따른다.
 - 실험 몇 개를 마치거나 overview에 요약의 빈틈이 나오면 write_summary로 데이터 전체의 요약을 쓴다. 화면의 첫 글이다.
 - 해석은 실험 하나에 대한 글이고, 결론은 가설을 두고 여러 실험을 모아 본 글이다.
 - 한 가설의 실험이 끝나면 근거 실험 id를 달아 add_lesson으로 결론을, 이어서 할 일이 있으면 add_proposal로 제안을 남긴다. 구간이 없거나 판단 불가인 결과를 확인된 것처럼 쓰지 않는다.
@@ -65,6 +72,7 @@ READ = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=False)
 
 Ids = Annotated[list[str], Field(min_length=1, description="근거가 되는 실험 id. 예: ['exp-003']")]
+Area = Literal["feature", "prep", "reduce", "balance", "model", "tuning", "loss", "ensemble", "post", "valid"]
 Link = Literal["builds_on", "motivated_by", "borrows_from", "audits", "refers_to"]
 Scalar = str | int | float | bool | None
 Rows = Literal["train", "all"]
@@ -167,7 +175,7 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
     def get_experiment(id: Annotated[str, Field(description="실험 id")]) -> str:
         """실험 하나의 설정, 시드별 점수, 모델의 층 구조, 가설, 해석, 이 실험을 근거로 든 결론을 본다."""
         with store() as s:
-            return query.experiment(s, id)
+            return "\n".join([query.experiment(s, id), *query.stuck(s, id)])
 
     @read("두 실험 비교")
     def compare_experiments(id: Annotated[str, Field(description="볼 실험")], base: Annotated[str, Field(description="기준 실험")]) -> str:
@@ -209,8 +217,9 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
                 other_metrics=other_metrics, error=error, finding=finding, parent=parent, combines=combines, links=links, adds=adds, removes=removes, hypothesis=hypothesis, proposal=proposal, note=note,
                 higher_is_better=higher_is_better, margin=margin, n_train=n_train, n_test=n_test, split=split,
                 structure=structure, source="reported", recorder=client)
+            held = [] if done["duplicate"] else query.stuck(s, done["id"])
         return "\n".join([f"{done['id']}: {done['text']}", *(f"참고: {w}" for w in done["warnings"]),
-                          *([] if done["duplicate"] or finding is not None else [f"다음: add_interpretation(experiment='{done['id']}')으로 이 결과의 해석을 남기세요."])])
+                          *([] if done["duplicate"] or finding is not None else [f"다음: add_interpretation(experiment='{done['id']}')으로 이 결과의 해석을 남기세요."]), *held])
 
     @write("실험 잇기")
     def link_experiments(
@@ -345,10 +354,11 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         evidence: Ids,
         lesson: Annotated[str | None, Field(description="이 제안이 나온 결론 id")] = None,
         priority: Annotated[int, Field(ge=1, le=5, description="1이 가장 먼저")] = 3,
+        direction: Annotated[Area | None, Field(description="어느 방향의 실험인지. " + "; ".join(f"{k}: {name}({hint})" for k, (name, hint) in directions.AREAS.items()))] = None,
     ) -> str:
         """다음에 할 실험을 근거와 함께 남긴다. 실험을 기록할 때 proposal에 이 id를 주면 끝난 제안이 된다."""
         with store() as s:
-            return f"{record.add_proposal(s, title, why, evidence, lesson, priority, 'llm', client)} 저장."
+            return f"{record.add_proposal(s, title, why, evidence, lesson, priority, 'llm', client, direction=direction)} 저장."
 
     @write("사용자 의견 남기기")
     def add_user_opinion(
@@ -357,7 +367,7 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
         about: Annotated[str | None, Field(description="의견의 대상 가설 id")] = None,
         stance: Annotated[Literal["agree", "disagree"] | None, Field(description="가설 판정에 동의하는지. 사용자가 밝혔을 때만")] = None,
     ) -> str:
-        """사용자가 이 대화에서 실제로 말한 의견을 남긴다. AI의 생각이나 추측은 add_lesson에 넣는다."""
+        """사용자가 이 대화에서 실제로 말한 의견을 남긴다. AI의 생각이나 추측은 add_lesson에 넣는다. 어떻게 하자고 정한 말은 add_decision이나 add_rule에 넣는다."""
         with store() as s:
             if not evidence and about:
                 evidence = list(s.verdicts(about))
@@ -366,6 +376,35 @@ def make_server(start: Path | None, client: str = "AI") -> MCPServer:
             lid, _ = record.add_lesson(s, text, evidence, about, "", "human", f"사용자 ({client}가 적음)",
                                        {"stance": stance} if stance else None)
         return f"{lid} 저장. 사용자의 의견으로 표시됩니다."
+
+    @write("실험을 보고 정한 것 남기기")
+    def add_decision(
+        experiment: Annotated[str, Field(description="사용자가 보고 정한 실험 id")],
+        text: Annotated[str, Field(min_length=1, max_length=300, description="사용자가 정한 것. 뜻을 바꾸거나 보태지 않는다. 예: '2차원은 너무 적다. 5차원으로 늘려서 다시 해 보자'")],
+        next: Annotated[str, Field(max_length=200, description="이어서 할 실험이 있으면 한 문장으로. 예: '잠재 차원 2 → 5'")] = "",
+        proposal: Annotated[str | None, Field(description="이미 있는 제안을 하기로 했으면 그 id. next 대신 준다")] = None,
+    ) -> str:
+        """사용자가 실험 하나를 보고 어떻게 하자고 정한 것을 그 실험에 남긴다. 사용자가 맡겨서 네가 고른 일은 여기 말고 add_proposal에 남긴다. next나 proposal은 실행하기로 고른 다음 실험이 된다."""
+        with store() as s:
+            did, pid = record.add_decision(s, experiment, text, next, proposal, f"사용자 ({client}가 적음)")
+        return f"{did} 저장. {experiment}의 카드에 나옵니다." + (f" 다음 실험은 {pid}입니다. 실험을 기록할 때 proposal='{pid}'를 주세요." if pid else "")
+
+    @write("프로젝트 규칙 남기기")
+    def add_rule(
+        text: Annotated[str, Field(min_length=1, max_length=rules.TEXT, description="앞으로 계속 지킬 것 하나. 예: '비상업용 모델은 쓰지 않는다'")],
+        why: Annotated[str, Field(max_length=rules.WHY, description="사용자가 말한 이유. 말하지 않았으면 비운다")] = "",
+        replaces: Annotated[str | None, Field(description="바꿀 이전 규칙 id")] = None,
+    ) -> str:
+        """사용자가 프로젝트 전체에 정한 것을 남긴다. 새 대화에서도 overview 맨 위에 나온다. 실험 하나에만 해당하면 add_decision을 쓴다."""
+        with store(create=True) as s:
+            rid, new = rules.add_rule(s, text, why, replaces, f"사용자 ({client}가 적음)")
+        return f"{rid} {'저장' if new else '이미 있는 규칙'}." + (f" 이전 {replaces}을(를) 대신합니다." if new and replaces else "")
+
+    @write("프로젝트 규칙 내리기")
+    def end_rule(rule: Annotated[str, Field(description="그만 지킬 규칙 id. 예: 'rule-2'")]) -> str:
+        """사용자가 더는 지키지 않기로 한 규칙을 내린다. 사용자가 그렇게 말했을 때만 부른다. 지난 규칙으로 남는다."""
+        with store() as s:
+            return f"{rules.end_rule(s, rule)}을(를) 내렸습니다."
 
     @contextmanager
     def library() -> Iterator[None]:

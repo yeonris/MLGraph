@@ -299,7 +299,7 @@ def test_tools(tmp_path):
     assert [bad for bad, _ in out] == [True] + [False] * 9 + [True] * 2
     assert "feat-1 a 로그: 효과 있음 (exp-002 개선" in text[6] and "a=3, b=5" in text[7] and "피처 1개: 효과 있음 1" in text[8]
     assert "이미 이어져" in text[9] and "차트 종류 'pie'" in text[10] and "까닭" in text[11]
-    assert "add_finding" in words and len(tools.tools) == 22
+    assert "add_finding" in words and len(tools.tools) == 25
 
 
 def test_screen(tmp_path):

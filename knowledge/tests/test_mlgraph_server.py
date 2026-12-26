@@ -46,7 +46,7 @@ def test_tools_are_labelled(project):
     hints = {t.name: t.annotations.read_only_hint for t in tools.tools}
     assert {n for n, ro in hints.items() if ro} == {"overview", "search_experiments", "get_experiment", "compare_experiments", "search_wiki", "read_wiki_page", "open_project", "search_findings"}
     assert {n for n, ro in hints.items() if not ro} == {"record_experiment", "link_experiments", "add_hypothesis", "add_interpretation", "add_lesson", "add_proposal", "add_user_opinion", "write_summary",
-                                                        "save_wiki_evidence", "check_wiki_evidence", "write_wiki_page", "add_finding", "add_feature", "link_feature"}
+                                                        "save_wiki_evidence", "check_wiki_evidence", "write_wiki_page", "add_finding", "add_feature", "link_feature", "add_decision", "add_rule", "end_rule"}
     assert "mlgraph.run" in instructions and all(t.description for t in tools.tools)
 
 

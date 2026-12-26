@@ -14,6 +14,7 @@ from mlgraph_knowledge.schema import LINKS, OUTCOMES, RELATIONS, VERDICTS, Edge,
 from mlgraph_knowledge.stats import Comparison, compare, outcome, verdict
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
+from .directions import AREAS
 from .layers import check_layer
 
 JUDGE = "rule:corrected-resampled-t/v1"
@@ -505,6 +506,56 @@ def add_lesson(store: OntologyStore, text: str, evidence: Sequence[str], about: 
     return lid, old
 
 
+@dataclass(frozen=True)
+class Decision:
+    """사용자가 실험 하나를 보고 정한 것. 사용자의 의견과 같은 노드에 표시만 달고, 이어서 할 실험은 제안으로 둔다."""
+
+    node: Node
+    experiment: str
+    next: Node | None = None
+    run: str | None = None  # 이어서 한 실험
+
+    def __str__(self) -> str:
+        after = f" → 다음 실험 {self.next.id} {self.next.title} ({f'{self.run}에서 함' if self.run else '아직 안 함'})" if self.next else ""
+        return f"{self.node.id} {self.experiment}을(를) 보고: {self.node.title}{after}"
+
+
+def is_decision(n: Node) -> bool:
+    return n.kind == "lesson" and "decides" in n.data
+
+
+def decisions(store: OntologyStore) -> list[Decision]:
+    out = []
+    for n in filter(is_decision, store.nodes("lesson")):
+        pid = store.one(n.id, "leads_to")
+        out.append(Decision(n, n.data["decides"], store.get(pid) if pid else None, store.one(pid, "leads_to") if pid else None))
+    return out
+
+
+def add_decision(store: OntologyStore, experiment: str, text: str, then: str = "", proposal: str | None = None, author: str = "사용자") -> tuple[str, str | None]:
+    """(결정 id, 이어질 제안 id). then은 새로 할 실험이고, proposal은 이미 있는 제안을 하기로 했을 때 준다."""
+    text, then = " ".join(text.split()), " ".join(then.split())
+    if not text:
+        raise OntologyError("정한 것을 적어 주세요")
+    if then and proposal:
+        raise OntologyError("next와 proposal은 하나만 주세요. 이미 있는 제안이면 proposal입니다")
+    with store.transaction():
+        _get(store, experiment, "experiment", "실험")
+        if proposal:
+            _get(store, proposal, "proposal", "제안")
+            if done := store.one(proposal, "leads_to"):
+                raise OntologyError(f"{proposal}은(는) 이미 {done}에서 했습니다")
+        same = next((d for d in decisions(store) if d.experiment == experiment and d.node.title == text), None)
+        if same and (same.next or not (then or proposal)):
+            return same.node.id, same.next.id if same.next else None
+        did = same.node.id if same else add_lesson(store, text, [experiment], provenance="human", author=author, data={"decides": experiment})[0]
+        pid = add_proposal(store, then, text, [experiment], provenance="human", author=author) if then else proposal
+        if pid:
+            store.add_edge(Edge(did, "leads_to", pid, "human", author, {"made": True} if then else {}))
+            choose(store, pid, "go", choices(store).get(pid, ("", ""))[1])
+    return did, pid
+
+
 def is_note(n: Node) -> bool:
     """실험 하나의 해석이나 데이터의 요약. 결론과 같은 노드에 표시만 달아 저장하므로 스키마는 그대로다."""
     return "interprets" in n.data or "sums" in n.data
@@ -587,8 +638,11 @@ def choose(store: OntologyStore, proposal: str, value: str, note: str = "") -> N
 
 
 def add_proposal(store: OntologyStore, title: str, why: str, evidence: Sequence[str], lesson: str | None = None,
-                 priority: int = 3, provenance: str = "llm", author: str = "AI", combines: Sequence[str] | None = None) -> str:
-    """combines는 결과를 합쳐 보자는 제안의 재료 실험이다."""
+                 priority: int = 3, provenance: str = "llm", author: str = "AI", combines: Sequence[str] | None = None, direction: str | None = None) -> str:
+    """combines는 결과를 합쳐 보자는 제안의 재료 실험이다. direction은 directions.AREAS의 이름이다."""
+    if direction and direction not in AREAS:
+        raise OntologyError(f"방향 '{direction}'이(가) 없습니다. 있는 것: {', '.join(AREAS)}")
+    direction = direction or ("ensemble" if combines else None)
     if combines and (len(set(combines)) < 2 or not set(combines) <= set(evidence)):
         raise OntologyError("합칠 실험은 둘 이상이고 모두 근거에 들어 있어야 합니다")
     with store.transaction():
@@ -598,7 +652,7 @@ def add_proposal(store: OntologyStore, title: str, why: str, evidence: Sequence[
             if is_note(_get(store, lesson, "lesson", "결론")):
                 raise OntologyError(f"{lesson}은(는) 해석이나 요약입니다. lesson에는 결론 id를 주고, 실험은 evidence에 넣으세요")
         pid = next_id(store, "prop")
-        store.add_claim(Node(pid, "proposal", title.strip(), why.strip(), provenance, author, {"priority": priority} | ({"combines": list(combines)} if combines else {})), evidence)
+        store.add_claim(Node(pid, "proposal", title.strip(), why.strip(), provenance, author, {"priority": priority} | ({"combines": list(combines)} if combines else {}) | ({"direction": direction} if direction else {})), evidence)
         if lesson:
             store.add_edge(Edge(lesson, "leads_to", pid, provenance, author))
     return pid
@@ -617,12 +671,14 @@ def remove(store: OntologyStore, node_id: str) -> list[str]:
         if node.kind == "experiment":
             ids += store.out(node_id, "produced") + store.out(node_id, "applies")
             ids += [n.id for n in interpretations(store, current_only=False).get(node_id, [])]  # 해석은 실험 없이 뜻이 없다
-        users = sorted({e.src for i in ids for e in store.edges(dst=i) if e.src not in ids})
+        if is_decision(node):  # 결정하면서 함께 만든 다음 실험은 아직 안 했으면 같이 지운다
+            ids += [e.dst for e in store.edges(node_id, "leads_to") if e.data.get("made") and not store.out(e.dst, "leads_to") and store.into(e.dst, "leads_to") == [node_id]]
+        users = sorted({e.src for i in ids for e in store.edges(dst=i) if e.src not in ids and not (e.rel == "leads_to" and is_decision(store.get(e.src)))})
         if users:
             how = f"mlgraph unlink {users[0]} {store.edges(users[0], dst=node_id)[0].rel} {node_id}처럼 연결부터 끊으세요" if node.kind == "feature" else "그 기록부터 지우세요"
             raise OntologyError(f"{', '.join(users)}이(가) {node_id}에 기대고 있어 지울 수 없습니다. {how}")
         store.db.execute("PRAGMA defer_foreign_keys = ON")
         marks = ", ".join("?" * len(ids))
         store.db.execute(f"DELETE FROM nodes WHERE id IN ({marks})", ids)
-        store.db.execute(f"DELETE FROM edges WHERE src IN ({marks})", ids)
+        store.db.execute(f"DELETE FROM edges WHERE src IN ({marks}) OR dst IN ({marks})", ids * 2)
     return ids

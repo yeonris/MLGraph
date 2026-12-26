@@ -10,9 +10,9 @@ from typing import Any
 from mlgraph_knowledge.schema import LINKS, OUTCOMES, PROVENANCE, VERDICTS, Node
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
-from . import data
+from . import data, directions, rules
 from .layers import outline
-from .record import (EXPECT, PARTS, SOURCES, against_text, change_title, choices, config_changes, contrast, interpretations, is_note, num, show,
+from .record import (EXPECT, PARTS, SOURCES, against_text, change_title, choices, config_changes, contrast, decisions, interpretations, is_decision, is_note, num, show,
                      summaries, unseen)
 
 SORTS = {"recent": "최근 순", "best": "점수가 좋은 순", "worst": "점수가 나쁜 순", "overfit": "학습 점수와 시험 점수의 차이가 큰 순"}
@@ -191,6 +191,7 @@ def experiment(store: OntologyStore, exp_id: str) -> str:
         out.append("이 실험에서 나온 발견: " + ", ".join(f"{i} {store.get(i).title}" for i in found))
     if n := r.reading:
         out.append(f"해석 {n.id} ({PROVENANCE[n.provenance]}, {n.generator}): {n.title}. {n.body}")
+    out += [f"사용자가 정한 것: {d}" for d in decisions(store) if d.experiment == exp_id]
     if r.node.body:
         out.append(f"메모: {r.node.body}")
     out.append("설정: " + ", ".join(f"{k}={show(v)}" for k, v in r.config.items()))
@@ -200,7 +201,7 @@ def experiment(store: OntologyStore, exp_id: str) -> str:
     if kids := [x.id for x in all_rows.values() if exp_id in x.parents]:
         out.append(f"이 실험에서 이어진 실험: {', '.join(kids)}")
     cited = set(store.into(exp_id, "evidence"))
-    if claims := _claims(store, [n for k in ("lesson", "proposal") for n in store.nodes(k) if n.id in cited and not is_note(n)]):
+    if claims := _claims(store, [n for k in ("lesson", "proposal") for n in store.nodes(k) if n.id in cited and not is_note(n) and not is_decision(n)]):
         out += ["이 실험을 근거로 든 글:", *("  " + c for c in claims)]
     return "\n".join(out)
 
@@ -238,13 +239,24 @@ def compare(store: OntologyStore, a: str, b: str) -> str:
     return "\n".join(out)
 
 
+def stuck(store: OntologyStore, exp_id: str) -> list[str]:
+    """방금 한 실험까지 한 방향에만 머물렀으면 할 말. 다른 방향 제안이 이미 있으면 되풀이하지 않는다."""
+    for d in directions.look(store, rows(store)).values():
+        if d.stuck and d.stuck.ids[-1] == exp_id and not d.other:
+            return directions.advice(d)
+    return []
+
+
 def overview(store: OntologyStore) -> str:
     all_rows = rows(store)
+    ways = directions.look(store, all_rows)
     hyps = store.nodes("hypothesis")
-    seen = data.overview(store)
+    seen, kept = data.overview(store), rules.overview(store)
     if not all_rows and not hyps and not seen:
-        return "아직 기록이 없습니다. 학습 코드에 mlgraph.run을 넣거나 record_experiment로 첫 실험을 남기세요."
-    out, gaps = [], []
+        return "\n".join(kept) + ("\n" if kept else "") + "아직 기록이 없습니다. 학습 코드에 mlgraph.run을 넣거나 record_experiment로 첫 실험을 남기세요."
+    out, gaps = kept, []
+    if held := [(name, lines) for name, d in ways.items() if (lines := directions.advice(d))]:
+        out += ["한곳에 머물러 있음:", *(line for name, lines in held for line in (f"  [{name}] {lines[0]}", *("  " + x for x in lines[1:])))]
     datasets: dict[str, list[Row]] = {}
     for r in all_rows:
         datasets.setdefault(r.dataset, []).append(r)
@@ -266,6 +278,8 @@ def overview(store: OntologyStore) -> str:
                 if show(v) not in values.setdefault(k, []):
                     values[k].append(show(v))
         out.append("  써 본 설정: " + "; ".join(f"{k}={'|'.join(v[:8])}{'|…' if len(v) > 8 else ''}" for k, v in list(values.items())[:30]))
+        if line := directions.summary(ways[name]):
+            out.append(line)
 
     untold, sums = [], summaries(store)
     for name in datasets:
@@ -277,7 +291,7 @@ def overview(store: OntologyStore) -> str:
         elif len(datasets[name]) >= 3:
             gaps.append(f"{name}의 요약이 없음. write_summary로 쓰기")
     out += seen
-    lessons, tests = [n for n in store.nodes("lesson") if not is_note(n)], {h.id: [r for r in all_rows if r.hypothesis and r.hypothesis.id == h.id] for h in hyps}
+    lessons, tests = [n for n in store.nodes("lesson") if not is_note(n) and not is_decision(n)], {h.id: [r for r in all_rows if r.hypothesis and r.hypothesis.id == h.id] for h in hyps}
     if hyps:
         out.append(f"가설 {len(hyps)}개:")
     for h in hyps:
@@ -294,12 +308,14 @@ def overview(store: OntologyStore) -> str:
     humans = [n for n in lessons if n.provenance == "human"]
     if humans:
         out += ["사용자 의견:", *("  " + c for c in _claims(store, humans[-10:]))]
+    if decided := [d for d in decisions(store) if not d.run]:
+        out += [f"실험을 보고 사용자가 정한 것 {len(decided)}개" + (" (최근 10개만)" if len(decided) > 10 else "") + ":", *(f"  {d}" for d in decided[-10:])]
     if others := [n for n in lessons if n.provenance != "human"]:
         out += [f"결론 {len(others)}개 (AI나 규칙의 해석):", *("  " + c for c in _claims(store, others[-15:]))]
     if todo := [p for p in store.nodes("proposal") if not store.out(p.id, "leads_to")]:
         todo.sort(key=lambda p: p.data.get("priority", 9))
         picked = choices(store)
-        for value, head in (("go", "사용자가 화면에서 실행하기로 고른 제안"), ("", "아직 하지 않은 제안"), ("drop", "사용자가 보류한 제안. 다시 권하지 않는다")):
+        for value, head in (("go", "사용자가 실행하기로 고른 제안"), ("", "아직 하지 않은 제안"), ("drop", "사용자가 보류한 제안. 다시 권하지 않는다")):
             if some := [p for p in todo if picked.get(p.id, ("",))[0] == value]:
                 out += [f"{head} {len(some)}개:", *("  " + c + (f" | 사용자의 말: {picked[p.id][1]}" if picked.get(p.id, ("", ""))[1] else "") for p, c in zip(some, _claims(store, some[:10])))]
     if silent := [r.id for r in all_rows if not r.reading and "finding" not in r.result]:

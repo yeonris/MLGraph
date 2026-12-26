@@ -10,7 +10,7 @@ import warnings
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from . import data, record
+from . import data, query, record
 from .layers import describe_model
 from .project import FOLDER, find_project, open_store
 
@@ -58,6 +58,13 @@ def log(*, model: Any = None, sample: Any = None, project: str | Path | None = N
         print(f"MLGraph {done['id']}: {done['text']}")
         for w in done["warnings"]:
             print(f"  참고: {w}")
+        try:
+            with open_store(root) as store:
+                held = query.stuck(store, done["id"])
+        except Exception as exc:  # 이미 저장했으므로 알림 때문에 학습을 멈추지 않는다
+            held = [f"한곳에 머물렀는지 계산하지 못했습니다. {type(exc).__name__}: {exc}"]
+        for line in held:
+            print(f"  참고: {line.strip()}")
     return done["id"]
 
 

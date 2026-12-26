@@ -16,7 +16,7 @@ from scipy.stats import t as student_t
 
 from mlgraph_knowledge.store import OntologyError, OntologyStore
 
-from . import data, query, record, shared, wiki
+from . import data, directions, query, record, rules, shared, wiki
 from .connect import CLIENTS, inspect
 from .project import FOLDER, open_store
 
@@ -78,6 +78,12 @@ def _feature(x: data.Feature, picked: dict[str, tuple[str, str]]) -> dict[str, A
             "ex": [{"id": t.id, "off": t.off, "alone": t.alone} for t in x.tries], "v": v, "c": c, **_who(n)}
 
 
+def _ways(d: directions.Direction) -> dict[str, Any]:
+    s = d.stuck
+    return {"tried": [[directions.label(a), n, d.won[a]] for a, n in d.tried.most_common()], "left": [list(directions.AREAS[a]) for a in d.untried], "unk": d.unknown[:8], "other": d.other,
+            "stuck": s and {"n": len(s.ids), "same": s.same, "t": directions.label(s.area), "ps": s.params.most_common(5), "from": s.ids[0], "to": s.ids[-1]}}
+
+
 def project_data(store: OntologyStore) -> dict[str, Any]:
     rows = query.rows(store)
     lessons = store.nodes("lesson", current_only=False)
@@ -90,12 +96,14 @@ def project_data(store: OntologyStore) -> dict[str, Any]:
         "E": [_experiment(r) for r in rows],
         "H": [{"id": n.id, "t": n.title, "why": n.body, "ex": n.data.get("expect"), "a": store.out(n.id, "assumes"), **_who(n)} for n in store.nodes("hypothesis")],
         "L": [{"id": n.id, "t": n.title, "b": n.body, "ev": store.out(n.id, "evidence"), "h": store.one(n.id, "about"), "stance": n.data.get("stance"),
-               "cur": n.id in now, **_who(n)} for n in lessons if n.id not in hidden],
+               "cur": n.id in now, "x": n.data.get("decides"), "nx": store.one(n.id, "leads_to") if record.is_decision(n) else None, **_who(n)} for n in lessons if n.id not in hidden],
+        "RL": [{"id": r.id, "t": r.text, "why": r.why, "by": r.author, "at": r.at, "end": r.ended, "to": r.by} for r in rules.rules(store, past=True)],
         "P": [{"id": n.id, "t": n.title, "why": n.body, "ev": store.out(n.id, "evidence"), "pr": n.data.get("priority", 3), "ps": n.data.get("combines"),
-               "run": store.out(n.id, "leads_to"), "v": picked.get(n.id, ("", ""))[0], "c": picked.get(n.id, ("", ""))[1], **_who(n)} for n in store.nodes("proposal")],
+               "dir": n.data.get("direction") and directions.label(n.data["direction"]), "run": store.out(n.id, "leads_to"), "v": picked.get(n.id, ("", ""))[0], "c": picked.get(n.id, ("", ""))[1], **_who(n)} for n in store.nodes("proposal")],
         "G": {key(ds): {**n.data["parts"], "new": record.unseen(store, n), **_who(n)} for ds, n in record.summaries(store).items()},
         "N": [[n.id, n.kind, n.title] for n in store.nodes(current_only=False) if n.id not in hidden],
         "X": [[e.src, e.rel, e.dst] for e in store.edges() if e.src not in hidden and e.dst not in hidden],
+        "W": {key(ds): _ways(d) for ds, d in directions.look(store, rows).items()},
         "F": [_finding(store, n) for n in seen],
         "T": [_feature(x, picked) for x in made],
         "DS": [{"id": key(name), "n": name} for name in dict.fromkeys([*(r.dataset for r in rows), *(n.data["dataset"] for n in [*seen, *(x.node for x in made)])])],
@@ -129,7 +137,7 @@ def board(want: str | None, start: Path) -> dict[str, Any]:
     """화면 한 벌에 필요한 것 전부."""
     projects = listed(start)
     cur = next((p for p in projects if p["id"] == want), None) or next((p for p in projects if p["here"]), None) or (projects[-1] if projects else None)
-    got: dict[str, Any] = {k: [] for k in ("E", "H", "L", "P", "F", "T", "N", "X", "DS", "tq")} | {"G": {}}
+    got: dict[str, Any] = {k: [] for k in ("E", "H", "L", "P", "F", "T", "N", "X", "DS", "RL", "tq")} | {"G": {}, "W": {}}
     if cur:
         with open_store(Path(cur["path"])) as store:
             got = project_data(store)
@@ -188,6 +196,12 @@ def act(project: Path, name: str, d: dict[str, Any]) -> None:
         elif name == "propose":
             pid = record.add_proposal(store, text("title", 300), text("why", 1000, need=False), d.get("ev") or [], provenance="human", author=USER, combines=d.get("ps"))
             record.choose(store, pid, "go")
+        elif name == "decide":
+            record.add_decision(store, text("x", 40), text("text", 300), text("next", 200, need=False), author=USER)
+        elif name == "rule":
+            rules.add_rule(store, text("text", rules.TEXT), text("why", rules.WHY, need=False), d.get("id") or None, USER)
+        elif name == "end_rule":
+            rules.end_rule(store, text("id", 40))
         elif name == "choose":
             record.choose(store, text("id", 40), str(d.get("value") or ""), text("note", 1000, need=False))
         elif name == "remove":

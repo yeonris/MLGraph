@@ -259,7 +259,7 @@ def overview(store: OntologyStore) -> list[str]:
         out += [f"  {n.id} {n.title}" for n in fs[-12:]]
         out += [f"  {x.node.id} {x.node.title}: {EFFECTS[x.effect]}" for x in xs if x.tries][-12:]
     todo = [x for x in every if not x.tries]
-    for value, head in (("go", "사용자가 화면에서 실험하기로 고른 피처"), ("", "아직 실험하지 않은 피처"), ("drop", "사용자가 보류한 피처. 다시 권하지 않는다")):
+    for value, head in (("go", "사용자가 실험하기로 고른 피처"), ("", "아직 실험하지 않은 피처"), ("drop", "사용자가 보류한 피처. 다시 권하지 않는다")):
         if some := [x for x in todo if picked.get(x.node.id, ("",))[0] == value]:
             out += [f"{head} {len(some)}개:", *(f"  {feature_line(x)}" + (f" | 사용자의 말: {picked[x.node.id][1]}" if picked.get(x.node.id, ("", ""))[1] else "") for x in some[:10])]
     return out

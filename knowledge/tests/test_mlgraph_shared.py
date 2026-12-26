@@ -82,7 +82,7 @@ def test_projects_and_connection_check(tmp_path, capsys):
     capsys.readouterr()
     assert main(["check", *at]) == 0 and main(["projects"]) == 0
     text = capsys.readouterr().out
-    assert "Claude Code: 정상, 도구 22개" in text and "이탈 |" in text and "마지막 사용(UTC): 없음" in text  # 확인하려고 켠 것은 세지 않는다
+    assert "Claude Code: 정상, 도구 25개" in text and "이탈 |" in text and "마지막 사용(UTC): 없음" in text  # 확인하려고 켠 것은 세지 않는다
 
 
 def test_broken_connections_are_named(tmp_path):
