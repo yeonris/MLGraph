@@ -6,6 +6,52 @@ const EN = Object.fromEntries(`요약|Summary
 비교|Compare
 가설|Hypotheses
 온톨로지|Ontology
+데이터|Data
+목록|List
+펼치기|Expand
+접기|Collapse
+상태|Status
+본 열|Columns used
+계산한 행|Rows used
+비교한 실험|Compared with
+실험 그래프에서 보기|See in the graph
+위치|Location
+발견|Findings
+피처|Features
+만든 피처와 결과|Features made and results
+아직 안 만든 피처|Features not made yet
+안 만든 피처|Not made yet
+아직 만든 피처가 없어 효과를 모릅니다.|No feature uses this yet, so its effect is unknown.
+다음 실험에 넣기|Add to next experiments
+이유와 결과|Why and what happened
+만드는 방법|How
+열|Columns
+효과 있음|Helped
+함께 넣음|added together
+자세히 보기|Open
+데이터에서 보기|Show in Data
+이유가 된 발견|Finding behind it
+로그 변환|Log transform
+최댓값 열만|Worst columns only
+최댓값 열만 사용|Worst columns only
+크기 × 오목점|Size × points
+크기 × 오목점 추가|Add size × concave points
+최댓값 / 평균|Worst / mean
+최댓값 / 평균 추가|Add worst / mean
+BMI × 혈압|BMI × blood pressure
+BMI × 혈압 추가|Add BMI × blood pressure
+나이 × 성별|Age × sex
+나이 × 성별 추가|Add age × sex
+곱한 열 두 개|Two product columns
+곱한 열 두 개 추가|Add two product columns
+s1 제거|Drop s1
+PCA 압축|PCA
+값의 순서는 그대로|order kept
+평균과 편차 20열을 뺌|drops 20 mean and error columns
+곱한 열 하나 추가|adds one product
+나눈 열 10개 추가|adds 10 ratios
+한 열을 뺌|drops one column
+BMI × 혈압, 나이 × 성별|BMI × BP, age × sex
 다음 실험|Next experiments
 Wiki|Wiki
 설정|Settings
@@ -300,6 +346,8 @@ B 우세|B is better
 - 층 구조와 실패한 실행도 기록|- Record layer structure and failed runs too`.split('\n').map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)]; }));
 const few = { 실험: 'Experiment', 가설: 'Hypothesis' }, EO = '개선|악화|차이 없음|불분명|실패|새 기준|기준|제안';
 const EP = [
+  [/^피처 (\d+)개, (.+)$/, (_, n, o) => `${n} feature${n == 1 ? '' : 's'}, ${tr(o).toLowerCase()}`], [/^([\d,]+)행 전체$/, 'all $1 rows'], [/^데이터에서 보기: (.+)$/, (_, t) => 'Show in Data: ' + tr(t)],
+  [/^(\S+?)[은는] 피처 (\d+)개를 함께 넣어, 어느 쪽의 효과인지 알 수 없습니다\.$/, '$1 added $2 features together, so it cannot show which one mattered.'], [RegExp(`^(${EO}), (.+)$`), (_, o, t) => `${tr(o)}, ${tr(t)}`],
   [/^앞 실험 (\S+)보다 (\S+), (.+)$/, (_, i, d, o) => `${d} against ${i}, ${tr(o).toLowerCase()}`], [/^(\S+)은 실행에 실패해 점수가 없습니다\.$/, '$1 failed, so it has no score.'], [/^AI 지시문 (\d+)건$/, 'Instructions for the AI, $1'],
   [/^분할이 달라 .*다릅니다\. (\S+)는 (.+), (\S+)는 (.+)\. 점수.*$/, '$1 uses $2 and $3 uses $4, so the test rows differ. The score gap cannot be read as a gap between models.'], [/^(- .+): 판정에 동의하지 않음\.(.*)$/, '$1: disagrees with the verdict.$2'],
   [/^분할이 다른 (\d+)개와 실패한 (\d+)개는 뺐습니다$/, (_, a, b) => `${a} on another split and ${b} failed are left out`],
@@ -347,7 +395,7 @@ function didEn(e) {
   if (e.ps) return `Combined the predictions of ${e.ps.join(', ')} by majority vote, and ${rep}.`;
   const k = diff(e, p)[0], a = p.cfg[k], b = c[k], m = x => tr(MN[x]).replace('Grad.', 'gradient').replace(/^(?!RBF|kNN)./, x => x.toLowerCase());
   const t = { model: () => `changed the model from ${m(a)} to ${m(b)}`, scale: () => b ? 'turned scaling on' : 'turned scaling off', regularization: () => `${b > a ? 'raised' : 'lowered'} regularization α from ${a} to ${b}`, encoder: () => a ? `replaced PCA with an autoencoder of the same ${c.latent_dim} dims` : `reduced the ${s.cols} input columns to ${c.latent_dim} dims with PCA`,
-    latent_dim: () => `raised the latent dims from ${a} to ${b}`, max_depth: () => `limited tree depth to ${b}`, class_weight: () => 'gave the smaller class more weight to balance the two', square: () => 'added the square of every column', drop: () => 'dropped columns with correlation above 0.9', test_size: () => 'changed the split from 80 / 20 to 60 / 40' }[k]();
+    latent_dim: () => `raised the latent dims from ${a} to ${b}`, max_depth: () => `limited tree depth to ${b}`, class_weight: () => 'gave the smaller class more weight to balance the two', square: () => 'added the square of every column', drop: () => 'dropped columns with correlation above 0.9', feat: () => ({ log: 'took the log of every column', worst: 'kept only the 10 worst columns', sizept: 'added worst radius × worst concave points', ratio: 'added 10 columns of worst divided by mean', bmibp: 'added BMI × blood pressure', agesex: 'added age × sex', both: 'added BMI × blood pressure and age × sex together', nos1: 'dropped s1' })[b], test_size: () => 'changed the split from 80 / 20 to 60 / 40' }[k]();
   return `Starting from ${p.id} (${tr(name(p))}), ${t}. Everything else stayed the same, and the run ${rep}.`;
 }
 function gotEn(e) {
@@ -356,6 +404,7 @@ function gotEn(e) {
   if (!p) return `Mean ${s.met} is ${e.m.toFixed(4)}. Later experiments start from this score.`;
   if (!fair(e, p)) return `Mean ${s.met} is ${e.m.toFixed(4)}. The test rows differ, so it cannot be compared directly with ${p.id}. It becomes the new baseline for this split.`;
   const r = stat(p, e), up = r.d.filter(x => x > 0).length, dn = r.d.filter(x => x < 0).length, tie = 20 - up - dn;
+  if (tie == 20) return `Mean ${s.met} is ${e.m.toFixed(4)}, the same as ${p.id}. All 20 seeds scored exactly the same, so this counts as no difference.`;
   return `${e.ps ? `Compared with ${p.id}, the part with the best mean. ` : ''}Mean ${s.met} ${e.d > 0 ? 'rose' : 'fell'} by ${f4(e.d)}, from ${p.m.toFixed(4)} to ${e.m.toFixed(4)}. Seed by seed, it ${up == 20 ? 'rose all 20 times' : dn == 20 ? 'fell all 20 times' : `rose ${up} times and fell ${dn} times out of 20`}${tie ? ` (${tie} tied)` : ''}. `
     + { improved: 'The 95% interval of the difference is entirely above 0, so this counts as a gain.', worsened: 'The 95% interval of the difference is entirely below 0, so this counts as worse.', equivalent: `The 95% interval of the difference is within ±${s.m}, so this counts as no difference.`, unclear: `The 95% interval runs from ${sg(r.lo)} to ${sg(r.hi)}, so chance cannot be ruled out.` + (e.v == 'refutes' ? ` A gain of ${s.m} or more is unlikely, though, so the hypothesis is refuted.` : '') }[e.o];
 }
@@ -363,9 +412,9 @@ const GISTEN = {
   bc: () => [['What helped', 'Scaling had the clearest effect. The linear model and kNN both rose, and it still rose with a 60 / 40 split. Going from 2 to 8 dims raised the autoencoder.'],
     ['What hurt', 'Raising regularization to α 100 or reducing the input to 2 dims lowered the score.'],
     ['No effect', 'Random forest, gradient boosting and RBF SVM did not beat the linear model.'],
-    ['Still unknown', 'Weaker regularization, squared columns and dropping overlapping columns could not be told apart from chance.']],
+    ['Still unknown', 'Weaker regularization, squared columns dropping overlapping columns and the log transform suggested by the EDA could not be told apart from chance.']],
   db: () => [['What helped', 'Scaling helped. Going from 2 to 5 dims raised PCA, but its mean stays below the uncompressed db-02.'],
     ['What hurt', 'Reducing the input to 2 dims or switching to gradient boosting lowered the score.'],
     ['No effect', `Random forest did not help. Its train score is ${E['db-04'].tr.toFixed(4)} but its test score is ${M4('db-04')}, which looks like it memorised the training rows.`],
-    ['Still unknown', 'Stronger regularization, squared columns and limiting tree depth could not be told apart from chance.']],
+    ['Still unknown', 'Stronger regularization, squared columns and limiting tree depth could not be told apart from chance. The two product columns together (db-12) have the highest mean, but that is not certain either.']],
 };

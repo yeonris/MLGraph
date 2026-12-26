@@ -16,8 +16,15 @@ const pre = id => id.slice(0, 2), ds = e => DS[pre(e.id)];
 
 /* 이름 */
 const MN = { linear: '선형 모델', knn: 'kNN', random_forest: '랜덤 포레스트', gradient_boosting: '그래디언트 부스팅', svm_rbf: 'RBF SVM', vote: '세 모델 다수결' };
-const LAB = { model: '모델', scale: '표준화', regularization: '규제 α', encoder: '압축', latent_dim: '잠재 차원', max_depth: '트리 깊이', class_weight: '클래스 가중치', square: '제곱한 열', drop: '겹치는 열 제거', test_size: '분할' };
-const val = (k, v) => k == 'test_size' ? (v ? '60 / 40' : '80 / 20') : k == 'drop' ? (v ? '상관 0.9 초과' : '끔') : k == 'model' ? MN[v] : k == 'encoder' ? { pca: 'PCA', autoencoder: '오토인코더' }[v] || '없음' : k == 'scale' || k == 'square' ? (v ? '켬' : '끔')
+const LAB = { model: '모델', scale: '표준화', regularization: '규제 α', encoder: '압축', latent_dim: '잠재 차원', max_depth: '트리 깊이', class_weight: '클래스 가중치', square: '제곱한 열', drop: '겹치는 열 제거', feat: '피처', test_size: '분할' };
+// 피처 실험: 이름, 설명, 코드, 한 일
+const FN = {
+  log: ['로그 변환', '값의 순서는 그대로', 'FunctionTransformer(log_ratio)', '모든 열에 로그를 씌웠습니다'], worst: ['최댓값 열만', '평균과 편차 20열을 뺌', 'ColumnSelector(slice(20, 30))', '최댓값 10열만 남겼습니다'],
+  sizept: ['크기 × 오목점', '곱한 열 하나 추가', 'AddProducts([(20, 27)])', '최댓값 반지름과 최댓값 오목점을 곱한 열을 더했습니다'], ratio: ['최댓값 / 평균', '나눈 열 10개 추가', 'FunctionTransformer(add_ratios)', '최댓값을 평균으로 나눈 열 10개를 더했습니다'],
+  bmibp: ['BMI × 혈압', '곱한 열 하나 추가', "AddProducts([('bmi', 'bp')])", 'BMI와 혈압을 곱한 열을 더했습니다'], agesex: ['나이 × 성별', '곱한 열 하나 추가', "AddProducts([('age', 'sex')])", '나이와 성별을 곱한 열을 더했습니다'],
+  both: ['곱한 열 두 개', 'BMI × 혈압, 나이 × 성별', "AddProducts([('bmi', 'bp'), ('age', 'sex')])", 'BMI × 혈압 열과 나이 × 성별 열을 함께 더했습니다'], nos1: ['s1 제거', '한 열을 뺌', "DropColumns(['s1'])", 's1 열을 뺐습니다'],
+};
+const val = (k, v) => k == 'test_size' ? (v ? '60 / 40' : '80 / 20') : k == 'feat' ? (v ? FN[v][0] : '없음') : k == 'drop' ? (v ? '상관 0.9 초과' : '끔') : k == 'model' ? MN[v] : k == 'encoder' ? { pca: 'PCA', autoencoder: '오토인코더' }[v] || '없음' : k == 'scale' || k == 'square' ? (v ? '켬' : '끔')
   : v == null ? (k == 'max_depth' ? '제한 없음' : '없음') : v == 'balanced' ? '균형' : v;
 const diff = (a, b) => a && b ? Object.keys(LAB).filter(k => (a.cfg[k] ?? null) !== (b.cfg[k] ?? null)) : [];
 function name(e) {
@@ -25,10 +32,10 @@ function name(e) {
   if (!k.length) return '기준 모델';
   if (e.ps) return MN.vote;
   if (k.includes('encoder') || k.includes('latent_dim')) return `${val('encoder', c.encoder)} ${c.latent_dim}차원`;
-  return { model: MN[c.model], scale: '표준화 ' + val('scale', c.scale), regularization: '규제 α ' + c.regularization, max_depth: '트리 깊이 ' + c.max_depth, class_weight: '클래스 가중치', square: '제곱한 열', drop: '겹치는 열 제거', test_size: '분할 ' + val('test_size', c.test_size) }[k[0]];
+  return { model: MN[c.model], scale: '표준화 ' + val('scale', c.scale), regularization: '규제 α ' + c.regularization, max_depth: '트리 깊이 ' + c.max_depth, class_weight: '클래스 가중치', square: '제곱한 열', drop: '겹치는 열 제거', feat: FN[c.feat]?.[0], test_size: '분할 ' + val('test_size', c.test_size) }[k[0]];
 }
-const HT = { 'h-scale-linear': '선형 모델 표준화', 'h-scale-knn': 'kNN 표준화', 'h-latent-more': '잠재 차원 늘리기', 'h-tree-linear': '트리 앙상블로 교체', 'h-rbf': 'RBF SVM으로 교체', 'h-knn-linear': 'kNN으로 교체', 'h-ae-pca': '오토인코더로 압축', 'h-latent-small': '2차원으로 압축', 'h-balance': '클래스 가중치 균형', 'h-scale-tree': '트리에서 표준화 제거', 'h-depth': '트리 깊이 제한', 'h-reg-strong': '규제 강화', 'h-reg-weak': '규제 완화', 'h-square': '제곱한 열 추가', 'h-split': '다른 분할에서 표준화', 'h-drop': '겹치는 열 제거', 'h-vote': '세 모델 합치기' };
-const NOTE = { 'h-split': '60 / 40으로 나눠도 점수 상승', 'h-drop': '30열을 21열로 줄여도 평균은 비슷하지만 구간이 넓음', 'h-vote': '평균은 가장 높지만 bc-08과의 차이가 0.0009뿐', 'h-scale-linear': '두 데이터 모두 점수 상승. 당뇨는 열 크기가 이미 같아 규제 완화 효과일 수 있음', 'h-scale-knn': '유방암에서 가장 큰 상승. 당뇨는 시험 전', 'h-scale-tree': '트리는 값의 순서만 쓰므로 차이 없음', 'h-latent-small': '두 데이터 모두 점수 하락', 'h-latent-more': '2차원에서 늘릴 때만 상승. 5차원 이후는 차이가 불분명', 'h-ae-pca': '2차원에서만 비교. 의미 있는 상승 없음', 'h-knn-linear': '표준화를 끈 조건. 켠 뒤의 비교는 아직 없음', 'h-rbf': '의미 있는 상승 없음', 'h-tree-linear': '네 번 모두 상승 없음. 학습 점수가 훨씬 높아 과적합 의심', 'h-square': '구간이 넓어 판단 불가', 'h-balance': '악성 37%로 불균형이 약해 효과 없음', 'h-depth': '유방암은 효과 없음, 당뇨는 가능성 남음', 'h-reg-strong': '유방암은 하락, 당뇨는 판단 불가', 'h-reg-weak': '소폭 하락, 우연일 수 있음' };
+const HT = { 'h-scale-linear': '선형 모델 표준화', 'h-scale-knn': 'kNN 표준화', 'h-latent-more': '잠재 차원 늘리기', 'h-tree-linear': '트리 앙상블로 교체', 'h-rbf': 'RBF SVM으로 교체', 'h-knn-linear': 'kNN으로 교체', 'h-ae-pca': '오토인코더로 압축', 'h-latent-small': '2차원으로 압축', 'h-balance': '클래스 가중치 균형', 'h-scale-tree': '트리에서 표준화 제거', 'h-depth': '트리 깊이 제한', 'h-reg-strong': '규제 강화', 'h-reg-weak': '규제 완화', 'h-square': '제곱한 열 추가', 'h-split': '다른 분할에서 표준화', 'h-drop': '겹치는 열 제거', 'h-vote': '세 모델 합치기', 'h-log': '로그 변환', 'h-worst': '최댓값 열만 사용', 'h-sizept': '크기 × 오목점 추가', 'h-ratio': '최댓값 / 평균 추가', 'h-bmibp': 'BMI × 혈압 추가', 'h-agesex': '나이 × 성별 추가', 'h-both': '곱한 열 두 개 추가', 'h-nos1': 's1 제거' };
+const NOTE = { 'h-log': '20번 중 10번은 점수가 같음. 구간이 0을 걸침', 'h-worst': '열을 셋 중 하나로 줄여도 평균은 비슷하지만 구간이 넓음', 'h-sizept': '20번 모두 bc-02와 점수가 같음', 'h-ratio': '의미 있는 상승 없음', 'h-bmibp': '평균은 조금 올랐지만 구간이 0을 걸침', 'h-agesex': '평균은 조금 올랐지만 구간이 0을 걸침', 'h-both': '당뇨 데이터에서 평균은 가장 높지만 구간이 0을 걸침', 'h-nos1': '한 열을 빼도 점수 유지', 'h-split': '60 / 40으로 나눠도 점수 상승', 'h-drop': '30열을 21열로 줄여도 평균은 비슷하지만 구간이 넓음', 'h-vote': '평균은 가장 높지만 bc-08과의 차이가 0.0009뿐', 'h-scale-linear': '두 데이터 모두 점수 상승. 당뇨는 열 크기가 이미 같아 규제 완화 효과일 수 있음', 'h-scale-knn': '유방암에서 가장 큰 상승. 당뇨는 시험 전', 'h-scale-tree': '트리는 값의 순서만 쓰므로 차이 없음', 'h-latent-small': '두 데이터 모두 점수 하락', 'h-latent-more': '2차원에서 늘릴 때만 상승. 5차원 이후는 차이가 불분명', 'h-ae-pca': '2차원에서만 비교. 의미 있는 상승 없음', 'h-knn-linear': '표준화를 끈 조건. 켠 뒤의 비교는 아직 없음', 'h-rbf': '의미 있는 상승 없음', 'h-tree-linear': '네 번 모두 상승 없음. 학습 점수가 훨씬 높아 과적합 의심', 'h-square': '구간이 넓어 판단 불가', 'h-balance': '악성 37%로 불균형이 약해 효과 없음', 'h-depth': '유방암은 효과 없음, 당뇨는 가능성 남음', 'h-reg-strong': '유방암은 하락, 당뇨는 판단 불가', 'h-reg-weak': '소폭 하락, 우연일 수 있음' };
 const PROP = [
   { id: 'why', t: '당뇨 데이터의 표준화 효과 원인', why: '열 크기가 이미 같은 데이터라, 규제가 약해진 효과일 수 있음', how: '표준화 없이 규제만 낮춰 db-02와 비교', cost: '60회 실행', ev: ['db-01', 'db-02'], from: { db: 'db-01' }, to: { db: ['규제 α 0.1', '규제 α 0.01', '규제 α 0.001'] } },
   { id: 'std', t: '표준화를 기본 설정으로', why: '시험한 세 경우 모두 상승, 트리 모델에는 영향 없음', how: '이후 실험의 기준을 표준화를 켠 모델로 변경', cost: '실행 없음', ev: ['bc-02', 'bc-17', 'db-02', 'bc-14'], from: { bc: 'bc-02', db: 'db-02' }, to: { bc: ['새 기준 모델'], db: ['새 기준 모델'] } },
@@ -53,14 +60,14 @@ const IC = {
   linear: '<path d="M5 5l13 7M5 12h13M5 19l13-7"/><circle cx="19" cy="12" r="2"/>', random_forest: '<path d="M7 4 3 11M7 4l4 7M7 4v16M17 6l-3.500 6M17 6l3.500 6M17 6v14"/>', gradient_boosting: '<path d="M4 19V9M10 19V12M16 19v-4M21 19v-2M4 9l6 3 6 3 5 2"/>', knn: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="1.500"/><path d="M8 9v.1M15 8v.1M15.500 15v.1M9 16v.1"/>', svm_rbf: '<path d="M4 19C6 4 18 4 20 19"/><path d="M11 13v.1M13.500 16v.1M4 8v.1M20 8v.1"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M10.300 3.500h3.400l.5 2.400 1.700 1 2.300-.8 1.700 3-1.800 1.600v2l1.800 1.600-1.700 3-2.300-.8-1.700 1-.5 2.400h-3.400l-.5-2.400-1.700-1-2.300.8-1.700-3 1.800-1.600v-2L4.100 9.100l1.700-3 2.300.8 1.700-1z"/>', book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>', moon: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
-  score: '<path d="M5 20V11M12 20V4M19 20v-6"/>', idea: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.8.8-1 1.500-1 2H9c0-.5-.2-1.200-1-2z"/>', base: '<path d="M4 7h16M4 12h16M4 17h16"/>', next: '<path d="M4 12h15M13 6l6 6-6 6"/>', prev: '<path d="M20 12H5M11 6l-6 6 6 6"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', minus: '<path d="M6 12h12"/>', plus: '<path d="M6 12h12M12 6v12"/>',
+  score: '<path d="M5 20V11M12 20V4M19 20v-6"/>', idea: '<path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.8.8-1 1.500-1 2H9c0-.5-.2-1.200-1-2z"/>', base: '<path d="M4 7h16M4 12h16M4 17h16"/>', next: '<path d="M4 12h15M13 6l6 6-6 6"/>', fold: '<path d="m9 6 6 6-6 6"/>', prev: '<path d="M20 12H5M11 6l-6 6 6 6"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>', close: '<path d="m6 6 12 12M18 6 6 18"/>', minus: '<path d="M6 12h12"/>', plus: '<path d="M6 12h12M12 6v12"/>',
 };
 const pill = ([t, c, i]) => `<span class="pill" style="--c:var(--${c})">${I(i)}${t}</span>`;
 
 /* 상태. 이전 시안에서 남긴 판단도 읽는다 */
 const KEY = 'mlgraph-review-1';
 let U = { J: {}, P: {}, own: [], K: [], W: {}, noshare: [], lang: 'ko', wheel: 'zoom', A: 'bc-02', B: 'bc-08' };
-let V = { ds: 'bc', runs: 'graph', know: 'list', wp: 'scale', wv: null, kq: '', slim: false, sort: 'id', model: 'bc-10', ref: true, onto: 'net', kinds: ['assumption', 'hypothesis', 'experiment', 'lesson', 'proposal'], sel: null, cam: {}, dlg: null };
+let V = { ds: 'bc', runs: 'graph', data: 'list', dp: 'funit', dt: { funit: true }, pg: false, know: 'list', wp: 'scale', wv: null, kq: '', slim: false, sort: 'id', model: 'bc-10', ref: true, onto: 'net', kinds: ['assumption', 'hypothesis', 'experiment', 'lesson', 'proposal'], sel: null, cam: {}, dlg: null };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(U)); } catch { } };
 
 /* 계산 */
@@ -72,7 +79,7 @@ const stat = (a, b) => { // b - a
   return { d, m, lo: m - h, hi: m + h };
 };
 const verdict = (r, m) => r.lo > -m && r.hi < m ? 'equivalent' : r.lo > 0 ? 'improved' : r.hi < 0 ? 'worsened' : 'unclear';
-const STG = { split: ['분할', ['test_size']], prep: ['전처리', ['scale']], feat: ['피처', ['drop', 'square']], enc: ['압축', ['encoder', 'latent_dim']], model: ['모델', ['model', 'max_depth', 'regularization', 'class_weight']], mix: ['합치기', []] };
+const STG = { split: ['분할', ['test_size']], prep: ['전처리', ['scale']], feat: ['피처', ['drop', 'square', 'feat']], enc: ['압축', ['encoder', 'latent_dim']], model: ['모델', ['model', 'max_depth', 'regularization', 'class_weight']], mix: ['합치기', []] };
 const stg = e => { if (e.ps) return 'mix'; const d = diff(e, E[e.p]); return Object.keys(STG).find(k => STG[k][1].some(x => d.includes(x))) || 'base'; };
 const exps = () => D.E.filter(e => pre(e.id) == V.ds);
 const best = k => D.E.filter(e => pre(e.id) == k && !e.cfg.test_size && ['baseline', 'improved'].includes(e.o)).sort((a, b) => b.m - a.m)[0];
@@ -87,6 +94,7 @@ function blocks(e) {
   add('split', '분할', c.test_size ? '학습 60 / 시험 40' : '학습 80 / 시험 20', w, 'split', [['학습', tr + '행'], ['시험', s.rows - tr + '행'], ['반복', '시드 20개']]);
   if (e.ps) { add('vote', '다수결', '세 예측 중 많은 쪽', 1, 'merge', [['합친 실험', e.ps.join(', ')], ['방법', '세 모델이 각각 예측하고 많은 쪽을 고름'], ['따로 학습하는 값', '없음']]); return b; }
   if (c.drop) add('drop', '겹치는 열 제거', '상관 0.9 초과', 21, 'filter', [['열', `${w} → ${e.cols[0]}~${e.cols[1]} (시드마다)`], ['기준', '학습 행에서 상관 0.9 초과']], 'DropCorrelated(0.9)');
+  if (c.feat) { const f = FN[c.feat]; add('feat', f[0], f[1], e.cols, 'plus', [['열', `${w} → ${e.cols}`], ['한 일', f[3].replace(/습니다$/, '음').replace(/했음$/, '함')]], f[2]); }
   const std = k => add(k, '표준화', '평균 0, 표준편차 1', w, 'scale', [['열', w], ['학습하는 값', num(w * 2) + '개']], 'StandardScaler()');
   if (c.scale) std('scale');
   if (c.square) { add('square', '제곱한 열', '열 두 배', w * 2, 'square', [['열', `${w} → ${w * 2}`]], 'FunctionTransformer(add_squares)'); std('scale2'); }
@@ -208,7 +216,7 @@ function did(e) {
   const k = diff(e, p)[0], a = p.cfg[k], b = c[k];
   const t = { model: () => `모델을 ${MN[a]}에서 ${ro(MN[b])} 바꿨습니다`, scale: () => b ? '표준화를 켰습니다' : '표준화를 껐습니다', regularization: () => `규제 α를 ${a}에서 ${ro(b)} ${b > a ? '키웠습니다' : '줄였습니다'}`,
     encoder: () => a ? `PCA를 같은 ${c.latent_dim}차원의 오토인코더로 바꿨습니다` : `입력 ${s.cols}열을 PCA로 ${c.latent_dim}차원까지 줄였습니다`, latent_dim: () => `잠재 차원을 ${a}에서 ${ro(b)} 늘렸습니다`, max_depth: () => `트리 깊이를 ${ro(b)} 제한했습니다`,
-    class_weight: () => '적은 쪽 클래스의 가중치를 높여 균형을 맞췄습니다', square: () => '모든 열의 제곱을 새 열로 더했습니다', drop: () => '상관이 0.9를 넘는 열을 뺐습니다', test_size: () => '분할을 80 / 20에서 60 / 40으로 바꿨습니다' }[k]();
+    class_weight: () => '적은 쪽 클래스의 가중치를 높여 균형을 맞췄습니다', square: () => '모든 열의 제곱을 새 열로 더했습니다', drop: () => '상관이 0.9를 넘는 열을 뺐습니다', feat: () => FN[b][3], test_size: () => '분할을 80 / 20에서 60 / 40으로 바꿨습니다' }[k]();
   return `${p.id}(${name(p)})에서 ${t}. 다른 설정은 그대로 두고, ${rep}`;
 }
 function got(e) {
@@ -218,6 +226,7 @@ function got(e) {
   if (!p) return `${s.met} 평균은 ${e.m.toFixed(4)}입니다. 이후 실험은 이 점수에서 출발합니다.`;
   if (!fair(e, p)) return `${s.met} 평균은 ${e.m.toFixed(4)}입니다. 시험에 쓴 행이 달라 ${jo(p.id, '과', '와')} 점수를 바로 비교할 수 없습니다. 이 분할의 새 기준으로 씁니다.`;
   const r = stat(p, e), up = r.d.filter(x => x > 0).length, dn = r.d.filter(x => x < 0).length, m = s.m, tie = 20 - up - dn;
+  if (tie == 20) return `${s.met} 평균이 ${ro(e.m.toFixed(4))} ${jo(p.id, '과', '와')} 같습니다. 20번 모두 점수가 똑같아 차이가 없다고 봅니다.`;
   return `${e.ps ? `재료 중 평균이 가장 좋은 ${jo(p.id, '과', '와')} 비교했습니다. ` : ''}${s.met} 평균이 ${p.m.toFixed(4)}에서 ${ro(e.m.toFixed(4))} ${f4(e.d)} ${e.d > 0 ? '올랐습니다' : '내렸습니다'}. 같은 시드끼리 비교하면 ${up == 20 ? '20번 모두 올랐습니다' : dn == 20 ? '20번 모두 내렸습니다' : `20번 중 ${up}번 오르고 ${dn}번 내렸습니다`}${tie ? `(${tie}번은 같음)` : ''}. `
     + { improved: '차이의 95% 구간이 모두 0보다 커서 개선으로 봅니다.', worsened: '차이의 95% 구간이 모두 0보다 작아 악화로 봅니다.', equivalent: `차이의 95% 구간이 ±${m} 안에 들어 차이가 없다고 봅니다.`, unclear: `차이의 95% 구간이 ${sg(r.lo)}부터 ${sg(r.hi)}까지라 우연인지 실제 차이인지 가릴 수 없습니다.` + (e.v == 'refutes' ? ` 다만 ${m} 이상 오를 가능성은 낮아 가설은 반박됐습니다.` : '') }[e.o];
 }
@@ -246,6 +255,10 @@ const READ = {
   'bc-22': ['분할을 바꿔도 표준화 효과가 나옴', '표준화 효과가 80 / 20 분할에서만 나온 우연이 아니라는 근거입니다.'],
   'bc-23': ['열을 줄여도 평균은 비슷', `30열이 ${E['bc-23'].cols.join('~')}열로 줄었습니다. 평균은 조금 낮을 뿐이지만 구간이 ±0.01을 벗어나, 점수가 유지된다고 확정하지 못했습니다.`],
   'bc-24': ['평균은 1위지만 이득은 확인 안 됨', '재료 중 가장 좋은 bc-08과 거의 같습니다. 세 모델이 같은 표본에서 틀리면 다수결로 고칠 수 있는 것이 적습니다. 모델 세 개를 돌리는 비용만큼의 이득은 보이지 않습니다.'],
+  'bc-25': ['평균은 조금 높지만 우연과 구분 안 됨', '20번 중 10번은 bc-02와 점수가 똑같습니다. 표준화만으로도 이미 잘 맞는 모델이라, 치우친 값을 펴서 얻을 것이 적었던 것으로 보입니다.'],
+  'bc-26': ['10열만으로도 평균은 비슷', '열을 셋 중 하나로 줄였는데 평균은 0.0024만 낮아졌습니다. 다만 시드마다 오르내림이 커서, 점수가 유지된다고 확정하지는 못했습니다.'],
+  'bc-27': ['점수가 한 번도 바뀌지 않음', '20번 모두 시험 점수가 bc-02와 같습니다. 두 열이 이미 모델에 들어 있어, 곱한 열이 더해 준 정보가 거의 없었던 것으로 보입니다.'],
+  'bc-28': ['열을 10개 늘려도 나아지지 않음', '학습 점수는 0.9872에서 0.9888로 올랐지만 시험 점수는 11번 내렸습니다. 나누기 전의 두 열이 이미 있어 새 정보가 적었던 것으로 보입니다.'],
   'db-01': ['모든 비교의 출발점', 'R²는 1에 가까울수록 좋고, 0이면 평균값만 답하는 것과 같습니다. 0.4120은 환자마다 다른 진행 정도를 일부만 설명한다는 뜻입니다.'],
   'db-02': ['확실히 올랐지만 이유는 확인이 필요', '이 데이터는 열 크기가 이미 맞춰져 있습니다. 단위를 맞춘 효과가 아니라, 표준화로 규제가 약해진 효과일 수 있습니다.'],
   'db-03': ['규제를 100배로 키워도 비슷함', '오른 시드와 내린 시드가 10개씩입니다. 표준화한 뒤에는 이 범위의 규제가 점수를 크게 바꾸지 않는 것으로 보입니다.'],
@@ -255,6 +268,10 @@ const READ = {
   'db-07': ['열을 두 배로 늘려도 평균은 그대로', '학습 점수는 0.5242에서 0.5477로 올랐지만 시험 점수는 거의 같습니다. 제곱한 열이 새 정보를 거의 더하지 못한 것으로 보입니다.'],
   'db-08': ['과적합이 크게 나타남', '학습 점수는 0.8445인데 시험 점수는 0.3667입니다. 행이 353개뿐이라 복잡한 모델이 불리했던 것으로 보입니다.'],
   'db-09': ['도움이 되는 방향이지만 확정은 못 함', '학습 점수가 0.9231에서 0.5873으로 내려가 외우는 정도가 크게 줄었습니다. 시험 점수도 대부분의 시드에서 올랐지만 구간이 0을 걸쳤습니다.'],
+  'db-10': ['오른 시드가 더 많지만 확정은 못 함', '20번 중 13번 올랐습니다. EDA에서 본 차이가 실제로 도움이 될 수 있지만, 442행으로는 우연과 구분되지 않습니다.'],
+  'db-11': ['오른 시드가 더 많지만 확정은 못 함', '20번 중 14번 올랐습니다. 오른 폭이 0.0037로 작아, 확인하려면 행이 더 많은 데이터가 필요합니다.'],
+  'db-12': ['이 데이터에서 평균은 가장 높음', '두 열을 함께 넣었으므로 어느 열 덕분인지는 이 실험만으로 알 수 없습니다. 하나씩 넣은 db-10, db-11도 차이가 불분명합니다.'],
+  'db-13': ['한 열을 빼도 점수가 그대로', 's1의 정보가 s2와 다른 열에 거의 남아 있는 것으로 보입니다. 열을 줄이고 싶다면 빼도 되는 열입니다.'],
 };
 const idl = s => s.replace(/\b(?:bc|db)-\d\d\b/g, i => `<button class="id" data-x="${i}">${i}</button>`);
 const say = l => `<dl class="say">${l.filter(x => x[1]).map(([t, b]) => `<dt>${t}</dt><dd>${idl(b)}</dd>`).join('')}</dl>`;
@@ -266,11 +283,11 @@ const GIST = {
   bc: () => [['오른 것', '표준화의 효과가 가장 뚜렷합니다. 선형 모델과 kNN 모두 올랐고, 학습 60 / 시험 40으로 나눠도 올랐습니다. 오토인코더는 2차원에서 8차원으로 늘리자 올랐습니다.'],
     ['떨어진 것', '규제를 α 100으로 키우거나 입력을 2차원으로 줄이면 떨어졌습니다.'],
     ['효과 없던 것', '랜덤 포레스트, 그래디언트 부스팅, RBF SVM으로 바꿔도 선형 모델보다 나아지지 않았습니다.'],
-    ['아직 모르는 것', '규제를 줄이거나, 제곱한 열을 더하거나, 겹치는 열을 뺀 효과는 우연과 구분되지 않았습니다.']],
+    ['아직 모르는 것', '규제를 줄이거나, 제곱한 열을 더하거나, 겹치는 열을 뺀 효과는 우연과 구분되지 않았습니다. EDA를 보고 만든 로그 변환도 마찬가지입니다.']],
   db: () => [['오른 것', '표준화로 올랐습니다. PCA는 2차원에서 5차원으로 늘리면 오르지만, 압축하지 않은 db-02에는 평균이 못 미칩니다.'],
     ['떨어진 것', '입력을 2차원으로 줄이거나 그래디언트 부스팅으로 바꾸면 떨어졌습니다.'],
     ['효과 없던 것', `랜덤 포레스트로 바꿔도 나아지지 않았습니다. 학습 점수는 ${E['db-04'].tr.toFixed(4)}인데 시험 점수는 ${ro(M4('db-04'))}, 학습 행을 외운 모습입니다.`],
-    ['아직 모르는 것', '규제를 키우거나, 제곱한 열을 더하거나, 트리 깊이를 제한한 효과는 우연과 구분되지 않았습니다.']],
+    ['아직 모르는 것', '규제를 키우거나, 제곱한 열을 더하거나, 트리 깊이를 제한한 효과는 우연과 구분되지 않았습니다. 곱한 열 두 개를 함께 넣은 db-12의 평균이 가장 높지만 이것도 확실하지 않습니다.']],
 };
 /* 평균이 그때까지의 최고를 넘은 실험마다 계단 하나 */
 // 점수 차이 목록. 기본은 확실한 차이만
@@ -309,7 +326,7 @@ function md(b, no) { // 문서에 쓰는 만큼의 마크다운
 const srcs = ks => ks.map((id, i) => { const k = know().find(k => k.id == id); if (!k) return ''; const bad = k.ck.filter(c => c.ok === false), yes = k.ck.filter(c => c.ok), un = k.ck.filter(c => c.ok === null); return `<li><button class="src" data-kk="${id}"><i>${i + 1}</i><span><b data-ko>${esc(k.t)}</b><span class="kf"><span>${esc(pn(k.from))}에서 나옴</span>${yes.map(c => `<span class="ok">${I('ck')}${esc(pn(c.p))}에서도 맞음</span>`).join('')}${bad.map(c => `<span class="no">${I('x')}${esc(pn(c.p))}에서는 맞지 않음</span>`).join('')}${un.map(c => `<span class="un">${I('q')}${esc(pn(c.p))}에서는 판단 불가</span>`).join('')}${k.ck.length ? '' : '<span class="m">다른 곳에서 확인 전</span>'}</span></span></button></li>`; }).join('');
 function article(d) {
   const all = vers(d), n = V.wv && V.wv < all.length ? V.wv : all.length, v = all[n - 1], ks = citesOf(v.b), rel = DOCS.filter(o => o != d && (linksOf(v.b).includes(o.t) || linksOf(live(o).b).includes(d.t)));
-  return `<article class="wa">${n < all.length ? `<div class="old"><span>${n}판을 보고 있습니다. 지금은 ${all.length}판입니다.</span><button class="btn" data-ver="">지금 판 보기</button><button class="btn p" data-back="${n}">이 판으로 되돌리기</button></div>` : ''}
+  return `<article class="wa"><button class="btn bk" data-bk>${I('prev')}목록</button>${n < all.length ? `<div class="old"><span>${n}판을 보고 있습니다. 지금은 ${all.length}판입니다.</span><button class="btn" data-ver="">지금 판 보기</button><button class="btn p" data-back="${n}">이 판으로 되돌리기</button></div>` : ''}
 <h2 data-ko>${esc(d.t)}</h2><p class="wm"><small class="by">AI가 정리함</small><span>${n}판</span><span>근거 ${ks.length}개</span></p><p class="ws" data-ko>${esc(v.s)}</p>
 <div class="wb" data-ko>${md(v.b, ks)}</div>
 <section><h3>근거와 확인 결과</h3><ol class="srcs">${srcs(ks)}</ol></section>
@@ -418,7 +435,7 @@ ${r ? `<div class="why"><p>평균은 ${t.id} ${name(t)}(${t.m.toFixed(4)})이 �
     const l = dfind(), un = loose().filter(k => has(k.t, k.b, k.w)), find = `<input class="c" id="kq" type="search" placeholder="Wiki에서 찾기" aria-label="Wiki에서 찾기" value="${esc(V.kq)}">`, add = `<button class="btn" id="knew">${I('plus')}근거 추가</button>`, sg = seg('know', [['list', '문서'], ['map', '연결']]);
     if (V.know == 'map') return stage('know' + V.kq, kmap()) + `<div class="dock">${sg}${find}${add}</div>` + zoom + key([['근거가 나온 프로젝트', 'trunk'], ['여기서도 맞음', 'ok'], ['맞지 않음', 'no'], ['판단 불가', 'un'], ['이어진 문서', 'k2']]);
     const d = DOCS.find(d => d.id == V.wp) || DOCS[0];
-    return `<div class="wk"><aside class="wl"><div class="wh"><h2>Wiki</h2>${sg}</div>${find}<ul>${l.map(o => `<li><button data-w="${o.id}" ${o == d ? 'aria-current="true"' : ''}><span data-ko>${esc(o.t)}</span></button></li>`).join('') || '<li class="m">맞는 문서가 없습니다.</li>'}</ul>${un.length ? `<div class="wu"><h3>정리 전 근거</h3><p class="m">다음에 AI가 알맞은 문서에 합칩니다.</p><ul>${un.map(k => `<li><button data-kk="${k.id}"><span data-ko>${esc(k.t)}</span></button></li>`).join('')}</ul></div>` : ''}${add}</aside>${article(d)}</div>`;
+    return `<div class="wk ${V.pg ? 'on' : ''}"><aside class="wl"><div class="wh"><h2>Wiki</h2>${sg}</div>${find}<ul>${l.map(o => `<li><button data-w="${o.id}" ${o == d ? 'aria-current="true"' : ''}><span data-ko>${esc(o.t)}</span></button></li>`).join('') || '<li class="m">맞는 문서가 없습니다.</li>'}</ul>${un.length ? `<div class="wu"><h3>정리 전 근거</h3><p class="m">다음에 AI가 알맞은 문서에 합칩니다.</p><ul>${un.map(k => `<li><button data-kk="${k.id}"><span data-ko>${esc(k.t)}</span></button></li>`).join('')}</ul></div>` : ''}${add}</aside>${article(d)}</div>`;
   },
   next() {
     const go = all().filter(p => U.P[p.id]?.v == 'go').length;
@@ -429,8 +446,8 @@ ${r ? `<div class="why"><p>평균은 ${t.id} ${name(t)}(${t.m.toFixed(4)})이 �
     }).join('')}<form id="add" style="display:flex;gap:8px"><input class="c" id="own" maxlength="120" style="flex:1" placeholder="직접 추가" aria-label="직접 추가할 실험"><button class="btn">추가</button></form></div></div>`;
   },
 };
-const NI = { know: 'book', summary: 'home', runs: 'tree', model: 'layers', compare: 'swap', hypotheses: 'idea', ontology: 'net', next: 'next' };
-const VIEWS = { summary: '요약', runs: '실험', model: '모델 구조', compare: '비교', hypotheses: '가설', ontology: '온톨로지', next: '다음 실험', know: 'Wiki' };
+const NI = { data: 'data', know: 'book', summary: 'home', runs: 'tree', model: 'layers', compare: 'swap', hypotheses: 'idea', ontology: 'net', next: 'next' };
+const VIEWS = { summary: '요약', data: '데이터', runs: '실험', model: '모델 구조', compare: '비교', hypotheses: '가설', ontology: '온톨로지', next: '다음 실험', know: 'Wiki' };
 const vs = (a, b, mid) => `<div class="vs"><div style="--c:var(--a)"><b>${a.id}</b><strong>${a.m.toFixed(4)}</strong></div>${mid}<div style="--c:var(--b)"><b>${b.id}</b><strong>${b.m.toFixed(4)}</strong></div></div>`;
 const unfair = (a, b) => `<p class="note">분할이 달라 시험에 쓴 행이 다릅니다. ${a.id}는 ${val('test_size', a.cfg.test_size)}, ${b.id}는 ${val('test_size', b.cfg.test_size)}. 점수 차이를 모델 차이로 볼 수 없습니다.</p>`;
 const cfgTable = (a, b) => `<div><h3>다른 설정</h3><table><thead><tr><th></th><th style="color:var(--a)">${a.id}</th><th style="color:var(--b)">${b.id}</th></tr></thead><tbody>${diff(a, b).map(k => `<tr><td class="m">${LAB[k]}</td><td><b>${val(k, a.cfg[k])}</b></td><td><b>${val(k, b.cfg[k])}</b></td></tr>`).join('')}</tbody></table></div>`;
@@ -467,7 +484,7 @@ const CH = {
     return `<rect x="${x(-m)}" y="6" width="${x(m) - x(-m)}" height="${h - 34}" fill="var(--soft)"/><path d="M${w / 2} 6V${h - 28}" stroke="var(--un)"/><path d="M${x(r.lo)} 42H${x(r.hi)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><circle cx="${x(r.m)}" cy="42" r="8" fill="${c}"/><text class="t" x="${x(r.m)}" y="24" text-anchor="middle">${sg(r.m)}</text><text class="m" x="${Math.max(x(r.lo), 26)}" y="${h - 8}" text-anchor="middle">${sg(r.lo)}</text><text class="m" x="${Math.min(x(r.hi), w - 26)}" y="${h - 8}" text-anchor="middle">${sg(r.hi)}</text>`;
   },
 };
-const draw = () => $$('[data-chart]').forEach(el => { const w = el.clientWidth, h = el.clientHeight; if (w > 60 && h > 40) el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${el.previousElementSibling?.textContent || ''}">${CH[el.dataset.chart](w, h, E[el.dataset.a], E[el.dataset.r])}</svg>`; });
+const draw = () => $$('[data-chart]').forEach(el => { const w = el.clientWidth, h = el.clientHeight; if (w > 60 && h > 40) el.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="${el.previousElementSibling?.textContent || ''}">${CH[el.dataset.chart](w, h, E[el.dataset.a], E[el.dataset.r], el)}</svg>`; });
 
 /* 팝업 */
 const DLG = {
@@ -476,7 +493,7 @@ const DLG = {
     return [`<button class="ib" data-x="${l[i - 1]?.id || ''}" ${i ? '' : 'disabled'} aria-label="이전 실험">${I('prev')}</button><button class="ib" data-x="${l[i + 1]?.id || ''}" ${i < l.length - 1 ? '' : 'disabled'} aria-label="다음 실험">${I('next')}</button><h2>${e.id} ${name(e)}</h2>${pill(OC[e.o])}`,
     `<div class="db"><div class="l"><div class="fig" style="width:${g.w}px;height:${g.h}px">${g.html}</div></div><div class="d">
 ${e.m == null ? `<div><h3>오류</h3><pre style="white-space:pre-wrap">${esc(e.err)}</pre></div>${story(e)}` : p && !ok ? vs(e, p, '<b>직접 비교 불가</b>') + story(e) : p ? `${e.ps ? `<div><span class="big">${e.m.toFixed(4)}</span><table><thead><tr><th>합친 실험</th><th class="r">${ds(e).met}</th><th class="r">합친 뒤 차이</th><th></th></tr></thead><tbody>${e.ps.map(i => { const r = stat(E[i], e), o = OC[verdict(r, ds(e).m)]; return `<tr data-x="${i}"><td><button><b>${i}</b> ${name(E[i])}</button></td><td class="r">${E[i].m.toFixed(4)}</td><td class="r">${sg(r.m)}</td><td>${pill(o)}</td></tr>`; }).join('')}</tbody></table></div>` : vs(e, p, `<b class="${OC[e.o][1]}" style="font-size:20px">${sg(e.d)}</b>`)}${story(e)}<div><h3>시드별 ${ds(e).met}${e.ps ? `, 가장 좋은 ${jo(p.id, '과', '와')} 비교` : ''}</h3><div class="strip" data-chart="strip" data-a="${e.id}" data-r="${p.id}"></div></div><div><h3>차이의 95% 구간</h3><span class="m">회색 띠 ±${ds(e).m}: 의미 없는 차이</span><div class="ci" data-chart="ci" data-a="${e.id}" data-r="${p.id}"></div></div>` : `<div><span class="big">${e.m.toFixed(4)}</span><br><span class="m">${ds(e).met}, 학습 점수 ${e.tr.toFixed(4)}</span></div>${story(e)}`}
-<div class="acts2">${ok ? `<button class="btn" data-cmp="${e.id},${p.id}">비교 화면</button>` : ''}<button class="btn" data-go="ontology-${e.id}">온톨로지에서 보기</button><button class="btn" data-kn="${e.id}">Wiki에 저장</button></div>
+<div class="acts2">${ok ? `<button class="btn" data-cmp="${e.id},${p.id}">비교 화면</button>` : ''}${FEAT.filter(x => x.ex.includes(e.id)).map(x => `<button class="btn" data-open="x${x.id}">데이터에서 보기${FEAT.filter(y => y.ex.includes(e.id)).length > 1 ? ': ' + x.t : ''}</button>`).join('')}<button class="btn" data-go="ontology-${e.id}">온톨로지에서 보기</button><button class="btn" data-kn="${e.id}">Wiki에 저장</button></div>
 <details><summary>코드</summary><pre>${esc(code(e))}</pre></details></div></div>`];
   },
   h(id) {
@@ -496,7 +513,7 @@ ${nextH.length || pr.length ? row('다음', nextH.map(k => n('w3', HS[status(inD
   },
   p(id) {
     const p = all().find(q => q.id == id), s = U.P[id] || {};
-    return [`<h2>${esc(p.t)}</h2>`, `<div class="db one">${p.ps ? `<div class="acts2">${p.ps.map(i => `<button class="btn" data-x="${i}">${i} ${name(E[i])}</button>`).join('')}</div>` : p.how ? `<dl class="kv"><dt>이유</dt><dd>${p.why}</dd><dt>방법</dt><dd>${p.how}</dd><dt>비용</dt><dd>${p.cost}</dd></dl><div><h3 style="margin-bottom:8px">근거 실험</h3><div class="acts2">${p.ev.map(i => `<button class="btn" data-x="${i}">${i} ${name(E[i])}</button>`).join('')}</div></div>` : ''}<textarea id="pc" data-pc="${id}" aria-label="조건이나 의견" placeholder="조건이나 의견">${esc(s.c || '')}</textarea><div class="acts2"><button class="btn" id="pg" data-pr="${id}" data-v="go" aria-pressed="${s.v == 'go'}">실행</button><button class="btn" id="pd" data-pr="${id}" data-v="drop" aria-pressed="${s.v == 'drop'}">보류</button>${p.how ? '' : `<button class="btn" data-rm="${id}">삭제</button>`}</div></div>`, 's'];
+    return [`<h2>${esc(p.t)}</h2>`, `<div class="db one">${p.ps ? `<div class="acts2">${p.ps.map(i => `<button class="btn" data-x="${i}">${i} ${name(E[i])}</button>`).join('')}</div>` : p.how ? `<dl class="kv"><dt>이유</dt><dd>${p.why}</dd><dt>방법</dt><dd>${p.how}</dd><dt>비용</dt><dd>${p.cost}</dd></dl><div>${p.f ? `<h3 style="margin-bottom:8px">이유가 된 발견</h3><div class="acts2"><button class="btn" data-open="f${p.f}">${FIND.find(f => f.id == p.f).t}</button></div></div><div hidden>` : ''}<h3 style="margin-bottom:8px">근거 실험</h3><div class="acts2">${p.ev.map(i => `<button class="btn" data-x="${i}">${i} ${name(E[i])}</button>`).join('')}</div></div>` : ''}<textarea id="pc" data-pc="${id}" aria-label="조건이나 의견" placeholder="조건이나 의견">${esc(s.c || '')}</textarea><div class="acts2"><button class="btn" id="pg" data-pr="${id}" data-v="go" aria-pressed="${s.v == 'go'}">실행</button><button class="btn" id="pd" data-pr="${id}" data-v="drop" aria-pressed="${s.v == 'drop'}">보류</button>${p.how ? '' : `<button class="btn" data-rm="${id}">삭제</button>`}</div></div>`, 's'];
   },
   k(id) {
     const k = know().find(k => k.id == id), b = l => l.map(i => `<button class="btn" data-x="${i}">${i} ${name(E[i])}</button>`).join(''), here = k.from == V.ds || k.ck.some(c => c.p == V.ds), on = U.own.some(p => p.k == id && p.ds == V.ds);
@@ -521,7 +538,7 @@ ${nextH.length || pr.length ? row('다음', nextH.map(k => n('w3', HS[status(inD
 function brief() {
   const go = all().filter(p => U.P[p.id]?.v == 'go'), hs = k => D.H.filter(h => h.st == k && U.J[h.id]?.v != 'no').map(h => `- ${h.t} (${h.e.map(e => e.id).join(', ')})`).join('\n');
   const say = D.H.filter(h => U.J[h.id]?.v == 'no' || U.J[h.id]?.c?.trim()).map(h => `- ${h.t}: ${U.J[h.id].v == 'no' ? '판정에 동의하지 않음. ' : ''}${(U.J[h.id].c || '').trim()}`).join('\n');
-  return `[할 일]\n${go.map((p, i) => `${i + 1}. ${p.t}${p.ps ? `\n   재료: ${p.ps.join(', ')}\n   방법: 예측을 합치는 방식(다수결이나 평균)을 정하고, 재료 중 가장 좋은 실험과 비교` : p.how ? `\n   방법: ${p.how} (${[...new Set(Object.values(p.to).flat())].join(', ')})\n   이유: ${p.why}\n   근거: ${p.ev.join(', ')}` : ''}${U.P[p.id].c?.trim() ? `\n   조건: ${U.P[p.id].c.trim()}` : ''}`).join('\n')}\n${say ? `\n[사용자 의견]\n${say}\n` : ''}\n[지지된 가설]\n${hs('ok')}\n\n[반박된 가설: 반복하지 말 것]\n${hs('no')}\n\n[규칙]\n- 한 번에 설정 하나만 변경, 같은 시드 20개로 비교\n- Macro F1 0.01, R² 0.02보다 작은 차이는 개선으로 보지 않음\n- 층 구조와 실패한 실행도 기록`;
+  return `[할 일]\n${go.map((p, i) => `${i + 1}. ${p.t}${p.ps ? `\n   재료: ${p.ps.join(', ')}\n   방법: 예측을 합치는 방식(다수결이나 평균)을 정하고, 재료 중 가장 좋은 실험과 비교` : p.how ? `\n   방법: ${p.how} (${[...new Set(Object.values(p.to).flat())].join(', ')})\n   이유: ${p.why}\n   근거: ${p.f ? FIND.find(f => f.id == p.f).t : p.ev.join(', ')}` : ''}${U.P[p.id].c?.trim() ? `\n   조건: ${U.P[p.id].c.trim()}` : ''}`).join('\n')}\n${say ? `\n[사용자 의견]\n${say}\n` : ''}\n[지지된 가설]\n${hs('ok')}\n\n[반박된 가설: 반복하지 말 것]\n${hs('no')}\n\n[규칙]\n- 한 번에 설정 하나만 변경, 같은 시드 20개로 비교\n- Macro F1 0.01, R² 0.02보다 작은 차이는 개선으로 보지 않음\n- 층 구조와 실패한 실행도 기록`;
 }
 const dlg = $('#dlg'), pop = $('#pop');
 function open(k, id) {
@@ -572,15 +589,18 @@ document.addEventListener('focusin', ev => { if (ev.target.matches?.('.stage :fo
 
 /* 노드에 올리면 거기까지 온 길만 남긴다 */
 let lit = null;
-const trail = k => { const w = $('.world'); if (!w || k === lit) return; lit = k; $$('.lit').forEach(e => e.classList.remove('lit')); w.classList.toggle('dim', !!k); if (!k) return; const es = $$('.world path[data-t]'), todo = [k], seen = new Set(todo); while (todo.length) { const t = todo.pop(); es.filter(e => e.dataset.t == t).forEach(e => { e.classList.add('lit'); if (!seen.has(e.dataset.f)) { seen.add(e.dataset.f); todo.push(e.dataset.f); } }); } $$('.world [data-key]').forEach(e => e.classList.toggle('lit', seen.has(e.dataset.key))); };
-document.addEventListener('pointerover', ev => { if (ev.pointerType != 'touch' && !ptr.size) trail(ev.target.closest?.('[data-key]')?.dataset.key || null); });
+const trail = k => { const w = $('.world'); if (!w || k === lit) return; lit = k; $$('.lit').forEach(e => e.classList.remove('lit')); w.classList.toggle('dim', !!k); if (!k) return; const es = $$('.world path[data-t]'), todo = [k], seen = new Set(todo); while (todo.length) { const t = todo.pop(); es.filter(e => e.dataset.t == t).forEach(e => { e.classList.add('lit'); if (!seen.has(e.dataset.f)) { seen.add(e.dataset.f); todo.push(e.dataset.f); } }); }
+  if (view == 'data') for (const q = [k], s2 = new Set(q); q.length;) { const t = q.pop(); es.filter(e => e.dataset.f == t).forEach(e => { e.classList.add('lit'); seen.add(e.dataset.t); if (!s2.has(e.dataset.t)) { s2.add(e.dataset.t); q.push(e.dataset.t); } }); }
+  $$('.world [data-key]').forEach(e => e.classList.toggle('lit', seen.has(e.dataset.key))); };
+document.addEventListener('pointerover', ev => { if (ev.pointerType != 'touch' && !ptr.size) trail(ev.target.closest?.('[data-key]')?.dataset.key || view == 'data' && V.dsel || null); });
 
 /* 이동 */
 let view = 'summary';
 const goto = h => { if (location.hash == '#' + h) route(); else location.hash = h; };
 function route() {
-  const h = location.hash.slice(1), v = h.split('-')[0], p = h.slice(v.length + 1); view = VIEWS[v] ? v : v == 'graph' ? 'runs' : 'summary';
+  const h = location.hash.slice(1), v = h.split('-')[0], p = h.slice(v.length + 1); const was = view; view = VIEWS[v] ? v : v == 'graph' ? 'runs' : 'summary';
   if (dlg.open) shut();
+  if (was != view) V.pg = false;
   if (E[p]) V.ds = pre(p);
   if (view == 'model' && E[p]) V.model = p;
   if (view == 'ontology' && N[p]) return pick(p);
@@ -601,7 +621,7 @@ function tone() { U.tone ? root.dataset.tone = U.tone : delete root.dataset.tone
 const tip = $('#tip');
 document.addEventListener('pointerover', ev => { const g = ev.pointerType != 'touch' && ev.target.closest?.('.pt'); if (!g) return tip.hidden = true; const e = E[g.dataset.x]; tip.innerHTML = `<b>${e.id} ${name(e)}</b><p>${READ[e.id][0]}</p>${e.d == null ? '' : `<p>앞 실험 ${e.p}보다 ${sg(e.d)}, ${OC[e.o][0]}</p>`}`; tip.hidden = false; const r = g.lastElementChild.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(ev.clientX + 16, innerWidth - w - 8)) + 'px'; tip.style.top = (r.bottom + 12 + h < innerHeight ? r.bottom + 12 : Math.max(8, r.top - h - 12)) + 'px'; });
 let tt; const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('#toast').classList.remove('on'), 1800); };
-const again = () => { const d = V.dlg, f = document.activeElement?.id; keep(); render(); if (d) { open(...d); if (f) document.getElementById(f)?.focus(); } };
+const again = () => { const t = $('.wa')?.scrollTop, d = V.dlg, f = document.activeElement?.id; keep(); render(); if (t && $('.wa')) $('.wa').scrollTop = t; if (d) { open(...d); if (f) document.getElementById(f)?.focus(); } };
 
 document.addEventListener('click', ev => {
   const q = s => ev.target.closest(s); let b;
@@ -612,6 +632,13 @@ document.addEventListener('click', ev => {
   if (b = q('[data-cmp]')) { [U.A, U.B] = b.dataset.cmp.split(','); keep(); return goto('compare'); }
   if (b = q('[data-go]')) return goto(b.dataset.go);
   if (b = q('[data-n]')) return pick(b.dataset.n);
+  if (b = q('[data-open]')) { const k = b.dataset.open; V.ds = doc(k).ds; V.data = 'list'; V.dsel = null; if (dlg.open) shut(); if (view != 'data') { location.hash = 'data'; view = 'data'; } return show(way(k)); }
+  if (b = q('[data-tg]')) { const k = b.dataset.tg, t = $('.wl').scrollTop; V.dt[k] = !V.dt[k]; render(); $('.wl').scrollTop = t; $(`[data-tg="${k}"]`).focus({ preventScroll: true }); return; }
+  if (q('[data-bk]')) { V.pg = false; return render(); }
+  if (view == 'data' && V.data == 'list' && (b = q('.da [data-x]')) && FEAT.some(x => x.ex.includes(b.dataset.x))) return show(way('e' + b.dataset.x));
+  if (b = q('[data-d]')) { const k = b.dataset.d; if (b.closest('.stage')) { V.dsel = k; lit = null; trail(k); const c = cam(), v = V.cam[c.k], big = c.s.clientWidth > 900; if (big) { v.x = Math.max(16, Math.min(v.x, c.s.clientWidth - 412 - c.s.dataset.w * v.k)); place(); } popup(b, peek(k), big); draw(); return; } return show(k.includes('/') ? k : way(k), b.id); }
+  if (q('#dpro')) { V.dpro = !V.dpro; V.dsel = null; return render(); }
+  if (view == 'data' && q('.stage') && V.dsel && !q('.n')) { V.dsel = null; return trail(null); }
   if (b = q('[data-x]')) return b.dataset.x && open('x', b.dataset.x);
   if (b = q('[data-h]:not(.stage)')) return open('h', b.dataset.h);
   if (b = q('[data-p]')) return open('p', b.dataset.p);
@@ -623,7 +650,7 @@ document.addEventListener('click', ev => {
   if (q('#eff')) { V.eff = !V.eff; return again(); }
   if (b = q('[data-pr]')) { const p = U.P[b.dataset.pr] ??= {}; p.v = p.v == b.dataset.v ? null : b.dataset.v; return again(); }
   if (b = q('[data-rm]')) { U.own = U.own.filter(p => p.id != b.dataset.rm); delete U.P[b.dataset.rm]; keep(); shut(); return render(); }
-  if (b = q('[data-w]')) { V.wp = b.dataset.w; V.wv = null; V.know = 'list'; if (dlg.open) shut(); if (view != 'know') return goto('know'); render(); $('#app').scrollTop = 0; if (innerWidth < 900) $('.wa').scrollIntoView(); return; }
+  if (b = q('[data-w]')) { V.wp = b.dataset.w; V.wv = null; V.know = 'list'; if (dlg.open) shut(); if (view != 'know') return goto('know'); V.pg = true; const t = $('.wl')?.scrollTop; render(); if ($('.wl')) $('.wl').scrollTop = t || 0; return; }
   if (b = q('[data-ver]')) { V.wv = +b.dataset.ver || null; render(); $('#app').scrollTop = 0; return; }
   if (b = q('[data-back]')) { ((U.W ??= {})[V.wp] ??= []).push(+b.dataset.back); V.wv = null; keep(); render(); $('#app').scrollTop = 0; return toast('되돌렸습니다. 이전 판도 남아 있습니다'); }
   if (b = q('[data-kk]')) return open('k', b.dataset.kk);

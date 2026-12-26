@@ -11,9 +11,10 @@ html = f'''<!DOCTYPE html>
 <header><div class="br"><h1>MLGraph</h1><button id="slim" aria-label="메뉴 접기" aria-expanded="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14"/></svg></button></div><div class="pj"><select id="ds" aria-label="프로젝트"></select><button id="padd" title="새 프로젝트" aria-label="새 프로젝트"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></div><nav aria-label="화면"></nav><button id="set" title="설정" aria-label="설정"></button></header>
 <main id="app"></main><dialog id="dlg"></dialog><div id="pop" popover></div><div id="tip" hidden></div><div id="toast" role="status"></div>
 <script type="application/json" id="rec">{(S/'records.json').read_text(encoding='utf-8')}</script>
+<script type="application/json" id="eda">{(S/'eda.json').read_text(encoding='utf-8')}</script>
 <script type="application/json" id="wiki">{(S/'wiki.json').read_text(encoding='utf-8').replace('<', chr(92)+'u003c')}</script>
 <script>{{
-{(S/'app.js').read_text(encoding='utf-8')}{(S/'en.js').read_text(encoding='utf-8')}start0();}}</script></body></html>
+{(S/'app.js').read_text(encoding='utf-8')}{(S/'data.js').read_text(encoding='utf-8')}{(S/'en.js').read_text(encoding='utf-8')}start0();}}</script></body></html>
 '''
 out = S.parent / 'app.html'
 out.write_text(html, encoding='utf-8', newline='\n'); print(len(html))
