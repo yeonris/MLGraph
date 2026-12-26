@@ -46,7 +46,7 @@ const pill = ([t, c, i]) => `<span class="pill" style="--c:var(--${c})">${I(i)}$
 
 /* 상태. U는 이 브라우저의 화면 설정이고, 판단과 제안은 저장소에 남는다 */
 const KEY = 'mlgraph-ui-1';
-let U = { lang: 'ko', wheel: 'zoom', tone: null, pj: null, dt: {} };
+let U = { lang: /^ko/i.test(navigator.language) ? 'ko' : 'en', wheel: 'zoom', tone: null, pj: null, dt: {} };
 let V = { pj: null, dt: null, A: null, B: null, runs: 'graph', know: 'list', wp: null, wv: null, kq: '', slim: false, sort: 'id', model: null, ref: true, onto: 'net', kinds: ['assumption', 'hypothesis', 'experiment', 'lesson', 'proposal'], sel: null, cam: {}, dlg: null, open: new Set() };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(U)); } catch { } };
 
