@@ -85,12 +85,13 @@ Verdicts use a 95% confidence interval corrected for training data that overlaps
 
 ## Schema
 
-One SQLite file holds 7 node types and 17 relations. The definitions are in [schema.py](mlgraph_knowledge/schema.py) and the rules in [store.py](mlgraph_knowledge/store.py).
+One SQLite file holds 9 node types and 21 relations. The definitions are in [schema.py](mlgraph_knowledge/schema.py) and the rules in [store.py](mlgraph_knowledge/store.py).
 
 | Node | Meaning | Source |
 |---|---|---|
 | experiment, change, result | An experiment, a setting change, a result | Measured facts only (measured) |
 | hypothesis, assumption | A hypothesis or assumption. Not yet tested, so it may stand without evidence | rule, llm, human |
+| finding, feature | Something learned from the data, and a feature to build. Not in the comparison test records | llm, human |
 | lesson, proposal | A conclusion or a next step. Must have a supporting experiment | rule, llm, human |
 
 | Relation | Direction |
@@ -99,8 +100,10 @@ One SQLite file holds 7 node types and 17 relations. The definitions are in [sch
 | supports, refutes, inconclusive | Result → hypothesis |
 | assumes | Hypothesis → assumption |
 | evidence | Lesson, proposal → supporting experiment |
-| about, supersedes | Lesson → its hypothesis, the earlier lesson |
+| about, supersedes | Lesson → its hypothesis, the earlier lesson. A finding can also supersede an earlier finding |
 | leads_to | Lesson → proposal → experiment |
+| observed_in, derived_from | Finding → experiment it came from, feature → finding behind it |
+| adds, removes | Experiment → feature it added or removed |
 | builds_on, motivated_by, borrows_from, audits, refers_to | Experiment → earlier experiment. No scores are compared, and the comparison test records contain none |
 
 Database triggers and constraints enforce these rules, so writing SQL directly cannot break them.

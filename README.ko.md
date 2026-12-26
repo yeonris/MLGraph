@@ -10,7 +10,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
-[![MCP](https://img.shields.io/badge/MCP-17_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
+[![MCP](https://img.shields.io/badge/MCP-22_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-supported-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-supported-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-no_build-F7DF1E?logo=javascript&logoColor=black)](knowledge/mlgraph/ui)
@@ -34,6 +34,7 @@
 - **점수와 함께 바꾼 것을 기록합니다.** 앞 실험과 비교해 어떤 설정이 바뀌었는지 찾습니다.
 - **근거가 있을 때만 나아졌다고 합니다.** 같은 시드끼리 짝지어 95% 구간으로 판정합니다. AI는 판정을 써 넣을 수 없습니다.
 - **가설과 근거를 잇습니다.** 가설마다 시험한 실험에 따라 지지, 반박, 판단 불가로 표시합니다.
+- **데이터 분석을 점수까지 잇습니다.** 알게 된 것, 그것으로 만든 피처, 점수가 올랐는지를 이어 보여줍니다. 효과는 손으로 적지 않고 실험에서 계산합니다.
 - **모델 안에서 달라진 곳을 보여줍니다.** scikit-learn과 PyTorch 모델의 층을 읽어 나란히 비교합니다.
 - **여러 프로젝트의 Wiki를 만듭니다.** AI가 기록된 근거로 주제별 문서를 쓰고, 모든 문장에 출처를 답니다.
 - **사용자의 선택을 AI에 전합니다.** 제안을 실행할지 보류할지 고르면 AI도 그 선택을 봅니다.
@@ -41,6 +42,9 @@
 ## 화면
 
 <table>
+<tr>
+<td colspan="2"><img src="docs/images/ko/data.png" alt="데이터에서 알게 된 것과 차트, 그것으로 만든 피처"><br><b>데이터</b><br>분석해서 알게 된 것, 그것으로 만든 피처, 점수가 올랐는지를 봅니다.</td>
+</tr>
 <tr>
 <td width="50%"><img src="docs/images/ko/runs.png" alt="실험 그래프"><br><b>실험</b><br>실험이 어디서 갈라졌고 도움이 됐는지 봅니다.</td>
 <td width="50%"><img src="docs/images/ko/detail.png" alt="실험 상세"><br><b>실험 상세</b><br>한 일, 가설, 결과와 AI의 해석입니다.</td>
@@ -114,7 +118,7 @@ flowchart LR
     U -- "의견, 선택" --> O
 ```
 
-기록은 노드 7종과 관계 12종으로 된 온톨로지입니다. 규칙은 데이터베이스가 지키므로, 누가 쓰든 근거 실험이 없는 결론은 저장되지 않습니다.
+기록은 노드 9종과 관계 21종으로 된 온톨로지입니다. 규칙은 데이터베이스가 지키므로, 누가 쓰든 근거 실험이 없는 결론은 저장되지 않습니다.
 
 ## 기술 스택
 

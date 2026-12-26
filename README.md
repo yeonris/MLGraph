@@ -10,7 +10,7 @@ A local experiment memory for machine learning, shared by your training code, yo
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
-[![MCP](https://img.shields.io/badge/MCP-17_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
+[![MCP](https://img.shields.io/badge/MCP-22_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-supported-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-supported-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-no_build-F7DF1E?logo=javascript&logoColor=black)](knowledge/mlgraph/ui)
@@ -34,6 +34,7 @@ You keep working where you already work: your own training scripts, and Claude C
 - **Records the change, not only the score.** MLGraph compares each run with its parent and works out which setting changed.
 - **Calls a result better only when the data supports it.** Runs are paired by seed, and the verdict comes from a 95% interval. An AI cannot write a verdict.
 - **Connects hypotheses to evidence.** Each hypothesis is marked supported, refuted or undecided by the experiments that tested it.
+- **Follows data analysis through to the score.** Findings, the features made from them, and whether those features helped are linked. The effect is computed from experiments, never written by hand.
 - **Shows what changed inside the model.** Layers are read from scikit-learn and PyTorch models and compared side by side.
 - **Builds a wiki across projects.** Your AI writes topic pages from recorded evidence, and every sentence must cite its source.
 - **Listens to you.** Choose which proposals to run or hold, and your AI sees the choice.
@@ -41,6 +42,9 @@ You keep working where you already work: your own training scripts, and Claude C
 ## Screens
 
 <table>
+<tr>
+<td colspan="2"><img src="docs/images/en/data.png" alt="A finding about the data, with its chart and the feature made from it"><br><b>Data</b><br>What the analysis found, the features made from it, and whether they helped.</td>
+</tr>
 <tr>
 <td width="50%"><img src="docs/images/en/runs.png" alt="Experiments as a graph"><br><b>Experiments</b><br>How each run branched off, and whether it helped.</td>
 <td width="50%"><img src="docs/images/en/detail.png" alt="Details of one experiment"><br><b>Experiment details</b><br>What was done, the hypothesis, the result and the AI's reading.</td>
@@ -114,7 +118,7 @@ flowchart LR
     U -- "opinions, choices" --> O
 ```
 
-The record is an ontology of 7 node types and 12 relations. Database rules enforce it, so a conclusion without a supporting experiment cannot be saved, whoever writes it.
+The record is an ontology of 9 node types and 21 relations. Database rules enforce it, so a conclusion without a supporting experiment cannot be saved, whoever writes it.
 
 ## Tech stack
 

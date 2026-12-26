@@ -67,7 +67,7 @@ What you do on the screen is saved to the same record, so your AI can read it.
 | On the screen | What your AI sees |
 |---|---|
 | Agree or disagree with a verdict, with a comment | Your opinion in `overview` |
-| Run or hold a proposal, with a note | Proposals to do first, and ones not to suggest again |
+| Run or hold a proposal or an untried feature, with a note | Proposals to do first, and ones not to suggest again |
 | Add your own next experiment, or combine two runs | A proposal you chose |
 | Add wiki evidence, restore a page, turn wiki writing off | Applied to the wiki right away |
 
@@ -89,7 +89,7 @@ with mlgraph.run(dataset="churn", metric="auc", config=config, parent="exp-001",
 
 - **Changed settings are found for you**, by comparing with the `parent` config. Change one thing at a time, or you cannot tell what caused the difference.
 - **If you combined several experiments, pass `combines` instead of `parent`.** Give two or more, such as `combines=["exp-002", "exp-005"]`, and put the method, such as voting or averaging, in `config`. The result is compared with every part, and the part with the best mean decides whether it is a gain.
-- **For an experiment without a score, call `run.finding("what you learned")` instead of `run.score`.** Data analysis and audits belong here. It is marked "no score" and left out of comparisons and best scores. You can omit `metric`.
+- **For an experiment without a score, call `run.finding("what you learned")` instead of `run.score`.** Audits and runs that only show a difference belong here. What you learn about the data itself goes into `mlgraph.finding`, described below. It is marked "no score" and left out of comparisons and best scores. You can omit `metric`.
 - **Connect an earlier experiment that is not the baseline with `links`**, such as `links={"motivated_by": ["exp-001"]}`. The table below lists the kinds.
 - **An error inside the block is recorded as a failed experiment.** Stopping with Ctrl+C is not recorded.
 - **Scores are not lost if saving is refused.** The values go to `.mlgraph/unsaved/` with the reason.
@@ -117,6 +117,38 @@ With `fixed`, the interval covers only the variation from initial values. It doe
 
 If fewer than two seeds can be paired, or the row counts are unknown, **no interval is made and the reason is written down.** The hypothesis then stays undecided.
 
+### Findings and features
+
+What you learn from the data, and the features you make from it, show up in the Data tab.
+
+```python
+f = mlgraph.finding("area error has a long right tail", "Skew is 5.4. A log brings it to 1.5.",
+                    dataset="churn", columns=["area error"], rows="train", n_rows=len(X_train),
+                    chart={"type": "hist", "caption": "Rows per range", "x": edges, "series": [{"y": counts}]})
+x = mlgraph.feature("Log of area error", "log(1 + value / median)", dataset="churn", findings=[f])
+
+with mlgraph.run(..., parent="exp-001", adds=[x]) as run:
+    ...
+```
+
+- **State the conclusion in the title**, not the task. "area error has a long right tail" says more than "Check distributions".
+- **Say which rows you looked at.** Use `rows="train"` if you only looked at training rows and `rows="all"` if you also saw test rows. Scores of features chosen from test rows may look better than they are, and the screen says so.
+- **A feature's effect is computed, not written.** It comes from experiments that added it (`adds`) or took it out (`removes`), compared with their `parent`. If a run changed something else too, the effect stays unclear.
+- **A feature can come from several findings**, or from none if you give a reason in `why`.
+- **Charts hold summary numbers, not raw data.** Limits keep a full dataset out: for example 40 bars, 60 histogram ranges, or 600 points.
+
+| Chart `type` | What it needs |
+|---|---|
+| `bar`, `dots` | `x` names, `series` with one value per name. `dots` can use `log` |
+| `line` | `x` numbers or names in order, `series` |
+| `hist` | `x` range edges (one more than the bars), `series` with counts |
+| `heatmap` | `x`, `y`, `values` by row, and optional `counts` |
+| `scatter` | `series`, each with its own `x` and `y` |
+
+Every chart needs a `caption`. `x_label` and `y_label` are optional.
+
+A record file made before this feature is converted the first time you save a finding or feature. A copy of the old file stays next to it as `ontology-v1.db`. After that, older versions of MLGraph cannot open the file.
+
 ### Layers
 
 | Model | What is read |
@@ -138,6 +170,9 @@ With `sample`, the model runs once. Gradients and dropout are off during that ru
 | `compare_experiments` | Compares scores, settings and layers of any two runs |
 | `record_experiment` | Copies in an experiment that already finished, with or without a score |
 | `link_experiments` | Connects two recorded experiments by something other than a score comparison, such as motivation or a borrowed method |
+| `search_findings` | Findings about the data, the features made from them and whether they helped |
+| `add_finding`, `add_feature` | Something learned from the data, with a chart, and a feature to build from it |
+| `link_feature` | Says which feature a recorded run added or removed |
 | `add_interpretation` | One run's reading: one line and a longer text |
 | `write_summary` | Sums up one dataset: what helped, what hurt, what had no effect, what is still unknown. Shown first on the screen |
 | `add_hypothesis`, `add_lesson`, `add_proposal` | Hypotheses, conclusions and next steps |
@@ -151,6 +186,7 @@ These rules keep facts and interpretation apart.
 
 - Scores from training code and scores copied in by an AI are marked differently. MLGraph cannot tell whether a copied score is correct.
 - The server computes differences, intervals and verdicts. An AI cannot write a verdict.
+- An AI cannot write whether a feature helped. That comes from the experiments that added or removed it.
 - Conclusions and proposals are saved only with an experiment that has a result. A conclusion about a hypothesis must cite every experiment that tested it.
 - Readings are marked as AI-written. A new reading replaces the old one, which stays in the history. Deleting an experiment deletes its readings too.
 - Experiments without a reading appear as gaps in `overview`, except those without a score, whose finding is already a text. The server cannot tell whether a reading is correct.
