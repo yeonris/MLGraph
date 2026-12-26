@@ -10,7 +10,7 @@
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
-[![MCP](https://img.shields.io/badge/MCP-22_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
+[![MCP](https://img.shields.io/badge/MCP-25_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-supported-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-supported-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-no_build-F7DF1E?logo=javascript&logoColor=black)](knowledge/mlgraph/ui)
@@ -37,7 +37,8 @@
 - **데이터 분석을 점수까지 잇습니다.** 알게 된 것, 그것으로 만든 피처, 점수가 올랐는지를 이어 보여줍니다. 효과는 손으로 적지 않고 실험에서 계산합니다.
 - **모델 안에서 달라진 곳을 보여줍니다.** scikit-learn과 PyTorch 모델의 층을 읽어 나란히 비교합니다.
 - **여러 프로젝트의 Wiki를 만듭니다.** AI가 기록된 근거로 주제별 문서를 쓰고, 모든 문장에 출처를 답니다.
-- **사용자의 선택을 AI에 전합니다.** 제안을 실행할지 보류할지 고르면 AI도 그 선택을 봅니다.
+- **한곳만 파고 있으면 알려 줍니다.** 최근 실험이 같은 것만 바꾸고 최고 기록을 넘지 못하면, 안 해 본 방향을 보여 주고 AI가 다른 길을 찾게 합니다.
+- **사용자가 정한 것을 기억합니다.** 실험을 보고 다음에 무엇을 할지, 프로젝트 전체에서 무엇을 지킬지 적어 둡니다. 새 대화를 시작한 AI도 규칙부터 읽습니다.
 
 ## 화면
 
@@ -47,7 +48,7 @@
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/ko/runs.png" alt="실험 그래프"><br><b>실험</b><br>실험이 어디서 갈라졌고 도움이 됐는지 봅니다.</td>
-<td width="50%"><img src="docs/images/ko/detail.png" alt="실험 상세"><br><b>실험 상세</b><br>한 일, 가설, 결과와 AI의 해석입니다.</td>
+<td width="50%"><img src="docs/images/ko/detail.png" alt="실험 상세"><br><b>실험 상세</b><br>한 일, 결과, AI의 해석과 내가 정한 다음 일입니다.</td>
 </tr>
 <tr>
 <td><img src="docs/images/ko/model.png" alt="앞 실험과 겹쳐 본 모델 구조"><br><b>모델 구조</b><br>앞 모델과 어디서 달라졌는지 봅니다.</td>
@@ -58,12 +59,12 @@
 <td><img src="docs/images/ko/ontology.png" alt="온톨로지 연결망"><br><b>온톨로지</b><br>발견, 피처, 가설, 실험, 결론이 이어진 모습입니다.</td>
 </tr>
 <tr>
-<td><img src="docs/images/ko/next.png" alt="다음 실험 제안"><br><b>다음 실험</b><br>근거가 붙은 제안과 실험 전인 피처를 실행하거나 보류하고, 직접 추가합니다.</td>
+<td><img src="docs/images/ko/next.png" alt="다음 실험 제안"><br><b>다음 실험</b><br>해 본 방향과 안 해 본 방향을 보고, 근거가 붙은 제안과 실험 전인 피처를 실행하거나 보류하고, 직접 추가합니다.</td>
 <td><img src="docs/images/ko/wiki.png" alt="출처가 달린 Wiki 문서"><br><b>Wiki</b><br>배운 것을 주제별로 모으고 출처와 변경 기록을 남깁니다.</td>
 </tr>
 </table>
 
-<sub>사진은 아래 예시 프로젝트의 화면입니다. 점수는 scikit-learn의 공개 데이터로 실제로 돌린 결과이고, 해석과 Wiki 문서는 AI가 썼습니다. Wiki 문서는 예시에 들어 있지 않습니다.</sub>
+<sub>사진은 아래 예시 프로젝트의 화면입니다. 점수는 scikit-learn의 공개 데이터로 실제로 돌린 결과이고, 해석과 Wiki 문서는 AI가 썼습니다. 프로젝트 규칙과 결정은 보기로 지어낸 것입니다. Wiki 문서는 예시에 들어 있지 않습니다.</sub>
 
 ## 시작하기
 
@@ -117,7 +118,7 @@ flowchart LR
     A <-- "MCP" --> W[("함께 쓰는 Wiki<br/>~/.mlgraph/shared.db")]
     O --> U["브라우저 화면<br/>mlgraph ui"]
     W --> U
-    U -- "의견, 선택" --> O
+    U -- "규칙, 결정" --> O
 ```
 
 기록은 노드 9종과 관계 21종으로 된 온톨로지입니다. 규칙은 데이터베이스가 지키므로, 누가 쓰든 근거 실험이 없는 결론은 저장되지 않습니다.

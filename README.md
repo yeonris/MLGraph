@@ -10,7 +10,7 @@ A local experiment memory for machine learning, shared by your training code, yo
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
-[![MCP](https://img.shields.io/badge/MCP-22_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
+[![MCP](https://img.shields.io/badge/MCP-25_tools-111111?logo=modelcontextprotocol&logoColor=white)](https://modelcontextprotocol.io/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-supported-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-supported-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-no_build-F7DF1E?logo=javascript&logoColor=black)](knowledge/mlgraph/ui)
@@ -37,7 +37,8 @@ You keep working where you already work: your own training scripts, and Claude C
 - **Follows data analysis through to the score.** Findings, the features made from them, and whether those features helped are linked. The effect is computed from experiments, never written by hand.
 - **Shows what changed inside the model.** Layers are read from scikit-learn and PyTorch models and compared side by side.
 - **Builds a wiki across projects.** Your AI writes topic pages from recorded evidence, and every sentence must cite its source.
-- **Listens to you.** Choose which proposals to run or hold, and your AI sees the choice.
+- **Notices when the work is stuck in one direction.** If the last runs only turned the same knobs without beating the best score, MLGraph says so and lists the directions not tried yet, so your AI looks elsewhere.
+- **Listens to you.** Say what to do next after a run, and set rules for the whole project. Your AI reads the rules first in every new conversation.
 
 ## Screens
 
@@ -47,7 +48,7 @@ You keep working where you already work: your own training scripts, and Claude C
 </tr>
 <tr>
 <td width="50%"><img src="docs/images/en/runs.png" alt="Experiments as a graph"><br><b>Experiments</b><br>How each run branched off, and whether it helped.</td>
-<td width="50%"><img src="docs/images/en/detail.png" alt="Details of one experiment"><br><b>Experiment details</b><br>What was done, the hypothesis, the result and the AI's reading.</td>
+<td width="50%"><img src="docs/images/en/detail.png" alt="Details of one experiment"><br><b>Experiment details</b><br>What was done, the result, the AI's reading, and what you decided next.</td>
 </tr>
 <tr>
 <td><img src="docs/images/en/model.png" alt="Model structure with the previous run overlaid"><br><b>Model structure</b><br>Where the model splits off from the previous one.</td>
@@ -58,12 +59,12 @@ You keep working where you already work: your own training scripts, and Claude C
 <td><img src="docs/images/en/ontology.png" alt="Ontology network"><br><b>Ontology</b><br>How findings, features, hypotheses, runs and conclusions connect.</td>
 </tr>
 <tr>
-<td><img src="docs/images/en/next.png" alt="Proposed next experiments"><br><b>Next experiments</b><br>Proposals with their evidence, and features not tried yet. Run, hold, or add your own.</td>
+<td><img src="docs/images/en/next.png" alt="Proposed next experiments"><br><b>Next experiments</b><br>Directions tried and not tried, proposals with their evidence, and features not tried yet. Run, hold, or add your own.</td>
 <td><img src="docs/images/en/wiki.png" alt="A wiki page with cited sources"><br><b>Wiki</b><br>What was learned, by topic, with sources and history.</td>
 </tr>
 </table>
 
-<sub>The screenshots show the demo project below. Its scores are real runs on scikit-learn's public datasets, and an AI wrote the notes and wiki pages. The wiki pages are not part of the demo.</sub>
+<sub>The screenshots show the demo project below. Its scores are real runs on scikit-learn's public datasets, and an AI wrote the notes and wiki pages. The project rules and decisions are made up as examples. The wiki pages are not part of the demo.</sub>
 
 ## Quick start
 
@@ -117,7 +118,7 @@ flowchart LR
     A <-- "MCP" --> W[("Shared wiki<br/>~/.mlgraph/shared.db")]
     O --> U["Browser screen<br/>mlgraph ui"]
     W --> U
-    U -- "opinions, choices" --> O
+    U -- "rules, decisions" --> O
 ```
 
 The record is an ontology of 9 node types and 21 relations. Database rules enforce it, so a conclusion without a supporting experiment cannot be saved, whoever writes it.

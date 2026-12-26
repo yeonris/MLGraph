@@ -66,10 +66,14 @@ What you do on the screen is saved to the same record, so your AI can read it.
 
 | On the screen | What your AI sees |
 |---|---|
+| Add, edit or retire a project rule | Rules at the top of `overview` |
+| Write what you decided from an experiment, with the next one to run | Your decision, and a proposal to do first |
 | Agree or disagree with a verdict, with a comment | Your opinion in `overview` |
 | Run or hold a proposal or an untried feature, with a note | Proposals to do first, and ones not to suggest again |
 | Add your own next experiment, or combine two runs | A proposal you chose |
 | Add wiki evidence, restore a page, turn wiki writing off | Applied to the wiki right away |
+
+Use a rule for what should always hold, such as "no models with a non-commercial license". Use a decision for what to do after one experiment, such as "2 dimensions are too few, try 5". A decision links to the experiment that followed it. If you tell your AI to choose for itself, its choice is saved as its own proposal, not as your decision. Edited and retired rules stay in the history.
 
 You can delete only text you wrote yourself. Remove an experiment with `mlgraph remove <id>`. Summaries, readings and conclusions are written by the AI and marked that way. Scores, differences, verdicts and the "What was done" and "Result" texts are generated from the record.
 
@@ -159,12 +163,24 @@ A record file made before this feature is converted the first time you save a fi
 
 With `sample`, the model runs once. Gradients and dropout are off during that run, and the training state is restored afterwards. Identical layers in a row are grouped with a count. Keras models are not read automatically yet.
 
+## When the work is stuck in one direction
+
+Every changed setting belongs to a direction: features, preprocessing, representation, data balance, model type, model settings, loss, ensembles, post-processing or validation. MLGraph reads it from the name of the setting, and from the features a run added or removed.
+
+It speaks up when at least five runs in a row, or four out of five, changed only one direction and none of them clearly beat the best score so far. Changing `lr`, then `depth`, then `dropout` counts as one direction. A run that is better only than a worse parent does not count as progress.
+
+- Your AI sees it at the top of `overview`, and right after recording a run. It is asked to propose something in another direction and to check with you.
+- You see it on the Summary and Next experiments screens, with the directions not tried yet.
+- It stops asking once a proposal in another direction exists, even if you put that proposal on hold. If you want to keep going, just say so.
+
+A setting with an unusual name, such as `tau`, is listed as unknown instead of being guessed. "Not tried" means only that the record shows no such change. Changes made in code but not in `config` cannot be seen.
+
 ## Tools your AI uses
 
 | Tool | What it does |
 |---|---|
 | `open_project` | Switches project, or sets it when the open folder is unknown |
-| `overview` | Best score per dataset, settings tried, hypotheses, conclusions, your opinions, open proposals and gaps |
+| `overview` | Project rules, best score per dataset, settings tried, hypotheses, conclusions, your opinions, open proposals and gaps |
 | `search_experiments` | Finds runs by changed setting, used setting, score, verdict, overfitting and more |
 | `get_experiment` | Scores by seed, reading, layers, and texts that cite this run |
 | `compare_experiments` | Compares scores, settings and layers of any two runs |
@@ -175,8 +191,10 @@ With `sample`, the model runs once. Gradients and dropout are off during that ru
 | `link_feature` | Says which feature a recorded run added or removed |
 | `add_interpretation` | One run's reading: one line and a longer text |
 | `write_summary` | Sums up one dataset: what helped, what hurt, what had no effect, what is still unknown. Shown first on the screen |
-| `add_hypothesis`, `add_lesson`, `add_proposal` | Hypotheses, conclusions and next steps |
-| `add_user_opinion` | Something you said in the conversation |
+| `add_hypothesis`, `add_lesson`, `add_proposal` | Hypotheses, conclusions and next steps, with the direction each step takes |
+| `add_rule`, `end_rule` | Something you want kept across the whole project, and one you no longer want kept |
+| `add_decision` | What you decided after seeing one experiment, and the next experiment it leads to |
+| `add_user_opinion` | Any other comment you made in the conversation |
 | `search_wiki`, `read_wiki_page` | Finds and reads wiki pages |
 | `save_wiki_evidence` | Saves something useful to other projects as evidence |
 | `write_wiki_page` | Merges evidence into a topic page |
@@ -190,9 +208,9 @@ These rules keep facts and interpretation apart.
 - Conclusions and proposals are saved only with an experiment that has a result. A conclusion about a hypothesis must cite every experiment that tested it.
 - Readings are marked as AI-written. A new reading replaces the old one, which stays in the history. Deleting an experiment deletes its readings too.
 - Experiments without a reading appear as gaps in `overview`, except those without a score, whose finding is already a text. The server cannot tell whether a reading is correct.
-- The AI gets no tool to edit or delete. Remove a wrong record yourself with `mlgraph remove <id>`, and a wrong link with `mlgraph unlink <id> <kind> <earlier id>`.
+- The AI gets no tool to edit or delete. A replaced or retired rule stays in the history. Remove a wrong record yourself with `mlgraph remove <id>`, and a wrong link with `mlgraph unlink <id> <kind> <earlier id>`.
 
-Whether `add_user_opinion` holds only what you really said depends on the AI following its instructions. It is safer to have the app ask you before each write.
+Whether `add_rule`, `add_decision` and `add_user_opinion` hold only what you really said depends on the AI following its instructions. It is safer to have the app ask you before each write.
 
 ## Wiki
 
