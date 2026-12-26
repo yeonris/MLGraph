@@ -1,13 +1,16 @@
-"""시험 실험 29개를 새 프로젝트 폴더에 기록해 바로 눌러볼 수 있게 한다.
+"""Record the 29 demo experiments into a new project folder, ready to explore.
 
-    python examples/import_demo.py path/to/mlgraph-demo
+    python examples/import_demo.py path/to/mlgraph-demo          # notes in English
+    python examples/import_demo.py path/to/mlgraph-demo --ko     # notes in Korean
 
-점수는 output/records.json에 저장된 실제 실행 결과다. 층 구조는 실험마다 시드 0으로 한 번 다시 학습해서 읽는다.
+Scores are real runs stored in output/records.json. Each model is refitted once with seed 0 to read its layers.
+The hypotheses, readings, conclusions and proposals in demo_notes.json were written by an AI from those scores.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 import warnings
 from pathlib import Path
@@ -17,11 +20,12 @@ from sklearn.model_selection import train_test_split
 
 from mlgraph import describe_model
 from mlgraph.project import open_store
-from mlgraph.record import add_hypothesis, record_experiment
+from mlgraph.record import add_hypothesis, add_interpretation, add_lesson, add_proposal, add_summary, record_experiment
 from mlgraph_knowledge.experiments import ASSUMPTIONS, DATASETS, HYPOTHESES, SPECS, TEST_SIZE, _build
-from mlgraph_knowledge.ingest import DESIGNER
 
 RECORDS = Path(__file__).resolve().parent.parent / "output" / "records.json"
+NOTES = Path(__file__).resolve().parent / "demo_notes.json"
+AUTHOR = "Claude"
 
 
 def structure(spec):
@@ -33,14 +37,26 @@ def structure(spec):
         return describe_model(_build(spec, 0).fit(Xa, ya))
 
 
-def import_demo(project: Path, with_structure: bool = True) -> dict[str, str]:
-    """{원래 실험 id: 새 id}."""
+def title_of(spec, notes) -> str:
+    if "change" not in notes:  # Korean titles come with the original experiments
+        return spec.title
+    name = notes["names"][spec.dataset]
+    if not spec.param:
+        return notes["baseline"].format(name=name)
+    show = lambda v: notes["none"][spec.param] if v is None else notes["values"].get(str(v), f"{v:g}" if isinstance(v, float) else str(v))
+    return notes["change"].format(name=name, param=notes["params"][spec.param], before=show(spec.before), after=show(spec.after))
+
+
+def import_demo(project: Path, with_structure: bool = True, lang: str = "en") -> dict[str, str]:
+    """{original experiment id: new id}."""
     runs, ids, hyps = json.loads(RECORDS.read_text(encoding="utf-8"))["runs"], {}, {}
+    notes = json.loads(NOTES.read_text(encoding="utf-8"))[lang]
     with open_store(project, create=True) as store:
         if store.nodes("experiment"):
-            raise SystemExit(f"{project}에 이미 기록이 있습니다. 빈 폴더를 주세요.")
+            raise SystemExit(f"{project} already has records. Give an empty folder.")
         for h in HYPOTHESES:
-            hyps[h.id] = add_hypothesis(store, h.title, h.expect, h.why, [ASSUMPTIONS[a] for a in h.assumes], "llm", DESIGNER)[0]
+            title, why = notes.get("hypotheses", {}).get(h.id, (h.title, h.why))
+            hyps[h.id] = add_hypothesis(store, title, h.expect, why, [notes.get("assumptions", ASSUMPTIONS)[a] for a in h.assumes], "llm", notes["author"])[0]
         for spec in SPECS:
             rows, ds = runs[spec.id], DATASETS[spec.dataset]
             failed = next((r["error"] for r in rows if "error" in r), None)
@@ -48,15 +64,30 @@ def import_demo(project: Path, with_structure: bool = True) -> dict[str, str]:
                 "scores": [r["test"] for r in rows], "seeds": [r["seed"] for r in rows], "train_scores": [r["train"] for r in rows],
                 "n_train": rows[0]["n_train"], "n_test": rows[0]["n_test"]}
             ids[spec.id] = record_experiment(
-                store, dataset=spec.dataset, metric=ds["metric"], margin=ds["margin"], config=spec.config, title=spec.title,
+                store, dataset=spec.dataset, metric=ds["metric"], margin=ds["margin"], config=spec.config, title=title_of(spec, notes),
                 parent=ids.get(spec.parent), hypothesis=hyps.get(spec.hypothesis), recorder="examples/import_demo.py",
                 structure=structure(spec) if with_structure and not failed else None, **score)["id"]
+
+        named = lambda text: re.sub(r"\{([a-z]+-\d+)\}", lambda m: ids[m[1]], text)
+        real = lambda keys: [ids[k] for k in keys]
+        for key, (summary, detail) in notes["readings"].items():
+            add_interpretation(store, ids[key], summary, detail, author=AUTHOR)
+        for x in notes["lessons"]:
+            add_lesson(store, x["text"], real(x["evidence"]), hyps[x["about"]], x["detail"], author=AUTHOR)
+        for x in notes["proposals"]:
+            add_proposal(store, x["title"], x["why"], real(x["evidence"]), priority=x["priority"], author=AUTHOR, combines=real(x.get("combines", [])) or None)
+        for dataset, parts in notes["summaries"].items():
+            add_summary(store, dataset, {k: named(v) for k, v in parts.items()}, author=AUTHOR)
     return ids
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--ko"]
+    if len(args) != 1:
         raise SystemExit(__doc__)
-    target = Path(sys.argv[1]).resolve()
+    ko, target = "--ko" in sys.argv, Path(args[0]).resolve()
     target.mkdir(parents=True, exist_ok=True)
-    print(f"실험 {len(import_demo(target))}개를 {target}에 기록했습니다.")
+    n = len(import_demo(target, lang="ko" if ko else "en"))
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(f"실험 {n}개를 {target}에 기록했습니다." if ko else f"Recorded {n} experiments in {target}")

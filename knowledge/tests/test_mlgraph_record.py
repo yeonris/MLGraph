@@ -36,12 +36,13 @@ def count(db):
     return tuple(db.db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("nodes", "edges"))
 
 
-def test_same_verdicts_as_the_original_29_experiments(tmp_path):
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_same_verdicts_as_the_original_29_experiments(tmp_path, lang):
     """새 기록 함수가 시험 구현과 같은 차이, 구간, 결과, 판정을 낸다."""
     spec = importlib.util.spec_from_file_location("import_demo", ROOT / "examples" / "import_demo.py")
     demo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(demo)
-    ids = demo.import_demo(tmp_path, with_structure=False)
+    ids = demo.import_demo(tmp_path, with_structure=False, lang=lang)
     old = OntologyStore()
     ingest(old, json.loads(demo.RECORDS.read_text(encoding="utf-8")))
     want = {r["id"]: r for r in old.experiment_rows()}
